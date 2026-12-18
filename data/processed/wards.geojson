@@ -8,10 +8,10 @@
         "name": "Phường Phố Hiến",
         "province_code": "33",
         "area_km2": 21.5,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 68982,
+        "population_year": 2025,
+        "density": 3208.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -2382,10 +2382,10 @@
         "name": "Xã Tân Hưng",
         "province_code": "33",
         "area_km2": 19.2,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 27118,
+        "population_year": 2025,
+        "density": 1412.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -4604,10 +4604,10 @@
         "name": "Phường Hồng Châu",
         "province_code": "33",
         "area_km2": 15.41,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 18714,
+        "population_year": 2025,
+        "density": 1214.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -6418,10 +6418,10 @@
         "name": "Phường Sơn Nam",
         "province_code": "33",
         "area_km2": 23.62,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 30471,
+        "population_year": 2025,
+        "density": 1290.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -8290,10 +8290,10 @@
         "name": "Xã Lạc Đạo",
         "province_code": "33",
         "area_km2": 22.22,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 42213,
+        "population_year": 2025,
+        "density": 1899.8,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -11944,10 +11944,10 @@
         "name": "Xã Đại Đồng",
         "province_code": "33",
         "area_km2": 25.68,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 32724,
+        "population_year": 2025,
+        "density": 1274.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -15326,10 +15326,10 @@
         "name": "Xã Như Quỳnh",
         "province_code": "33",
         "area_km2": 27.32,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 77703,
+        "population_year": 2025,
+        "density": 2844.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -19720,10 +19720,10 @@
         "name": "Xã Văn Giang",
         "province_code": "33",
         "area_km2": 22.96,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 40599,
+        "population_year": 2025,
+        "density": 1768.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -23298,10 +23298,10 @@
         "name": "Xã Phụng Công",
         "province_code": "33",
         "area_km2": 14.62,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 31524,
+        "population_year": 2025,
+        "density": 2156.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -27224,10 +27224,10 @@
         "name": "Xã Nghĩa Trụ",
         "province_code": "33",
         "area_km2": 22.8,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 46561,
+        "population_year": 2025,
+        "density": 2042.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -29898,10 +29898,10 @@
         "name": "Xã Mễ Sở",
         "province_code": "33",
         "area_km2": 17.51,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 30138,
+        "population_year": 2025,
+        "density": 1721.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -31612,10 +31612,10 @@
         "name": "Xã Nguyễn Văn Linh",
         "province_code": "33",
         "area_km2": 20.9,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 47867,
+        "population_year": 2025,
+        "density": 2290.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -33962,10 +33962,10 @@
         "name": "Xã Hoàn Long",
         "province_code": "33",
         "area_km2": 19.6,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 32997,
+        "population_year": 2025,
+        "density": 1683.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -36492,10 +36492,10 @@
         "name": "Xã Yên Mỹ",
         "province_code": "33",
         "area_km2": 33.12,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 75876,
+        "population_year": 2025,
+        "density": 2290.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -39582,10 +39582,10 @@
         "name": "Xã Việt Yên",
         "province_code": "33",
         "area_km2": 23.99,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 43502,
+        "population_year": 2025,
+        "density": 1813.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -42276,10 +42276,10 @@
         "name": "Phường Mỹ Hào",
         "province_code": "33",
         "area_km2": 28.36,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 57676,
+        "population_year": 2025,
+        "density": 2033.7,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -44878,10 +44878,10 @@
         "name": "Phường Thượng Hồng",
         "province_code": "33",
         "area_km2": 25.41,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 37153,
+        "population_year": 2025,
+        "density": 1462.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -47704,10 +47704,10 @@
         "name": "Phường Đường Hào",
         "province_code": "33",
         "area_km2": 25.62,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 39028,
+        "population_year": 2025,
+        "density": 1523.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -50818,10 +50818,10 @@
         "name": "Xã Ân Thi",
         "province_code": "33",
         "area_km2": 24.39,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 30582,
+        "population_year": 2025,
+        "density": 1253.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -53700,10 +53700,10 @@
         "name": "Xã Phạm Ngũ Lão",
         "province_code": "33",
         "area_km2": 29.32,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 37053,
+        "population_year": 2025,
+        "density": 1263.7,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -56366,10 +56366,10 @@
         "name": "Xã Xuân Trúc",
         "province_code": "33",
         "area_km2": 20.04,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25770,
+        "population_year": 2025,
+        "density": 1285.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -58844,10 +58844,10 @@
         "name": "Xã Nguyễn Trãi",
         "province_code": "33",
         "area_km2": 30.68,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 31648,
+        "population_year": 2025,
+        "density": 1031.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -62122,10 +62122,10 @@
         "name": "Xã Hồng Quang",
         "province_code": "33",
         "area_km2": 25.53,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 31590,
+        "population_year": 2025,
+        "density": 1237.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -64360,10 +64360,10 @@
         "name": "Xã Khoái Châu",
         "province_code": "33",
         "area_km2": 29.35,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 48795,
+        "population_year": 2025,
+        "density": 1662.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -66590,10 +66590,10 @@
         "name": "Xã Triệu Việt Vương",
         "province_code": "33",
         "area_km2": 27.15,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 44554,
+        "population_year": 2025,
+        "density": 1641.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -68868,10 +68868,10 @@
         "name": "Xã Việt Tiến",
         "province_code": "33",
         "area_km2": 20.18,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 35161,
+        "population_year": 2025,
+        "density": 1742.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -70814,10 +70814,10 @@
         "name": "Xã Châu Ninh",
         "province_code": "33",
         "area_km2": 22.22,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 36218,
+        "population_year": 2025,
+        "density": 1630.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -72392,10 +72392,10 @@
         "name": "Xã Chí Minh",
         "province_code": "33",
         "area_km2": 20.73,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 35259,
+        "population_year": 2025,
+        "density": 1700.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -74262,10 +74262,10 @@
         "name": "Xã Lương Bằng",
         "province_code": "33",
         "area_km2": 29.08,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 39420,
+        "population_year": 2025,
+        "density": 1355.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -76216,10 +76216,10 @@
         "name": "Xã Nghĩa Dân",
         "province_code": "33",
         "area_km2": 23.29,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 34669,
+        "population_year": 2025,
+        "density": 1488.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -79054,10 +79054,10 @@
         "name": "Xã Đức Hợp",
         "province_code": "33",
         "area_km2": 22.37,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 29424,
+        "population_year": 2025,
+        "density": 1315.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -81040,10 +81040,10 @@
         "name": "Xã Hiệp Cường",
         "province_code": "33",
         "area_km2": 28.37,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 32364,
+        "population_year": 2025,
+        "density": 1140.8,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -83882,10 +83882,10 @@
         "name": "Xã Hoàng Hoa Thám",
         "province_code": "33",
         "area_km2": 31.85,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 46868,
+        "population_year": 2025,
+        "density": 1471.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -86064,10 +86064,10 @@
         "name": "Xã Tiên Hoa",
         "province_code": "33",
         "area_km2": 21.65,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 26152,
+        "population_year": 2025,
+        "density": 1207.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -88490,10 +88490,10 @@
         "name": "Xã Tiên Lữ",
         "province_code": "33",
         "area_km2": 19.51,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 27405,
+        "population_year": 2025,
+        "density": 1404.7,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -90664,10 +90664,10 @@
         "name": "Xã Quang Hưng",
         "province_code": "33",
         "area_km2": 25.73,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 29462,
+        "population_year": 2025,
+        "density": 1145.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -92714,10 +92714,10 @@
         "name": "Xã Đoàn Đào",
         "province_code": "33",
         "area_km2": 22.39,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 22781,
+        "population_year": 2025,
+        "density": 1017.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -94924,10 +94924,10 @@
         "name": "Xã Tiên Tiến",
         "province_code": "33",
         "area_km2": 25.8,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 28936,
+        "population_year": 2025,
+        "density": 1121.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -97854,10 +97854,10 @@
         "name": "Xã Tống Trân",
         "province_code": "33",
         "area_km2": 20.73,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 19937,
+        "population_year": 2025,
+        "density": 961.7,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -99828,10 +99828,10 @@
         "name": "Phường Trần Hưng Đạo",
         "province_code": "33",
         "area_km2": 9.32,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 45657,
+        "population_year": 2025,
+        "density": 4898.8,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -101482,10 +101482,10 @@
         "name": "Phường Trần Lãm",
         "province_code": "33",
         "area_km2": 34.63,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 92136,
+        "population_year": 2025,
+        "density": 2660.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -103760,10 +103760,10 @@
         "name": "Phường Vũ Phúc",
         "province_code": "33",
         "area_km2": 23.99,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 41428,
+        "population_year": 2025,
+        "density": 1726.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -105366,10 +105366,10 @@
         "name": "Xã Quỳnh Phụ",
         "province_code": "33",
         "area_km2": 31.98,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 51820,
+        "population_year": 2025,
+        "density": 1620.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -115864,10 +115864,10 @@
         "name": "Xã A Sào",
         "province_code": "33",
         "area_km2": 20.46,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 27967,
+        "population_year": 2025,
+        "density": 1366.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -117846,10 +117846,10 @@
         "name": "Xã Minh Thọ",
         "province_code": "33",
         "area_km2": 22.11,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 24659,
+        "population_year": 2025,
+        "density": 1115.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -124748,10 +124748,10 @@
         "name": "Xã Ngọc Lâm",
         "province_code": "33",
         "area_km2": 19.82,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 24482,
+        "population_year": 2025,
+        "density": 1235.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -138102,10 +138102,10 @@
         "name": "Xã Phụ Dực",
         "province_code": "33",
         "area_km2": 33.16,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 42522,
+        "population_year": 2025,
+        "density": 1282.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -142052,10 +142052,10 @@
         "name": "Xã Đồng Bằng",
         "province_code": "33",
         "area_km2": 20.04,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25000,
+        "population_year": 2025,
+        "density": 1247.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -146762,10 +146762,10 @@
         "name": "Xã Nguyễn Du",
         "province_code": "33",
         "area_km2": 16.75,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 22374,
+        "population_year": 2025,
+        "density": 1335.8,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -163456,10 +163456,10 @@
         "name": "Xã Quỳnh An",
         "province_code": "33",
         "area_km2": 26.0,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 35570,
+        "population_year": 2025,
+        "density": 1368.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -170890,10 +170890,10 @@
         "name": "Xã Tân Tiến",
         "province_code": "33",
         "area_km2": 19.66,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 23123,
+        "population_year": 2025,
+        "density": 1176.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -172968,10 +172968,10 @@
         "name": "Xã Hưng Hà",
         "province_code": "33",
         "area_km2": 38.93,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 54891,
+        "population_year": 2025,
+        "density": 1410.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -178354,10 +178354,10 @@
         "name": "Xã Ngự Thiên",
         "province_code": "33",
         "area_km2": 22.41,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 31109,
+        "population_year": 2025,
+        "density": 1388.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -180436,10 +180436,10 @@
         "name": "Xã Long Hưng",
         "province_code": "33",
         "area_km2": 33.67,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 48593,
+        "population_year": 2025,
+        "density": 1443.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -183242,10 +183242,10 @@
         "name": "Xã Diên Hà",
         "province_code": "33",
         "area_km2": 27.3,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 40167,
+        "population_year": 2025,
+        "density": 1471.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -189340,10 +189340,10 @@
         "name": "Xã Thần Khê",
         "province_code": "33",
         "area_km2": 20.39,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 29648,
+        "population_year": 2025,
+        "density": 1454.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -193474,10 +193474,10 @@
         "name": "Xã Tiên La",
         "province_code": "33",
         "area_km2": 22.54,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 32805,
+        "population_year": 2025,
+        "density": 1455.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -197776,10 +197776,10 @@
         "name": "Xã Lê Quý Đôn",
         "province_code": "33",
         "area_km2": 21.72,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 23534,
+        "population_year": 2025,
+        "density": 1083.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -199862,10 +199862,10 @@
         "name": "Xã Hồng Minh",
         "province_code": "33",
         "area_km2": 23.32,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 24579,
+        "population_year": 2025,
+        "density": 1054.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -204336,10 +204336,10 @@
         "name": "Xã Đông Hưng",
         "province_code": "33",
         "area_km2": 24.95,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 49134,
+        "population_year": 2025,
+        "density": 1969.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -207938,10 +207938,10 @@
         "name": "Xã Bắc Đông Hưng",
         "province_code": "33",
         "area_km2": 20.84,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 23729,
+        "population_year": 2025,
+        "density": 1138.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -209744,10 +209744,10 @@
         "name": "Xã Bắc Tiên Hưng",
         "province_code": "33",
         "area_km2": 28.03,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 40641,
+        "population_year": 2025,
+        "density": 1449.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -212846,10 +212846,10 @@
         "name": "Xã Đông Tiên Hưng",
         "province_code": "33",
         "area_km2": 16.32,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 23495,
+        "population_year": 2025,
+        "density": 1439.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -216420,10 +216420,10 @@
         "name": "Xã Bắc Đông Quan",
         "province_code": "33",
         "area_km2": 20.67,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25263,
+        "population_year": 2025,
+        "density": 1222.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -217954,10 +217954,10 @@
         "name": "Xã Tiên Hưng",
         "province_code": "33",
         "area_km2": 22.41,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 26172,
+        "population_year": 2025,
+        "density": 1167.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -222556,10 +222556,10 @@
         "name": "Xã Nam Tiên Hưng",
         "province_code": "33",
         "area_km2": 23.94,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 30738,
+        "population_year": 2025,
+        "density": 1284.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -226082,10 +226082,10 @@
         "name": "Xã Nam Đông Hưng",
         "province_code": "33",
         "area_km2": 16.25,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25296,
+        "population_year": 2025,
+        "density": 1556.7,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -229228,10 +229228,10 @@
         "name": "Xã Đông Quan",
         "province_code": "33",
         "area_km2": 23.62,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25167,
+        "population_year": 2025,
+        "density": 1065.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -230550,10 +230550,10 @@
         "name": "Phường Trà Lý",
         "province_code": "33",
         "area_km2": 20.94,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 43929,
+        "population_year": 2025,
+        "density": 2097.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -231732,10 +231732,10 @@
         "name": "Xã Thái Thuỵ",
         "province_code": "33",
         "area_km2": 35.5,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 51837,
+        "population_year": 2025,
+        "density": 1460.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -234874,10 +234874,10 @@
         "name": "Xã Tây Thuỵ Anh",
         "province_code": "33",
         "area_km2": 16.68,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 16565,
+        "population_year": 2025,
+        "density": 993.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -236504,10 +236504,10 @@
         "name": "Xã Bắc Thuỵ Anh",
         "province_code": "33",
         "area_km2": 17.38,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 19194,
+        "population_year": 2025,
+        "density": 1104.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -238698,10 +238698,10 @@
         "name": "Xã Đông Thuỵ Anh",
         "province_code": "33",
         "area_km2": 34.9,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 38299,
+        "population_year": 2025,
+        "density": 1097.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -241992,10 +241992,10 @@
         "name": "Xã Thuỵ Anh",
         "province_code": "33",
         "area_km2": 20.07,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 23489,
+        "population_year": 2025,
+        "density": 1170.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -244442,10 +244442,10 @@
         "name": "Xã Nam Thuỵ Anh",
         "province_code": "33",
         "area_km2": 17.4,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 22260,
+        "population_year": 2025,
+        "density": 1279.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -245752,10 +245752,10 @@
         "name": "Xã Bắc Thái Ninh",
         "province_code": "33",
         "area_km2": 23.12,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 17908,
+        "population_year": 2025,
+        "density": 774.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -247734,10 +247734,10 @@
         "name": "Xã Tây Thái Ninh",
         "province_code": "33",
         "area_km2": 16.56,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 17388,
+        "population_year": 2025,
+        "density": 1050.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -248720,10 +248720,10 @@
         "name": "Xã Thái Ninh",
         "province_code": "33",
         "area_km2": 27.57,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 31269,
+        "population_year": 2025,
+        "density": 1134.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -252134,10 +252134,10 @@
         "name": "Xã Đông Thái Ninh",
         "province_code": "33",
         "area_km2": 31.08,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 27130,
+        "population_year": 2025,
+        "density": 872.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -258540,10 +258540,10 @@
         "name": "Xã Nam Thái Ninh",
         "province_code": "33",
         "area_km2": 26.4,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 19959,
+        "population_year": 2025,
+        "density": 756.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -260782,10 +260782,10 @@
         "name": "Xã Tiền Hải",
         "province_code": "33",
         "area_km2": 32.99,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 42707,
+        "population_year": 2025,
+        "density": 1294.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -263304,10 +263304,10 @@
         "name": "Xã Đông Tiền Hải",
         "province_code": "33",
         "area_km2": 38.64,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 37027,
+        "population_year": 2025,
+        "density": 958.3,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -265782,10 +265782,10 @@
         "name": "Xã Đồng Châu",
         "province_code": "33",
         "area_km2": 30.67,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 30501,
+        "population_year": 2025,
+        "density": 994.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -269712,10 +269712,10 @@
         "name": "Xã Ái Quốc",
         "province_code": "33",
         "area_km2": 14.98,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 16704,
+        "population_year": 2025,
+        "density": 1115.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -271930,10 +271930,10 @@
         "name": "Xã Tây Tiền Hải",
         "province_code": "33",
         "area_km2": 17.56,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25235,
+        "population_year": 2025,
+        "density": 1437.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -273980,10 +273980,10 @@
         "name": "Xã Nam Cường",
         "province_code": "33",
         "area_km2": 28.77,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 37759,
+        "population_year": 2025,
+        "density": 1312.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -276294,10 +276294,10 @@
         "name": "Xã Nam Tiền Hải",
         "province_code": "33",
         "area_km2": 22.62,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 30698,
+        "population_year": 2025,
+        "density": 1357.1,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -277636,10 +277636,10 @@
         "name": "Xã Hưng Phú",
         "province_code": "33",
         "area_km2": 45.08,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25802,
+        "population_year": 2025,
+        "density": 572.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -279434,10 +279434,10 @@
         "name": "Xã Kiến Xương",
         "province_code": "33",
         "area_km2": 36.73,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 47950,
+        "population_year": 2025,
+        "density": 1305.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -282948,10 +282948,10 @@
         "name": "Xã Trà Giang",
         "province_code": "33",
         "area_km2": 21.31,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 19144,
+        "population_year": 2025,
+        "density": 898.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -284694,10 +284694,10 @@
         "name": "Xã Bình Nguyên",
         "province_code": "33",
         "area_km2": 17.21,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 19268,
+        "population_year": 2025,
+        "density": 1119.6,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -287472,10 +287472,10 @@
         "name": "Xã Lê Lợi",
         "province_code": "33",
         "area_km2": 21.39,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 25505,
+        "population_year": 2025,
+        "density": 1192.4,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -290442,10 +290442,10 @@
         "name": "Xã Quang Lịch",
         "province_code": "33",
         "area_km2": 14.92,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 18832,
+        "population_year": 2025,
+        "density": 1262.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -292588,10 +292588,10 @@
         "name": "Xã Vũ Quý",
         "province_code": "33",
         "area_km2": 15.09,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 27127,
+        "population_year": 2025,
+        "density": 1797.7,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -294442,10 +294442,10 @@
         "name": "Xã Hồng Vũ",
         "province_code": "33",
         "area_km2": 18.77,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 23172,
+        "population_year": 2025,
+        "density": 1234.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -296212,10 +296212,10 @@
         "name": "Xã Bình Thanh",
         "province_code": "33",
         "area_km2": 22.37,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 24517,
+        "population_year": 2025,
+        "density": 1096.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -298422,10 +298422,10 @@
         "name": "Xã Bình Định",
         "province_code": "33",
         "area_km2": 24.47,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 22133,
+        "population_year": 2025,
+        "density": 904.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -300028,10 +300028,10 @@
         "name": "Xã Vũ Thư",
         "province_code": "33",
         "area_km2": 29.07,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 43920,
+        "population_year": 2025,
+        "density": 1510.8,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -304546,10 +304546,10 @@
         "name": "Xã Vạn Xuân",
         "province_code": "33",
         "area_km2": 30.36,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 36551,
+        "population_year": 2025,
+        "density": 1203.9,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -307100,10 +307100,10 @@
         "name": "Xã Thư Trì",
         "province_code": "33",
         "area_km2": 20.97,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 27178,
+        "population_year": 2025,
+        "density": 1296.0,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -310990,10 +310990,10 @@
         "name": "Phường Thái Bình",
         "province_code": "33",
         "area_km2": 28.03,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 67922,
+        "population_year": 2025,
+        "density": 2423.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -313500,10 +313500,10 @@
         "name": "Xã Tân Thuận",
         "province_code": "33",
         "area_km2": 22.11,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 29462,
+        "population_year": 2025,
+        "density": 1332.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -315174,10 +315174,10 @@
         "name": "Xã Thư Vũ",
         "province_code": "33",
         "area_km2": 24.99,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 35540,
+        "population_year": 2025,
+        "density": 1422.2,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
@@ -317756,10 +317756,10 @@
         "name": "Xã Vũ Tiên",
         "province_code": "33",
         "area_km2": 32.68,
-        "population": null,
-        "population_year": null,
-        "density": null,
-        "source_population": "Chưa có số liệu"
+        "population": 37469,
+        "population_year": 2025,
+        "density": 1146.5,
+        "source_population": "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15)"
       },
       "geometry": {
         "type": "MultiPolygon",
