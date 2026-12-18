@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "name": "companies_sample",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "company_id": "cty_001",
+        "name": "Công ty Mẫu Một",
+        "tax_code": "",
+        "sector": "Thương mại",
+        "address": "Số 3, Phường Mẫu Một, Tỉnh Mẫu",
+        "ward_code": "00001",
+        "geocode_status": "exact",
+        "source": "DỮ LIỆU MẪU"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.806, 21.012]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "company_id": "cty_002",
+        "name": "Công ty Mẫu Hai",
+        "tax_code": "",
+        "sector": "Sản xuất",
+        "address": "Số 4, Phường Mẫu Hai, Tỉnh Mẫu",
+        "ward_code": "00002",
+        "geocode_status": "approximate",
+        "source": "DỮ LIỆU MẪU"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.831, 21.028]
+      }
+    }
+  ]
+}

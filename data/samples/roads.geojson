@@ -1,0 +1,43 @@
+{
+  "type": "FeatureCollection",
+  "name": "roads_sample",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "road_001",
+        "name": "Đường Mẫu",
+        "highway": "residential",
+        "surface": "asphalt",
+        "is_alley": false,
+        "source": "DỮ LIỆU MẪU"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [105.80, 21.02],
+          [105.82, 21.02],
+          [105.84, 21.02]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "alley_001",
+        "name": "",
+        "highway": "service",
+        "surface": "concrete",
+        "is_alley": true,
+        "source": "DỮ LIỆU MẪU"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [105.81, 21.02],
+          [105.81, 21.035]
+        ]
+      }
+    }
+  ]
+}

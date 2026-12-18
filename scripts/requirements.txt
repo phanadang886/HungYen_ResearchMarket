@@ -1,0 +1,9 @@
+# Script check_data.py và build_manifest.py chỉ dùng thư viện chuẩn của Python,
+# KHÔNG cần cài các thư viện dưới đây.
+#
+# Các thư viện dưới đây dùng khi viết script thu thập / xử lý dữ liệu (P1, P2):
+geopandas>=1.0
+shapely>=2.0
+pandas>=2.2
+requests>=2.32
+python-dotenv>=1.0

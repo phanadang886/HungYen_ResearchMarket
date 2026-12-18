@@ -1,0 +1,27 @@
+{
+  "type": "FeatureCollection",
+  "name": "province_sample",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "province_code": "00",
+        "name": "TỈNH MẪU",
+        "area_km2": 16.0,
+        "source": "DỮ LIỆU MẪU"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [105.80, 21.00],
+            [105.84, 21.00],
+            [105.84, 21.04],
+            [105.80, 21.04],
+            [105.80, 21.00]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "name": "pois_sample",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "poi_001",
+        "name": "Trường Mẫu",
+        "category": "education",
+        "raw_type": "school",
+        "address": "Số 1, Phường Mẫu Một",
+        "source": "DỮ LIỆU MẪU"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.805, 21.015]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "poi_002",
+        "name": "Bệnh viện Mẫu",
+        "category": "health",
+        "raw_type": "hospital",
+        "address": "Số 2, Phường Mẫu Hai",
+        "source": "DỮ LIỆU MẪU"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [105.83, 21.03]
+      }
+    }
+  ]
+}

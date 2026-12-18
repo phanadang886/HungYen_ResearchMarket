@@ -1,0 +1,123 @@
+# Market Research – Bản đồ dữ liệu tỉnh (WeMap SDK)
+
+Dự án cuối kỳ: xây dựng hệ thống **Market Research** cho **01 tỉnh/thành phố** của Việt Nam, hiển thị trực quan 6 nhóm dữ liệu trên bản đồ bằng **WeMap GL JS**:
+
+1. Địa giới hành chính tỉnh
+2. Các xã/phường trong tỉnh
+3. Hệ thống đường phố, ngõ ngách
+4. Các điểm PoI (địa điểm quan tâm)
+5. Dân số phân bố theo xã/phường
+6. Các công ty trong tỉnh (có tọa độ)
+
+Tài liệu bàn giao kèm theo: slide thuyết trình, báo cáo, demo chạy được.
+
+## Trạng thái hiện tại
+
+Repo đang ở **giai đoạn nền móng (scaffold)**:
+
+- Đã có tài liệu dự án trong `docs/`.
+- Đã có khung frontend React + Vite + WeMap GL JS (`frontend/`).
+- Đã có khung backend FastAPI (`backend/`).
+- Đã có script kiểm tra dữ liệu + tạo manifest (`scripts/`).
+- Đã có dữ liệu mẫu nhỏ trong `data/samples/` để dev giao diện khi chưa có dữ liệu thật.
+- **Chưa có** dữ liệu thật của tỉnh và chưa có token WeMap thật.
+
+## Thành viên và vai trò
+
+| Mã | Vai trò | Nhiệm vụ chính |
+|---|---|---|
+| **P1** | Data nền | Địa giới tỉnh, xã/phường, dân số theo xã/phường |
+| **P2** | Data lớp động | Đường phố, PoI, danh sách công ty + geocode tọa độ |
+| **P3** | Backend + tích hợp + giữ token | Xin/quản lý token WeMap, API, manifest, deploy, hỗ trợ kỹ thuật |
+| **P4** | Design + FE bản đồ | Figma, giao diện, WeMap GL JS, layer, popup, filter |
+| **P5** | FE dashboard + QA + slide/báo cáo/demo | Biểu đồ, panel, kiểm thử, slide, báo cáo, kịch bản demo |
+
+Chi tiết: [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md).
+
+## Bắt đầu nhanh
+
+Yêu cầu: Node.js >= 20, Python >= 3.11, Git, VS Code (khuyến nghị).
+
+### 1. Backend
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn app.main:app --reload --port 8000
+```
+
+Kiểm tra: mở `http://localhost:8000/api/health` thấy `{"status":"ok"}`.
+
+### 2. Frontend
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+# Mở frontend/.env, điền VITE_WEMAP_TOKEN do P3 cấp
+npm run dev
+```
+
+Mở `http://localhost:5173`.
+
+> Nếu chưa có token, bản đồ sẽ hiện hướng dẫn thay cho bản đồ. Không commit file `.env`.
+
+### 3. Kiểm tra dữ liệu mẫu
+
+```powershell
+python scripts/check_data.py --data-dir data/samples
+python scripts/build_manifest.py --data-dir data/samples
+```
+
+Hướng dẫn đầy đủ: [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-hanh-va-trien-khai.md).
+
+## Cấu trúc thư mục
+
+```text
+.
+├── README.md
+├── CONTRIBUTING.md
+├── .gitignore
+├── docs/                     # Tài liệu dự án
+├── frontend/                 # React + Vite + WeMap GL JS
+│   ├── src/App.jsx
+│   ├── src/components/MapView.jsx
+│   └── .env.example
+├── backend/                  # FastAPI phục vụ dữ liệu
+│   ├── app/main.py
+│   ├── requirements.txt
+│   └── .env.example
+├── scripts/                  # Script dữ liệu + kiểm tra
+│   ├── schema.py
+│   ├── check_data.py
+│   ├── build_manifest.py
+│   └── requirements.txt
+└── data/
+    ├── raw/                  # Dữ liệu thô (không commit file lớn)
+    ├── processed/            # Dữ liệu đã làm sạch (nguồn backend đọc)
+    └── samples/              # Dữ liệu mẫu để dev giao diện
+```
+
+## Tài liệu
+
+| File | Nội dung |
+|---|---|
+| [`docs/00-thuat-ngu.md`](docs/00-thuat-ngu.md) | Từ điển thuật ngữ dễ hiểu cho người mới |
+| [`docs/01-de-bai-va-pham-vi.md`](docs/01-de-bai-va-pham-vi.md) | Đề bài, sản phẩm, phạm vi, tiêu chí nghiệm thu |
+| [`docs/02-kien-truc-va-cong-nghe.md`](docs/02-kien-truc-va-cong-nghe.md) | Kiến trúc, công nghệ, lý do chọn, giới hạn WeMap |
+| [`docs/03-du-lieu-va-schema.md`](docs/03-du-lieu-va-schema.md) | 6 lớp dữ liệu, nguồn, schema GeoJSON, manifest |
+| [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md) | Vai trò, đầu ra, quy tắc phối hợp |
+| [`docs/05-ke-hoach-thoi-gian.md`](docs/05-ke-hoach-thoi-gian.md) | Kế hoạch 4 tuần (20 ngày), việc từng ngày cho 5 người |
+| [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-hanh-va-trien-khai.md) | Chạy local, biến môi trường, deploy, xử lý lỗi |
+| [`docs/07-thuyet-trinh-va-bao-cao.md`](docs/07-thuyet-trinh-va-bao-cao.md) | Dàn ý slide, báo cáo, kịch bản demo |
+| [`docs/superpowers/plans/2026-12-18-market-research-mvp.md`](docs/superpowers/plans/2026-12-18-market-research-mvp.md) | Kế hoạch kỹ thuật chi tiết cho người thực thi |
+
+## Nguyên tắc bất di bất dịch
+
+- **Không commit token/API key** hoặc file `.env`.
+- Mỗi người làm trên nhánh riêng, mở Pull Request để người khác xem trước khi gộp vào `main`.
+- Dữ liệu chốt theo schema trong `docs/03-du-lieu-va-schema.md`. Muốn đổi schema thì cả nhóm đồng ý và cập nhật tài liệu trước.
+- Khi chưa có dữ liệu thật, cứ dùng `data/samples/` để làm tiếp, không ngồi chờ.

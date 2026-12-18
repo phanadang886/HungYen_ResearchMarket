@@ -1,0 +1,107 @@
+{
+  "province": {
+    "code": "00",
+    "name": "TỈNH MẪU"
+  },
+  "updatedAt": "2026-12-18T08:21:01Z",
+  "complete": true,
+  "layers": [
+    {
+      "id": "province",
+      "name": "Ranh giới tỉnh",
+      "file": "province.geojson",
+      "url": "/data/province.geojson",
+      "mapLayerType": "fill",
+      "geometryTypes": [
+        "Polygon"
+      ],
+      "featureCount": 1,
+      "fields": [
+        "area_km2",
+        "name",
+        "province_code",
+        "source"
+      ]
+    },
+    {
+      "id": "wards",
+      "name": "Xã/Phường và dân số",
+      "file": "wards.geojson",
+      "url": "/data/wards.geojson",
+      "mapLayerType": "fill",
+      "geometryTypes": [
+        "Polygon"
+      ],
+      "featureCount": 2,
+      "fields": [
+        "area_km2",
+        "density",
+        "name",
+        "population",
+        "population_year",
+        "province_code",
+        "source_population",
+        "ward_code"
+      ]
+    },
+    {
+      "id": "roads",
+      "name": "Đường phố, ngõ ngách",
+      "file": "roads.geojson",
+      "url": "/data/roads.geojson",
+      "mapLayerType": "line",
+      "geometryTypes": [
+        "LineString"
+      ],
+      "featureCount": 2,
+      "fields": [
+        "highway",
+        "is_alley",
+        "name",
+        "osm_id",
+        "source",
+        "surface"
+      ]
+    },
+    {
+      "id": "pois",
+      "name": "Điểm PoI",
+      "file": "pois.geojson",
+      "url": "/data/pois.geojson",
+      "mapLayerType": "circle",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureCount": 2,
+      "fields": [
+        "address",
+        "category",
+        "name",
+        "osm_id",
+        "raw_type",
+        "source"
+      ]
+    },
+    {
+      "id": "companies",
+      "name": "Doanh nghiệp",
+      "file": "companies.geojson",
+      "url": "/data/companies.geojson",
+      "mapLayerType": "circle",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureCount": 2,
+      "fields": [
+        "address",
+        "company_id",
+        "geocode_status",
+        "name",
+        "sector",
+        "source",
+        "tax_code",
+        "ward_code"
+      ]
+    }
+  ]
+}
