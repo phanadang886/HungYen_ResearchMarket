@@ -27,4 +27,4 @@
 | **Deploy** | Đưa web lên mạng để người khác mở bằng link | Bước cuối, có thể bỏ qua nếu demo local |
 | **Responsive** | Giao diện đẹp trên cả máy tính và điện thoại | Kiểm tra ở 2 kích thước màn hình |
 | **QA / Checklist** | Kiểm thử theo danh sách để không quên lỗi | P5 phụ trách chính |
-| **P0 / P1 / P2** | Ưu tiên: P0 = bắt buộc, P1 = nên có, P2 = thêm nếu còn thời gian | Dùng trong `docs/05-ke-hoach-thoi-gian.md` |
+| **P0 / P1 / P2** | Ưu tiên: P0 = bắt buộc, P1 = nên có, P2 = thêm nếu còn thời gian | Dùng trong `Ke_hoach_du_an_Market_Research.xlsx` (sheet Công việc) |

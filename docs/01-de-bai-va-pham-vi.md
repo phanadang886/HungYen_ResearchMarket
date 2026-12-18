@@ -27,7 +27,7 @@ Hiển thị trực quan trên bản đồ bằng **WeMap SDK**.
 
 ## 3. Tỉnh được chọn
 
-> **Điền vào Ngày 1 (xem `docs/05-ke-hoach-thoi-gian.md`).**
+> **Điền vào Ngày 1 (xem `Ke_hoach_du_an_Market_Research.xlsx`, sheet Công việc – T001).**
 
 | Mục | Nội dung |
 |---|---|

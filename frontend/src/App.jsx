@@ -67,7 +67,7 @@ export default function App() {
             <h2>Việc tiếp theo</h2>
             <p>
               Nút bật/tắt lớp, bộ lọc, popup và biểu đồ sẽ do P4/P5 bổ sung theo{' '}
-              <code>docs/05-ke-hoach-thoi-gian.md</code>.
+              <code>Ke_hoach_du_an_Market_Research.xlsx</code>.
             </p>
           </section>
         </aside>

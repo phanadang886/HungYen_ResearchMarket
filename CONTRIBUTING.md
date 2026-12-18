@@ -65,7 +65,7 @@ npm run build
 | `backend/`, `scripts/schema.py`, `scripts/build_manifest.py` | P3 | Báo P3 nếu cần đổi |
 | `frontend/src/components/MapView.jsx`, style bản đồ | P4 | P5 hỗ trợ khi được phân công |
 | `frontend/src/components/SidePanel*`, trang biểu đồ | P5 | P4 hỗ trợ |
-| `docs/04`, `docs/05` | Cả nhóm | Cập nhật khi có thay đổi kế hoạch |
+| `docs/04`, `Ke_hoach_du_an_Market_Research.xlsx` | Cả nhóm | Cập nhật khi có thay đổi kế hoạch; `docs/05` chỉ trỏ tới file Excel |
 | Slide, báo cáo | P5 | Cả nhóm gửi nội dung |
 
 ## 6. Khi bị conflict (xung đột) trên GitHub

@@ -81,6 +81,7 @@ Hướng dẫn đầy đủ: [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-h
 ├── README.md
 ├── CONTRIBUTING.md
 ├── .gitignore
+├── Ke_hoach_du_an_Market_Research.xlsx   # Kế hoạch 5 người / 20 ngày (nguồn sự thật duy nhất)
 ├── docs/                     # Tài liệu dự án
 ├── frontend/                 # React + Vite + WeMap GL JS
 │   ├── src/App.jsx
@@ -110,10 +111,10 @@ Hướng dẫn đầy đủ: [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-h
 | [`docs/02-kien-truc-va-cong-nghe.md`](docs/02-kien-truc-va-cong-nghe.md) | Kiến trúc, công nghệ, lý do chọn, giới hạn WeMap |
 | [`docs/03-du-lieu-va-schema.md`](docs/03-du-lieu-va-schema.md) | 6 lớp dữ liệu, nguồn, schema GeoJSON, manifest |
 | [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md) | Vai trò, đầu ra, quy tắc phối hợp |
-| [`docs/05-ke-hoach-thoi-gian.md`](docs/05-ke-hoach-thoi-gian.md) | Kế hoạch 4 tuần (20 ngày), việc từng ngày cho 5 người |
+| [`Ke_hoach_du_an_Market_Research.xlsx`](Ke_hoach_du_an_Market_Research.xlsx) | **Kế hoạch 4 tuần (20 ngày) cho 5 người** – file Excel 9 sheet: Tổng quan, Phân công, 100 đầu việc, Lịch theo ngày, Mốc & nghiệm thu, Rủi ro, Dữ liệu & API, Lệnh nhanh, Biên bản họp |
+| [`docs/05-ke-hoach-thoi-gian.md`](docs/05-ke-hoach-thoi-gian.md) | Trang trỏ tới file Excel kế hoạch (giữ link cũ) |
 | [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-hanh-va-trien-khai.md) | Chạy local, biến môi trường, deploy, xử lý lỗi |
 | [`docs/07-thuyet-trinh-va-bao-cao.md`](docs/07-thuyet-trinh-va-bao-cao.md) | Dàn ý slide, báo cáo, kịch bản demo |
-| [`docs/superpowers/plans/2026-12-18-market-research-mvp.md`](docs/superpowers/plans/2026-12-18-market-research-mvp.md) | Kế hoạch kỹ thuật chi tiết cho người thực thi |
 
 ## Nguyên tắc bất di bất dịch
 
