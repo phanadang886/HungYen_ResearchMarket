@@ -1,7 +1,8 @@
 """Định nghĩa chung cho 6 lớp dữ liệu của dự án.
 
-File này là "hợp đồng dữ liệu" giữa P1/P2 (người tạo dữ liệu),
-P3 (backend) và P4/P5 (frontend). Không tự ý đổi tên file/trường
+File này là "hợp đồng dữ liệu" cho dự án bản đồ tỉnh Hưng Yên,
+giữa P1/P2 (Minh Tuấn, Viết Cường – người tạo dữ liệu),
+P3 (Phan Anh – backend) và P4/P5 (Minh Quân, Tuấn Anh – frontend). Không tự ý đổi tên file/trường
 khi chưa thống nhất cả nhóm và cập nhật docs/03-du-lieu-va-schema.md.
 """
 

@@ -1,6 +1,10 @@
-# Market Research – Bản đồ dữ liệu tỉnh (WeMap SDK)
+# Market Research – Bản đồ dữ liệu tỉnh Hưng Yên (WeMap SDK)
 
-Dự án cuối kỳ: xây dựng hệ thống **Market Research** cho **01 tỉnh/thành phố** của Việt Nam, hiển thị trực quan 6 nhóm dữ liệu trên bản đồ bằng **WeMap GL JS**:
+Dự án cuối kỳ: xây dựng hệ thống **Market Research** cho **tỉnh Hưng Yên**, hiển thị trực quan 6 nhóm dữ liệu trên bản đồ bằng **WeMap GL JS**.
+
+**Tỉnh đã chốt: Hưng Yên (mã 33)** – được xem là vùng chiến lược trong thời gian gần đây nhờ vị trí kết nối Hà Nội – Hải Phòng, hạ tầng giao thông và thu hút đầu tư công nghiệp – đô thị; sau sáp nhập 2025 với Thái Bình, quy mô và không gian phát triển mở rộng. Dữ liệu dùng địa bàn Hưng Yên sau sáp nhập (từ 01/7/2025), không dùng Hưng Yên cũ.
+
+Các nhóm dữ liệu:
 
 1. Địa giới hành chính tỉnh
 2. Các xã/phường trong tỉnh
@@ -20,17 +24,18 @@ Repo đang ở **giai đoạn nền móng (scaffold)**:
 - Đã có khung backend FastAPI (`backend/`).
 - Đã có script kiểm tra dữ liệu + tạo manifest (`scripts/`).
 - Đã có dữ liệu mẫu nhỏ trong `data/samples/` để dev giao diện khi chưa có dữ liệu thật.
-- **Chưa có** dữ liệu thật của tỉnh và chưa có token WeMap thật.
+- **Chưa có** dữ liệu thật của Hưng Yên và chưa có token WeMap thật.
+- Tỉnh đã chốt và cách ghi dữ liệu: xem [`docs/01-de-bai-va-pham-vi.md`](docs/01-de-bai-va-pham-vi.md) mục 3.
 
 ## Thành viên và vai trò
 
-| Mã | Vai trò | Nhiệm vụ chính |
-|---|---|---|
-| **P1** | Data nền | Địa giới tỉnh, xã/phường, dân số theo xã/phường |
-| **P2** | Data lớp động | Đường phố, PoI, danh sách công ty + geocode tọa độ |
-| **P3** | Backend + tích hợp + giữ token | Xin/quản lý token WeMap, API, manifest, deploy, hỗ trợ kỹ thuật |
-| **P4** | Design + FE bản đồ | Figma, giao diện, WeMap GL JS, layer, popup, filter |
-| **P5** | FE dashboard + QA + slide/báo cáo/demo | Biểu đồ, panel, kiểm thử, slide, báo cáo, kịch bản demo |
+| Mã | Thành viên | Vai trò | Nhiệm vụ chính |
+|---|---|---|---|
+| **P1** | **Minh Tuấn** | Data nền | Địa giới tỉnh Hưng Yên, xã/phường, dân số theo xã/phường |
+| **P2** | **Viết Cường** | Data lớp động | Đường phố, PoI, danh sách công ty + geocode tọa độ |
+| **P3** | **Phan Anh** | Backend + tích hợp + giữ token | Xin/quản lý token WeMap, API, manifest, deploy, hỗ trợ kỹ thuật |
+| **P4** | **Minh Quân** | Design + FE bản đồ | Figma, giao diện, WeMap GL JS, layer, popup, filter |
+| **P5** | **Tuấn Anh** | FE dashboard + QA + slide/báo cáo/demo | Biểu đồ, panel, kiểm thử, slide, báo cáo, kịch bản demo |
 
 Chi tiết: [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md).
 
@@ -57,7 +62,7 @@ Kiểm tra: mở `http://localhost:8000/api/health` thấy `{"status":"ok"}`.
 cd frontend
 npm install
 Copy-Item .env.example .env
-# Mở frontend/.env, điền VITE_WEMAP_TOKEN do P3 cấp
+# Mở frontend/.env, điền VITE_WEMAP_TOKEN do P3 (Phan Anh) cấp
 npm run dev
 ```
 
@@ -110,8 +115,8 @@ Hướng dẫn đầy đủ: [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-h
 | [`docs/01-de-bai-va-pham-vi.md`](docs/01-de-bai-va-pham-vi.md) | Đề bài, sản phẩm, phạm vi, tiêu chí nghiệm thu |
 | [`docs/02-kien-truc-va-cong-nghe.md`](docs/02-kien-truc-va-cong-nghe.md) | Kiến trúc, công nghệ, lý do chọn, giới hạn WeMap |
 | [`docs/03-du-lieu-va-schema.md`](docs/03-du-lieu-va-schema.md) | 6 lớp dữ liệu, nguồn, schema GeoJSON, manifest |
-| [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md) | Vai trò, đầu ra, quy tắc phối hợp |
-| [`Ke_hoach_du_an_Market_Research.xlsx`](Ke_hoach_du_an_Market_Research.xlsx) | **Kế hoạch 4 tuần (20 ngày) cho 5 người** – file Excel 9 sheet: Tổng quan, Phân công, 100 đầu việc, Lịch theo ngày, Mốc & nghiệm thu, Rủi ro, Dữ liệu & API, Lệnh nhanh, Biên bản họp |
+| [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md) | Thành viên, vai trò, đầu ra, quy tắc phối hợp |
+| [`Ke_hoach_du_an_Market_Research.xlsx`](Ke_hoach_du_an_Market_Research.xlsx) | **Kế hoạch 4 tuần (20 ngày) cho 5 thành viên (Minh Tuấn, Viết Cường, Phan Anh, Minh Quân, Tuấn Anh)** – file Excel 9 sheet: Tổng quan, Phân công, 100 đầu việc, Lịch theo ngày, Mốc & nghiệm thu, Rủi ro, Dữ liệu & API, Lệnh nhanh, Biên bản họp |
 | [`docs/05-ke-hoach-thoi-gian.md`](docs/05-ke-hoach-thoi-gian.md) | Trang trỏ tới file Excel kế hoạch (giữ link cũ) |
 | [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-hanh-va-trien-khai.md) | Chạy local, biến môi trường, deploy, xử lý lỗi |
 | [`docs/07-thuyet-trinh-va-bao-cao.md`](docs/07-thuyet-trinh-va-bao-cao.md) | Dàn ý slide, báo cáo, kịch bản demo |

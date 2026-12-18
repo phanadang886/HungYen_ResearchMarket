@@ -20,7 +20,7 @@ git clone <URL-REPO>
 cd "BT cuối kì final"
 ```
 
-> **P3 là người giữ token WeMap.** P3 tạo file `.env` từ `.env.example` và gửi token riêng cho P4. Không đưa token lên GitHub, không gửi vào nhóm công khai.
+> **P3 – Phan Anh là người giữ token WeMap.** P3 tạo file `.env` từ `.env.example` và gửi token riêng cho P4 – Minh Quân. Không đưa token lên GitHub, không gửi vào nhóm công khai.
 
 ## 3. Chạy backend (FastAPI)
 
@@ -61,7 +61,7 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-Điền token do P3 cấp vào dòng `VITE_WEMAP_TOKEN=...` rồi lưu. Sau đó:
+Điền token do P3 (Phan Anh) cấp vào dòng `VITE_WEMAP_TOKEN=...` rồi lưu. Sau đó:
 
 ```powershell
 npm run dev
@@ -100,9 +100,9 @@ python scripts/build_manifest.py
 
 | Biến | Ý nghĩa | Mặc định |
 |---|---|---|
-| `VITE_WEMAP_TOKEN` | Access token WeMap do P3 cấp | (trống → hiện hướng dẫn) |
+| `VITE_WEMAP_TOKEN` | Access token WeMap do P3 – Phan Anh cấp | (trống → hiện hướng dẫn) |
 | `VITE_API_BASE_URL` | Địa chỉ backend | `http://localhost:8000` |
-| `VITE_MAP_CENTER` | Tọa độ ban đầu `lng,lat` | `105.8542,21.0285` |
+| `VITE_MAP_CENTER` | Tọa độ ban đầu `lng,lat` | `106.0511,20.6464` (TP Hưng Yên; P4 căn lại theo `province.geojson` khi có dữ liệu thật) |
 | `VITE_MAP_ZOOM` | Mức zoom ban đầu | `10` |
 
 Sau khi sửa `.env`, phải tắt và chạy lại `npm run dev`.
@@ -123,7 +123,7 @@ Sau khi sửa `.env`, phải tắt và chạy lại `npm run dev`.
 | GET | `/api/layers` | Nội dung `layers.json`; nếu chưa có: `{"province": null, "updatedAt": null, "complete": false, "layers": []}` |
 | GET | `/data/<ten-file>.geojson` | File GeoJSON tương ứng trong thư mục dữ liệu |
 
-## 8. Triển khai (khi cần link công khai) – P1
+## 8. Triển khai (khi cần link công khai) – ưu tiên P1 (nên có)
 
 **Frontend (Vercel/Netlify):**
 - Kết nối repo GitHub; thư mục gốc `frontend`; lệnh build `npm run build`; thư mục xuất `dist`.
@@ -138,7 +138,7 @@ Sau khi sửa `.env`, phải tắt và chạy lại `npm run dev`.
 
 ## 9. Checklist trước buổi demo
 
-- [ ] P3 kiểm tra token còn hạn/quota, key dự phòng sẵn sàng.
+- [ ] P3 – Phan Anh kiểm tra token còn hạn/quota, key dự phòng sẵn sàng.
 - [ ] Chạy local được trên máy demo: backend → frontend → mở `http://localhost:5173`.
 - [ ] Dữ liệu thật trong `data/processed/` đã build manifest mới nhất (`layers.json`).
 - [ ] Bản đồ hiện đủ lớp; bật/tắt, popup, bộ lọc, biểu đồ hoạt động.

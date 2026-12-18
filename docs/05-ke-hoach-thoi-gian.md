@@ -13,7 +13,7 @@ File gồm 9 sheet, gắn trực tiếp với file và lệnh của repo:
 | Công việc | **100 đầu việc** (20 ngày × 5 người): việc cụ thể, file/đầu ra, bằng chứng kiểm tra, phụ thuộc, ưu tiên, giờ, trạng thái, hạn dự kiến |
 | Lịch theo ngày | Nhìn nhanh mỗi ngày mỗi người làm gì, mốc checkpoint |
 | Mốc & nghiệm thu | Tiêu chí nghiệm thu M0–M4, bằng chứng, trạng thái, DoD theo loại công việc |
-| Rủi ro | 15 rủi ro + phương án dự phòng + thứ tự cắt phạm vi khi trễ |
+| Rủi ro | 16 rủi ro + phương án dự phòng + thứ tự cắt phạm vi khi trễ |
 | Dữ liệu & API | Hợp đồng 5 file GeoJSON, enum, quy tắc dữ liệu, endpoint, biến môi trường |
 | Lệnh nhanh | File đã có/cần tạo, lệnh PowerShell kiểm tra dữ liệu, chạy backend/frontend, kiểm token |
 | Biên bản họp | Mẫu ghi biên bản checkpoint và sổ quyết định phát sinh |

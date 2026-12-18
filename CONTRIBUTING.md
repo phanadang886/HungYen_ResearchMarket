@@ -31,7 +31,7 @@ Sau đó mở Pull Request (PR) trên GitHub:
 Dùng tiếng Việt không dấu hoặc tiếng Anh đơn giản, theo mẫu:
 
 ```text
-feat(data): them wards.geojson cho tinh X
+feat(data): them wards.geojson cho tinh Hung Yen
 fix(frontend): sua popup khong hien ten xa
 docs: cap nhat nguon dan so
 ```
@@ -60,13 +60,13 @@ npm run build
 
 | Thư mục / file | Người chính | Người khác |
 |---|---|---|
-| `data/processed/province.geojson`, `wards.geojson` | P1 | Không sửa trực tiếp |
-| `data/processed/roads.geojson`, `pois.geojson`, `companies.geojson` | P2 | Không sửa trực tiếp |
-| `backend/`, `scripts/schema.py`, `scripts/build_manifest.py` | P3 | Báo P3 nếu cần đổi |
-| `frontend/src/components/MapView.jsx`, style bản đồ | P4 | P5 hỗ trợ khi được phân công |
-| `frontend/src/components/SidePanel*`, trang biểu đồ | P5 | P4 hỗ trợ |
+| `data/processed/province.geojson`, `wards.geojson` | P1 – Minh Tuấn | Không sửa trực tiếp |
+| `data/processed/roads.geojson`, `pois.geojson`, `companies.geojson` | P2 – Viết Cường | Không sửa trực tiếp |
+| `backend/`, `scripts/schema.py`, `scripts/build_manifest.py` | P3 – Phan Anh | Báo P3 (Phan Anh) nếu cần đổi |
+| `frontend/src/components/MapView.jsx`, style bản đồ | P4 – Minh Quân | P5 (Tuấn Anh) hỗ trợ khi được phân công |
+| `frontend/src/components/SidePanel*`, trang biểu đồ | P5 – Tuấn Anh | P4 (Minh Quân) hỗ trợ |
 | `docs/04`, `Ke_hoach_du_an_Market_Research.xlsx` | Cả nhóm | Cập nhật khi có thay đổi kế hoạch; `docs/05` chỉ trỏ tới file Excel |
-| Slide, báo cáo | P5 | Cả nhóm gửi nội dung |
+| Slide, báo cáo | P5 – Tuấn Anh | Cả nhóm gửi nội dung |
 
 ## 6. Khi bị conflict (xung đột) trên GitHub
 

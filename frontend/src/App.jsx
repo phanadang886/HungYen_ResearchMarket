@@ -66,7 +66,7 @@ export default function App() {
           <section className="hint">
             <h2>Việc tiếp theo</h2>
             <p>
-              Nút bật/tắt lớp, bộ lọc, popup và biểu đồ sẽ do P4/P5 bổ sung theo{' '}
+              Nút bật/tắt lớp, bộ lọc, popup và biểu đồ sẽ do Minh Quân (P4) / Tuấn Anh (P5) bổ sung theo{' '}
               <code>Ke_hoach_du_an_Market_Research.xlsx</code>.
             </p>
           </section>

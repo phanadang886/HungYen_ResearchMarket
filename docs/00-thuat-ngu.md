@@ -11,7 +11,7 @@
 | **Frontend** | Phần người dùng nhìn thấy: trang web, bản đồ, biểu đồ | Thư mục `frontend/` |
 | **Backend** | Phần chạy ngầm: lưu dữ liệu và trả dữ liệu cho frontend | Thư mục `backend/` |
 | **API** | Địa chỉ để frontend xin dữ liệu từ backend | `http://localhost:8000/api/layers` |
-| **Token / API key** | "Chìa khóa" để dùng dịch vụ WeMap | P3 xin và giữ; không đưa lên GitHub |
+| **Token / API key** | "Chìa khóa" để dùng dịch vụ WeMap | P3 – Phan Anh xin và giữ; không đưa lên GitHub |
 | **GeoJSON** | File văn bản mô tả các đối tượng trên bản đồ + thuộc tính | Đuôi `.geojson`, mỗi lớp một file |
 | **FeatureCollection** | Danh sách các đối tượng địa lý trong một file GeoJSON | Cấu trúc chuẩn của mọi file dữ liệu |
 | **Point / LineString / Polygon** | Điểm / đường / vùng | PoI & công ty = Point; đường = LineString; tỉnh & xã = Polygon |
@@ -26,5 +26,5 @@
 | **Mock data** | Dữ liệu giả để làm giao diện trước | Thư mục `data/samples/` |
 | **Deploy** | Đưa web lên mạng để người khác mở bằng link | Bước cuối, có thể bỏ qua nếu demo local |
 | **Responsive** | Giao diện đẹp trên cả máy tính và điện thoại | Kiểm tra ở 2 kích thước màn hình |
-| **QA / Checklist** | Kiểm thử theo danh sách để không quên lỗi | P5 phụ trách chính |
+| **QA / Checklist** | Kiểm thử theo danh sách để không quên lỗi | P5 – Tuấn Anh phụ trách chính |
 | **P0 / P1 / P2** | Ưu tiên: P0 = bắt buộc, P1 = nên có, P2 = thêm nếu còn thời gian | Dùng trong `Ke_hoach_du_an_Market_Research.xlsx` (sheet Công việc) |

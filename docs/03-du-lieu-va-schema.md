@@ -1,6 +1,6 @@
 # 03. Dữ liệu và schema
 
-Tài liệu này là **hợp đồng dữ liệu** giữa P1/P2 (tạo dữ liệu), P3 (backend) và P4/P5 (frontend). Muốn đổi tên file hoặc tên trường, phải thống nhất cả nhóm và cập nhật tài liệu này trước.
+Tài liệu này là **hợp đồng dữ liệu** giữa P1/P2 (Minh Tuấn, Viết Cường – tạo dữ liệu), P3 (Phan Anh – backend) và P4/P5 (Minh Quân, Tuấn Anh – frontend). Muốn đổi tên file hoặc tên trường, phải thống nhất cả nhóm và cập nhật tài liệu này trước.
 
 ## 1. Nguyên tắc chung
 
@@ -16,12 +16,12 @@ Tài liệu này là **hợp đồng dữ liệu** giữa P1/P2 (tạo dữ li�
 
 | Lớp | File | Geometry | Ai tạo | Mô tả |
 |---|---|---|---|---|
-| Địa giới tỉnh | `province.geojson` | Polygon / MultiPolygon | P1 | 1 feature ranh giới tỉnh |
-| Xã/phường + dân số | `wards.geojson` | Polygon / MultiPolygon | P1 | Mỗi xã/phường 1 feature, đã gắn dân số |
-| Đường phố | `roads.geojson` | LineString / MultiLineString | P2 | Đường, ngõ, ngách, hẻm |
-| PoI | `pois.geojson` | Point | P2 | Trường học, bệnh viện, quán ăn, chợ... |
-| Công ty | `companies.geojson` | Point | P2 | Doanh nghiệp có tọa độ |
-| Danh mục lớp | `layers.json` | – | Script / P3 | Manifest do `build_manifest.py` sinh ra |
+| Địa giới tỉnh | `province.geojson` | Polygon / MultiPolygon | P1 – Minh Tuấn | 1 feature ranh giới tỉnh Hưng Yên |
+| Xã/phường + dân số | `wards.geojson` | Polygon / MultiPolygon | P1 – Minh Tuấn | Mỗi xã/phường 1 feature, đã gắn dân số |
+| Đường phố | `roads.geojson` | LineString / MultiLineString | P2 – Viết Cường | Đường, ngõ, ngách, hẻm |
+| PoI | `pois.geojson` | Point | P2 – Viết Cường | Trường học, bệnh viện, quán ăn, chợ... |
+| Công ty | `companies.geojson` | Point | P2 – Viết Cường | Doanh nghiệp có tọa độ |
+| Danh mục lớp | `layers.json` | – | Script / P3 – Phan Anh | Manifest do `build_manifest.py` sinh ra |
 
 ## 3. Schema từng lớp
 
@@ -39,7 +39,7 @@ Tài liệu này là **hợp đồng dữ liệu** giữa P1/P2 (tạo dữ li�
   "type": "FeatureCollection",
   "features": [{
     "type": "Feature",
-    "properties": { "province_code": "01", "name": "Hà Nội", "area_km2": 3359.8, "source": "OSM" },
+    "properties": { "province_code": "33", "name": "Hưng Yên", "area_km2": 2514.81, "source": "OSM" },
     "geometry": { "type": "MultiPolygon", "coordinates": [ /* ... */ ] }
   }]
 }
@@ -133,7 +133,7 @@ Ví dụ kết quả:
 
 ```json
 {
-  "province": { "code": "01", "name": "Hà Nội" },
+  "province": { "code": "33", "name": "Hưng Yên" },
   "updatedAt": "2026-12-18T03:00:00Z",
   "complete": true,
   "layers": [
@@ -159,12 +159,14 @@ Ghi lại nguồn, link, ngày tải, năm số liệu vào `data/raw/<lop>/SOUR
 
 | Lớp | Nguồn đề xuất | Lưu ý |
 |---|---|---|
-| Tỉnh, xã/phường | OSM (Overpass API / Geofabrik / quan hệ boundary), cổng thông tin tỉnh, dữ liệu giảng viên cung cấp | Ưu tiên dữ liệu cập nhật **sau sáp nhập 2025** (34 tỉnh, 3.321 xã/phường). Đối chiếu số xã/phường với nguồn chính thức. OSM có thể cũ hơn. |
+| Tỉnh, xã/phường | OSM (Overpass API / Geofabrik / quan hệ boundary), cổng thông tin tỉnh, dữ liệu giảng viên cung cấp | Với Hưng Yên: dùng địa bàn **sau sáp nhập 2025** (gồm Thái Bình cũ, 34 tỉnh, 3.321 xã/phường toàn quốc). Đối chiếu số xã/phường với nguồn chính thức. OSM có thể cũ hơn. |
 | Dân số | Niên giám thống kê tỉnh, Cục Thống kê tỉnh, Tổng điều tra dân số, công bố UBND tỉnh/xã | Ghi rõ năm; ghép theo tên + mã xã/phường; ghi rõ nếu phải ước tính |
 | Đường, ngõ ngách | OSM Overpass: `way["highway"]` trong ranh giới tỉnh | OSM có thể thiếu ngõ nhỏ; ghi rõ độ phủ trong báo cáo |
 | PoI | OSM Overpass: `nwr["amenity"]`, `["shop"]`, `["tourism"]`, `["office"]`, `["healthcare"]`, `["leisure"]` | Giới hạn trong ranh giới tỉnh; phân loại theo bảng mục 3.4 |
 | Công ty | Cổng thông tin đăng ký doanh nghiệp quốc gia, Sở KH&ĐT tỉnh, danh bạ doanh nghiệp công khai, OSM `office`/`company` | Chỉ thu thập danh bạ công khai, không vượt giới hạn truy cập; lấy mẫu 100–300 công ty |
 | Tọa độ công ty | WeMap Geocoding API v2: `GET https://apis.wemap.asia/v2/geocode-2/search` | Cần API key; `q` = địa chỉ + tỉnh; dùng `viewbox`/`bounded` để ưu tiên trong tỉnh; tiết kiệm quota bằng cache |
+
+> **Ghi chú dữ liệu Hưng Yên (P1 – Minh Tuấn kiểm tra):** số liệu tham chiếu sau sáp nhập 2025 là 2.514,81 km²; 3.567.943 người; 104 đơn vị hành chính cấp xã (11 phường, 93 xã). Cuối tháng 8/2026 HĐND tỉnh có nghị quyết tán thành chủ trương thành lập 36 phường trên cơ sở 36 xã (dự kiến 47 phường, 57 xã). P1 phải đối chiếu nguồn chính thức, xác nhận danh mục đang có hiệu lực và ghi rõ mốc hành chính + ngày hiệu lực vào `SOURCE.md`.
 
 Lưu ý pháp lý/đạo đức:
 - Dữ liệu OSM phải ghi công: `© OpenStreetMap contributors, ODbL 1.0`.
@@ -197,7 +199,7 @@ Cảnh báo (không chặn):
 ## 7. Giới hạn cần ghi vào báo cáo
 
 - WeMap không cung cấp API tải GeoJSON ranh giới/đường/PoI; các lớp này do nhóm tự thu thập từ nguồn khác.
-- OSM có thể thiếu ngõ/ngách nhỏ hoặc dữ liệu cũ trước sáp nhập.
+- OSM có thể thiếu ngõ/ngách nhỏ hoặc dữ liệu cũ trước sáp nhập 2025; với Hưng Yên phải kiểm tra ranh giới/xã/phường theo địa bàn sau sáp nhập.
 - Dân số cấp xã/phường có thể chỉ có ở một số năm, hoặc phải ước tính.
 - Danh sách công ty có thể chỉ là mẫu đại diện, không đầy đủ.
 - Tọa độ công ty có tỷ lệ `approximate`/`failed`; nêu rõ tỷ lệ trong báo cáo.

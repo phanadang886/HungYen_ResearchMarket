@@ -2,7 +2,7 @@
 
 ## 1. Đề bài
 
-Xây dựng hệ thống **Market Research** cho **01 tỉnh/thành phố** của Việt Nam. Hệ thống gồm các lớp dữ liệu:
+Xây dựng hệ thống **Market Research** cho **tỉnh Hưng Yên**. Hệ thống gồm các lớp dữ liệu:
 
 1. Địa giới hành chính của tỉnh
 2. Các xã/phường trong tỉnh
@@ -17,26 +17,28 @@ Hiển thị trực quan trên bản đồ bằng **WeMap SDK**.
 
 | Sản phẩm | Mô tả | Người chịu trách nhiệm chính |
 |---|---|---|
-| Web dashboard bản đồ | Chạy trên trình duyệt, hiển thị 6 nhóm dữ liệu, có bật/tắt lớp, popup, bộ lọc, biểu đồ | P4 + P5 |
-| Dữ liệu đã xử lý | 5 file GeoJSON + `layers.json` trong `data/processed/`, đúng schema | P1 + P2 |
-| Backend + hướng dẫn chạy | FastAPI phục vụ dữ liệu, README chạy được trong 5 phút | P3 |
-| Slide thuyết trình | 12–15 slide, có ảnh chụp sản phẩm | P5 (cả nhóm góp nội dung) |
-| Báo cáo | Mô tả dữ liệu, kiến trúc, kết quả, hạn chế | P5 (cả nhóm góp nội dung) |
-| Demo | Trình diễn 5–7 phút, có video dự phòng | Cả nhóm, P5 điều phối |
+| Web dashboard bản đồ | Chạy trên trình duyệt, hiển thị 6 nhóm dữ liệu, có bật/tắt lớp, popup, bộ lọc, biểu đồ | P4 (Minh Quân) + P5 (Tuấn Anh) |
+| Dữ liệu đã xử lý | 5 file GeoJSON + `layers.json` trong `data/processed/`, đúng schema | P1 (Minh Tuấn) + P2 (Viết Cường) |
+| Backend + hướng dẫn chạy | FastAPI phục vụ dữ liệu, README chạy được trong 5 phút | P3 (Phan Anh) |
+| Slide thuyết trình | 12–15 slide, có ảnh chụp sản phẩm | P5 (Tuấn Anh), cả nhóm góp nội dung |
+| Báo cáo | Mô tả dữ liệu, kiến trúc, kết quả, hạn chế | P5 (Tuấn Anh), cả nhóm góp nội dung |
+| Demo | Trình diễn 5–7 phút, có video dự phòng | Cả nhóm, P5 (Tuấn Anh) điều phối |
 | Bảng phân công | Ghi rõ mỗi người làm gì để giảng viên đánh giá công bằng | Cả nhóm |
 
-## 3. Tỉnh được chọn
-
-> **Điền vào Ngày 1 (xem `Ke_hoach_du_an_Market_Research.xlsx`, sheet Công việc – T001).**
+## 3. Tỉnh được chọn: Hưng Yên
 
 | Mục | Nội dung |
 |---|---|
-| Tỉnh/thành phố | ........................................ |
-| Mã tỉnh (nếu có) | ........................................ |
-| Lý do chọn | ........................................ |
-| Người chốt dữ liệu | P1 |
+| Tỉnh/thành phố | **Hưng Yên** |
+| Mã tỉnh (nếu có) | 33 (đối chiếu lại danh mục đơn vị hành chính hiện hành khi tạo GeoJSON) |
+| Lý do chọn | Hưng Yên được xem là vùng chiến lược trong thời gian gần đây: vị trí kết nối Hà Nội – Hải Phòng, hạ tầng giao thông và thu hút đầu tư công nghiệp – đô thị; sau sáp nhập 2025 với Thái Bình, quy mô và không gian phát triển mở rộng, có thêm đường bờ biển. |
+| Người chốt dữ liệu | P1 – Minh Tuấn |
+| Mốc hành chính cần dùng | Địa bàn tỉnh Hưng Yên sau sáp nhập (từ 01/7/2025, gồm địa bàn Thái Bình cũ). Không dùng bản đồ/dân số Hưng Yên cũ. |
+| Số liệu tham chiếu ban đầu | Diện tích khoảng 2.514,81 km²; dân số khoảng 3.567.943 người; 104 đơn vị hành chính cấp xã (11 phường, 93 xã) theo công bố sau sáp nhập 2025. **P1 phải đối chiếu lại nguồn chính thức và danh mục hiện hành trước khi chốt dữ liệu.** |
 
-Gợi ý chọn tỉnh:
+> **Lưu ý dữ liệu (P1 – Minh Tuấn kiểm tra Ngày 1):** từ 01/7/2025, tỉnh Hưng Yên hợp nhất với tỉnh Thái Bình. Khi thu thập ranh giới, danh sách xã/phường và dân số, phải dùng đúng địa bàn Hưng Yên hiện hành; đối chiếu tổng diện tích, tổng dân số và số đơn vị hành chính cấp xã với nguồn chính thức, ghi rõ nguồn và ngày hiệu lực vào `SOURCE.md`. Ngoài ra, cuối tháng 8/2026 HĐND tỉnh có nghị quyết tán thành chủ trương thành lập 36 phường trên cơ sở 36 xã (dự kiến 47 phường, 57 xã); P1 phải kiểm tra xem đợt chuyển này đã có hiệu lực chưa để dùng đúng danh mục mới nhất.
+
+Tiêu chí kiểm tra dữ liệu Hưng Yên:
 - Dữ liệu dân số cấp xã/phường dễ tìm, có số liệu mới (sau sáp nhập 2025 càng tốt).
 - OSM có tương đối đủ đường phố, PoI, công ty.
 - Tỉnh nhỏ/vừa để file dữ liệu không quá nặng.
@@ -88,7 +90,7 @@ Gợi ý chọn tỉnh:
 - [ ] Có thể clone repo và chạy theo README mà không hỏi thêm thành viên.
 - [ ] `python scripts/check_data.py` báo 0 lỗi.
 - [ ] `npm run build` trong `frontend/` thành công.
-- [ ] Bản đồ hiển thị đủ 6 nhóm dữ liệu trên đúng tỉnh đã chọn.
+- [ ] Bản đồ hiển thị đủ 6 nhóm dữ liệu trên địa bàn tỉnh Hưng Yên.
 - [ ] Click từng lớp có popup/ thông tin rõ ràng; tắt bật được từng lớp.
 - [ ] Dân số theo xã/phường được tô màu và có chú giải.
 - [ ] Có bộ lọc hoạt động; có 1 biểu đồ dùng dữ liệu thật.
@@ -100,8 +102,8 @@ Gợi ý chọn tỉnh:
 
 | Mã | Họ tên | Vai trò | Liên hệ |
 |---|---|---|---|
-| P1 | ........................ | Data nền | |
-| P2 | ........................ | Data lớp động | |
-| P3 | ........................ | Backend + tích hợp + giữ token | |
-| P4 | ........................ | Design + FE bản đồ | |
-| P5 | ........................ | FE dashboard + QA + slide/báo cáo | |
+| P1 | **Minh Tuấn** | Data nền | |
+| P2 | **Viết Cường** | Data lớp động | |
+| P3 | **Phan Anh** | Backend + tích hợp + giữ token | |
+| P4 | **Minh Quân** | Design + FE bản đồ | |
+| P5 | **Tuấn Anh** | FE dashboard + QA + slide/báo cáo | |
