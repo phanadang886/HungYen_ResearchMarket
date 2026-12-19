@@ -187,7 +187,14 @@ def request_overpass(
     for attempt in range(2):
         try:
             response = session.post(endpoint, data={"data": query}, timeout=REQUEST_TIMEOUT)
-        except (requests.Timeout, requests.ConnectionError) as exc:
+        except (
+            requests.Timeout,
+            requests.ConnectionError,
+            requests.exceptions.ChunkedEncodingError,
+            requests.exceptions.ContentDecodingError,
+        ) as exc:
+            # Overpass đôi khi ngắt luồng response khi payload lớn.
+            # Đây là lỗi tạm thời: chuyển thành transient để fetch_tile chia nhỏ ô.
             raise OverpassTransientError(str(exc)) from exc
         except requests.RequestException as exc:
             raise RuntimeError(f"Lỗi HTTP khi gọi Overpass: {exc}") from exc
@@ -284,6 +291,15 @@ def fetch_tile(
                         refresh, depth + 1, max_subdivide,
                     )
                 )
+        # Cache cả ô cha sau khi mọi ô con thành công để lần chạy sau tiếp tục
+        # mà không phải gửi lại truy vấn lớn vốn đã bị ngắt.
+        write_json_atomic(
+            cache_file,
+            {
+                "elements": all_elements,
+                "remark": "cached_from_successful_subtiles",
+            },
+        )
         return all_elements
 
 

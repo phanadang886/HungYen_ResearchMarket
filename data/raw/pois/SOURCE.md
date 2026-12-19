@@ -39,12 +39,12 @@ Sử dụng Overpass Turbo để truy vấn các đối tượng OSM có những
 
 ## 5. Quy tắc phân loại PoI
 
-- education: school, university, college, kindergarten, library.
+- education: prep_school, school, university, college, kindergarten, library.
 - health: hospital, clinic, pharmacy, doctors, dentist.
-- food: restaurant, cafe, fast_food, bar, pub, bakery.
+- food: biergarten, restaurant, cafe, fast_food, bar, pub, bakery.
 - retail: supermarket, convenience, market, shop.
-- government: townhall, police, post_office, courthouse.
-- transport: bus_station, fuel, parking, ferry_terminal.
+- government: fire_station, townhall, police, post_office, courthouse.
+- transport: parking_space, motorcycle_parking, charging_station, bus_station, fuel, parking, ferry_terminal.
 - tourism: hotel, museum, attraction, viewpoint.
 - other: Các loại địa điểm còn lại.
 
