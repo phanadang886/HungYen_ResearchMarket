@@ -11,7 +11,7 @@
 
 ## 2. Phạm vi dữ liệu
 - Tỉnh: Hưng Yên (sau sáp nhập năm 2025)
-- Khu vực thử nghiệm: Chờ nhóm xác nhận xã/phường.
+- Khu vực thử nghiệm: Phường Phố Hiến (ward_code 11953), theo `data/processed/wards.geojson`.
 - Phạm vi chính thức: Theo province.geojson do P1 bàn giao.
 
 ## 3. Phương pháp thu thập
@@ -34,9 +34,15 @@
 - Link: https://www.openstreetmap.org/copyright
 
 ## 6. Nhật ký thu thập
-- Ngày ghi nhận nguồn: 19/12/2026.
-- Trạng thái: Đang chuẩn bị truy vấn thử nghiệm.
-- Ngày tải dữ liệu: Chưa thực hiện.
+- Ngày ghi nhận và thử nghiệm: 19/12/2026.
+- Công cụ: Overpass Turbo / OpenStreetMap.
+- Khu vực truy vấn ban đầu: vùng bản đồ thử nghiệm quanh Phố Hiến.
+- File dữ liệu thô ban đầu: `roads_trial.geojson`.
+- Kết quả ban đầu: 294 đối tượng, gồm 292 LineString và 2 Polygon.
+- Phạm vi cắt kiểm thử: `Phường Phố Hiến` (ward_code `11953`), lấy từ `data/processed/wards.geojson`.
+- File sau khi cắt thử: `roads_trial_pho_hien.geojson` với 277 đối tượng đường (272 LineString, 5 MultiLineString).
+- 15 đối tượng đường nằm ngoài polygon phường; 2 đối tượng dạng Polygon bị loại khỏi lớp đường vì không đúng kiểu hình học theo schema.
+- Trạng thái: Đã hoàn thành thử nghiệm và cắt dữ liệu theo một phường; chưa thu thập toàn tỉnh.
 
 ## 7. Hạn chế
 - Dữ liệu OSM có thể thiếu tên đường hoặc thông tin mặt đường.

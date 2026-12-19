@@ -3,12 +3,14 @@
 
 ## 1. Nguồn dữ liệu
 
-Nguồn thu thập dự kiến:
-- Cổng thông tin quốc gia về đăng ký doanh nghiệp:
-  https://dangkykinhdoanh.gov.vn/
-- Cổng thông tin doanh nghiệp và danh bạ doanh nghiệp công khai.
-- Website chính thức của các doanh nghiệp.
-- Nguồn bổ sung: OpenStreetMap (OSM), nếu có thông tin phù hợp.
+Nguồn của 10 bản ghi thử nghiệm hiện tại:
+- CSDL doanh nghiệp tỉnh Hưng Yên, nguồn cung cấp từ Phòng Đăng ký kinh doanh.
+- Trang danh sách đã sử dụng: https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx
+
+Nguồn bổ sung dự kiến khi mở rộng danh sách:
+- Cổng thông tin quốc gia về đăng ký doanh nghiệp: https://dangkykinhdoanh.gov.vn/
+- Website chính thức của từng doanh nghiệp.
+- Danh bạ doanh nghiệp công khai có thể kiểm chứng.
 
 Nguồn định vị:
 - WeMap Geocoding API v2.
@@ -81,11 +83,15 @@ Không đưa các doanh nghiệp có trạng thái failed vào companies.geojson
 - Không công khai API key hoặc access token trên GitHub.
 
 ## 9. Nhật ký thu thập
-- Ngày ghi nhận nguồn: 19/12/2026.
-- Trạng thái: Đang chuẩn bị thu thập dữ liệu.
-- Ngày thu thập: Chưa thực hiện.
-- Số doanh nghiệp mục tiêu: 100–300.
-- Số doanh nghiệp đã xác minh: Chưa thống kê.
+- Ngày ghi nhận: 19/12/2026.
+- File dữ liệu thử nghiệm: `companies.csv`.
+- Số bản ghi: 10 doanh nghiệp.
+- Số bản ghi có tên: 10/10.
+- Số bản ghi có mã số doanh nghiệp/mã số thuế trong cột `tax_code`: 10/10 (chưa xác minh độc lập từng mã).
+- Số bản ghi có địa chỉ nguồn: 10/10.
+- Số bản ghi đã có `sector`: 0/10; hiện chưa có ngành nghề được điền trong file.
+- Trạng thái: Đã có danh sách thử nghiệm 10 doanh nghiệp; cần xác minh địa chỉ theo địa giới hiện hành và bổ sung ngành nghề trước khi geocoding.
+- Mục tiêu cuối: 100–300 doanh nghiệp.
 
 ## 10. Hạn chế
 - Danh sách doanh nghiệp công khai có thể thiếu hoặc chưa cập nhật.

@@ -54,10 +54,15 @@ Sử dụng Overpass Turbo để truy vấn các đối tượng OSM có những
 - Link: https://www.openstreetmap.org/copyright
 
 ## 7. Nhật ký thu thập
-- Ngày ghi nhận nguồn: 19/12/2026.
-- Trạng thái: Đang chuẩn bị truy vấn thử nghiệm.
-- Ngày tải dữ liệu: Chưa thực hiện.
-- Dữ liệu chính thức: Chưa hoàn thành.
+- Ngày ghi nhận và thử nghiệm: 19/12/2026.
+- Công cụ: Overpass Turbo / OpenStreetMap.
+- Khu vực truy vấn ban đầu: vùng bản đồ thử nghiệm quanh Phố Hiến.
+- File dữ liệu thô ban đầu: `pois_trial.geojson`.
+- Kết quả ban đầu: 107 đối tượng Point.
+- Phạm vi cắt kiểm thử: `Phường Phố Hiến` (ward_code `11953`), lấy từ `data/processed/wards.geojson`.
+- File sau khi cắt thử: `pois_trial_pho_hien.geojson` với 94 đối tượng Point nằm trong hoặc trên biên polygon phường.
+- 13 điểm nằm ngoài polygon phường và đã được loại khỏi file sau cắt.
+- Trạng thái: Đã hoàn thành thử nghiệm và cắt dữ liệu theo một phường; category và các trường theo schema chính thức chưa được chuẩn hóa.
 
 ## 8. Hạn chế
 - OSM có thể thiếu địa điểm tại một số khu vực.
