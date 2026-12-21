@@ -10,6 +10,7 @@ Chạy từ thư mục backend/:
 """
 
 import json
+import mimetypes
 import os
 from pathlib import Path
 
@@ -17,6 +18,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+
+mimetypes.add_type("application/geo+json", ".geojson")
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[2]
