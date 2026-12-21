@@ -36,3 +36,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+
+# T012 temporary validation files
+data/processed/backup_before_t012/
+data/processed/t012_review/*.geojson
+data/processed/t012_simplify_validation/
