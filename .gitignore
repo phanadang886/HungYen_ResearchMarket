@@ -38,7 +38,7 @@ Thumbs.db
 *.log
 
 
-# T012 temporary validation files
+# Temporary T012 validation datasets
 data/processed/backup_before_t012/
-data/processed/t012_review/*.geojson
 data/processed/t012_simplify_validation/
+data/processed/t012_review/*.geojson
