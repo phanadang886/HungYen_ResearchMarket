@@ -34,9 +34,9 @@ Hiển thị trực quan trên bản đồ bằng **WeMap SDK**.
 | Lý do chọn | Hưng Yên được xem là vùng chiến lược trong thời gian gần đây: vị trí kết nối Hà Nội – Hải Phòng, hạ tầng giao thông và thu hút đầu tư công nghiệp – đô thị; sau sáp nhập 2025 với Thái Bình, quy mô và không gian phát triển mở rộng, có thêm đường bờ biển. |
 | Người chốt dữ liệu | P1 – Minh Tuấn |
 | Mốc hành chính cần dùng | Địa bàn tỉnh Hưng Yên sau sáp nhập (từ 01/7/2025, gồm địa bàn Thái Bình cũ). Không dùng bản đồ/dân số Hưng Yên cũ. |
-| Số liệu tham chiếu ban đầu | Diện tích khoảng 2.514,81 km²; dân số khoảng 3.567.943 người; 104 đơn vị hành chính cấp xã (11 phường, 93 xã) theo công bố sau sáp nhập 2025. **P1 phải đối chiếu lại nguồn chính thức và danh mục hiện hành trước khi chốt dữ liệu.** |
+| Số liệu tham chiếu ban đầu | Diện tích khoảng 2.514,81 km²; dân số khoảng 3.567.943 người; 104 đơn vị hành chính cấp xã (11 phường, 93 xã) theo Nghị quyết 202/2025/QH15 và Nghị quyết 1666/NQ-UBTVQH15 (hiệu lực từ 01/7/2025). **Đã đối chiếu và chốt danh mục 104 đơn vị (11 phường, 93 xã).** |
 
-> **Lưu ý dữ liệu (P1 – Minh Tuấn kiểm tra Ngày 1):** từ 01/7/2025, tỉnh Hưng Yên hợp nhất với tỉnh Thái Bình. Khi thu thập ranh giới, danh sách xã/phường và dân số, phải dùng đúng địa bàn Hưng Yên hiện hành; đối chiếu tổng diện tích, tổng dân số và số đơn vị hành chính cấp xã với nguồn chính thức, ghi rõ nguồn và ngày hiệu lực vào `SOURCE.md`. Ngoài ra, cuối tháng 8/2026 HĐND tỉnh có nghị quyết tán thành chủ trương thành lập 36 phường trên cơ sở 36 xã (dự kiến 47 phường, 57 xã); P1 phải kiểm tra xem đợt chuyển này đã có hiệu lực chưa để dùng đúng danh mục mới nhất.
+> **Lưu ý dữ liệu (P1 – Minh Tuấn đã kiểm tra Ngày 1):** từ 01/7/2025, tỉnh Hưng Yên hợp nhất với tỉnh Thái Bình (NQ 202/2025/QH15) và sắp xếp thành 104 ĐVHC cấp xã gồm 11 phường, 93 xã (NQ 1666/NQ-UBTVQH15). Về đề xuất thành lập 36 phường trên cơ sở nguyên trạng 36 xã trong năm 2026 (NQ 52/NQ-HĐND ngày 09/7/2026 và Đề án 455/ĐA-UBND tháng 12/2026), hồ sơ mới ở bước trình Trung ương/UBTVQH xem xét, chưa có Nghị quyết UBTVQH có hiệu lực pháp lý. Do đó nhóm chốt sử dụng danh mục chính thức hiện hành gồm **104 đơn vị (11 phường, 93 xã)** và đã ghi rõ vào `SOURCE.md`.
 
 Tiêu chí kiểm tra dữ liệu Hưng Yên:
 - Dữ liệu dân số cấp xã/phường dễ tìm, có số liệu mới (sau sáp nhập 2025 càng tốt).
