@@ -98,3 +98,13 @@ Không đưa các doanh nghiệp có trạng thái failed vào companies.geojson
 - Địa chỉ đăng ký có thể khác địa chỉ hoạt động thực tế.
 - Một số địa chỉ không thể geocode chính xác.
 - Danh sách thu thập là mẫu đại diện, không đại diện toàn bộ doanh nghiệp của tỉnh.
+
+
+## 11. Nhật ký T017 – 21/12/2026
+
+- CSV đầu vào hiện có 10 doanh nghiệp; mục tiêu T017 trong kế hoạch là geocode 30–50 doanh nghiệp. Vì vậy dữ liệu hiện tại mới là bộ thử nghiệm 10/30–50 bản ghi, còn thiếu tối thiểu 20 doanh nghiệp.
+- WeMap v2 endpoint trong tài liệu project trả HTTP 401 với thông báo “Lỗi xác thực - Thiếu API key” ở các request thử nghiệm Bearer, X-API-Key và query `api_key`; chưa xác minh được cách xác thực đúng. Không ghi nhận các request này là geocode thành công.
+- Đã tạo `data/processed/companies.geojson` cho 10 bản ghi bằng tọa độ approximate: điểm địa danh theo Thông tư 10/2019/TT-BTNMT, điểm mốc công khai trong cùng thôn hoặc trung điểm đường từ `roads.geojson` (OSM). Tất cả điểm được kiểm tra nằm trong polygon xã/phường hiện hành từ `wards.geojson`.
+- Đã tạo `data/raw/companies/geocode_cache.json`; từng bản ghi fallback có `provider=documented_fallback`, không phải dữ liệu trả về từ WeMap.
+- Đã tạo bảng rà soát `data/processed/companies_geocode_review.csv` và báo cáo `data/processed/T017_GEOCODING_REPORT.md`.
+- Hạn chế: cả 10 tọa độ đều `approximate`; cần xác minh vị trí trụ sở thực tế và mở rộng thêm tối thiểu 20 doanh nghiệp trước nghiệm thu T017 đầy đủ.
