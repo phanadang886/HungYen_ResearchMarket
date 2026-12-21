@@ -122,24 +122,13 @@ def cache_key(endpoint: str, query: str) -> str:
 
 
 def build_auth(api_key: str, auth_mode: str, key_param: str) -> tuple[dict[str, str], dict[str, str]]:
-    """Build auth exactly as selected in backend/.env.
-
-    For the legacy FIMO WeMap v2 endpoint, the observed response to an
-    Authorization: Bearer request was 'Thiếu API key'. This mode therefore
-    supports the conventional API-key header (X-API-Key) as a targeted test.
-    The provider's legacy v2 auth contract is not publicly documented in the
-    project bundle, so this remains a testable integration assumption.
-    """
-    if auth_mode == "x-api-key":
-        header_name = os.getenv("WEMAP_API_KEY_HEADER", "X-API-Key").strip() or "X-API-Key"
-        return {header_name: api_key}, {}
     if auth_mode == "bearer":
         return {"Authorization": f"Bearer {api_key}"}, {}
     if auth_mode == "query":
         if not key_param:
             raise ValueError("WEMAP_API_KEY_PARAM phải được đặt khi WEMAP_AUTH_MODE=query")
         return {}, {key_param: api_key}
-    raise ValueError("WEMAP_AUTH_MODE chỉ nhận x-api-key, bearer hoặc query")
+    raise ValueError("WEMAP_AUTH_MODE chỉ nhận bearer hoặc query")
 
 
 def send_request(
@@ -167,32 +156,10 @@ def send_request(
                 timeout=TIMEOUT_SECONDS,
             )
             if response.status_code in (401, 403):
-                # Show the provider's diagnostic response without exposing credentials.
-                # This is especially useful because the FIMO WeMap v2 endpoint's
-                # authentication scheme is not specified in the project files.
-                try:
-                    detail = json.dumps(response.json(), ensure_ascii=False)
-                except ValueError:
-                    detail = response.text.strip()
-
-                secret = os.getenv("WEMAP_API_KEY", "").strip()
-                if secret:
-                    detail = detail.replace(secret, "[REDACTED]")
-                detail = detail[:1000] if detail else "<empty response body>"
-
-                challenge = response.headers.get("WWW-Authenticate", "<not provided>")
-                request_id = (
-                    response.headers.get("X-Request-ID")
-                    or response.headers.get("X-Correlation-ID")
-                    or "<not provided>"
-                )
                 raise RuntimeError(
-                    f"WeMap trả HTTP {response.status_code}. "
-                    f"Response body: {detail}. "
-                    f"WWW-Authenticate: {challenge}. "
-                    f"Request ID: {request_id}. "
-                    "API key đã được đọc nhưng máy chủ không chấp nhận request. "
-                    "Script dừng để không tiếp tục gọi hàng loạt."
+                    f"WeMap trả HTTP {response.status_code}. Xác thực/quyền truy cập chưa đúng. "
+                    "Dừng tại đây và nhờ P3 xác nhận cách truyền API key cho endpoint v2. "
+                    "Không đổi endpoint hoặc tự thử các cách truyền key khác."
                 )
             if response.status_code == 429 or 500 <= response.status_code <= 599:
                 if attempt >= MAX_RETRIES:
@@ -390,43 +357,89 @@ def geocode_one(
                     "name": row["name"],
                     "tax_code": row.get("tax_code", ""),
                     "sector": row.get("sector", ""),
-                    "address": row["address"],
+                    "address": row.get("address_current_admin") or row["address"],
                     "ward_code": row.get("ward_code", ""),
                     "geocode_status": result["status"],
                     "source": row.get("source", ""),
+                    "source_url": row.get("source_url", ""),
+                    "address_original": row.get("address_original") or row["address"],
+                    "ward_name": row.get("ward_name", ""),
+                    "geocode_precision": result.get("geocode_precision", "unknown"),
+                    "coordinate_method": result.get("coordinate_method", "wemap_geocoding_api_v2"),
+                    "coordinate_source": result.get("matched_address", ""),
+                    "coordinate_source_url": result.get("coordinate_source_url", ""),
+                    "coordinate_note": result.get("coordinate_note", ""),
+                    "provider": result.get("provider", "wemap_v2"),
+                    "registry_status_note": row.get("status_note", ""),
                 },
             }
     return {"result": result, "feature": feature}
 
 
+def preflight_cache(rows: list[dict[str, str]], endpoint: str, cache: dict[str, Any]) -> None:
+    """Ensure every requested company has an acceptable cached result. No network calls."""
+    missing = []
+    invalid = []
+    for row in rows:
+        query = f"{row['address']}, Hưng Yên, Việt Nam"
+        key = cache_key(endpoint, query)
+        result = cache.get("results", {}).get(key)
+        if not result:
+            missing.append(row['company_id'])
+        elif result.get("status") not in {"exact", "approximate", "manual"}:
+            invalid.append(f"{row['company_id']}={result.get('status')}")
+        elif result.get("longitude") is None or result.get("latitude") is None:
+            invalid.append(f"{row['company_id']}=missing_coordinates")
+    if missing or invalid:
+        bits = []
+        if missing:
+            bits.append("thiếu cache: " + ", ".join(missing))
+        if invalid:
+            bits.append("cache không dùng được: " + ", ".join(invalid))
+        raise RuntimeError("--cached-only không thực hiện request vì " + "; ".join(bits))
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Geocode companies with FIMO WeMap v2")
+    parser = argparse.ArgumentParser(description="Geocode companies with WeMap v2")
     parser.add_argument("--limit", type=int, default=50, help="Số công ty tối đa xử lý (mặc định 50)")
     parser.add_argument("--retry-failed", action="store_true", help="Gọi lại các địa chỉ đã cache là failed")
+    parser.add_argument("--cached-only", action="store_true", help="Chỉ dùng cache; tuyệt đối không gọi API")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit phải >= 1")
+    if args.cached_only and args.retry_failed:
+        parser.error("Không dùng --retry-failed cùng --cached-only")
 
     load_dotenv(ENV_FILE, override=True)
-    api_key = os.getenv("WEMAP_API_KEY", "").strip()
-    if not api_key:
-        print(f"ERROR: Không đọc được WEMAP_API_KEY trong {ENV_FILE}", file=sys.stderr)
-        return 2
-
     endpoint = os.getenv("WEMAP_API_URL", DEFAULT_ENDPOINT).strip() or DEFAULT_ENDPOINT
-    auth_mode = os.getenv("WEMAP_AUTH_MODE", "x-api-key").strip().casefold()
+    auth_mode = os.getenv("WEMAP_AUTH_MODE", "bearer").strip().casefold()
     key_param = os.getenv("WEMAP_API_KEY_PARAM", "").strip()
 
     try:
-        auth_headers, auth_params = build_auth(api_key, auth_mode, key_param)
-        rows = load_company_rows()[: args.limit]
+        rows_all = load_company_rows()
+        rows = rows_all[: args.limit]
         province, viewbox = load_province_geometry()
         cache = load_cache()
 
-        print(f"Input: {len(rows)} công ty (CSV hiện có {len(load_company_rows())})")
+        if args.cached_only:
+            preflight_cache(rows, endpoint, cache)
+            auth_headers, auth_params = {}, {}
+            shown_mode = "cached-only (không gọi API)"
+        else:
+            api_key = os.getenv("WEMAP_API_KEY", "").strip()
+            if not api_key:
+                print(f"ERROR: Không đọc được WEMAP_API_KEY trong {ENV_FILE}", file=sys.stderr)
+                return 2
+            auth_headers, auth_params = build_auth(api_key, auth_mode, key_param)
+            shown_mode = auth_mode + " (không hiển thị API key)"
+
+        print(f"Input: {len(rows)} công ty (CSV hiện có {len(rows_all)})")
         print(f"Endpoint: {endpoint}")
-        print("Auth mode: " + auth_mode + " (không hiển thị API key)")
-        print("Đang chạy; mỗi request cách nhau ít nhất 0,5 giây...")
+        print("Auth mode: " + shown_mode)
+        if args.cached_only:
+            print("Chế độ cache-only: không có request mạng nào được gửi.")
+        else:
+            print("Đang chạy; mỗi request cách nhau ít nhất 0,5 giây...")
 
         session = requests.Session()
         features: list[dict[str, Any]] = []

@@ -1,110 +1,65 @@
-
 # Nguồn dữ liệu doanh nghiệp (Companies)
 
-## 1. Nguồn dữ liệu
+## 1. Phạm vi snapshot T017
+- Ngày chốt bản nháp: 21/12/2026.
+- Số doanh nghiệp trong `companies.csv`: 30 (10 bản ghi gốc + 20 bản ghi bổ sung).
+- Phạm vi địa lý: tỉnh Hưng Yên theo lớp ranh giới `wards.geojson` đang dùng trong project.
+- 20 bản ghi bổ sung được lấy từ trang tra cứu mã số thuế của Thư viện Pháp luật, là **nguồn danh bạ bên thứ ba**, không phải cơ sở dữ liệu đăng ký doanh nghiệp chính thức. Mỗi dòng có URL chi tiết trong cột `source_url`.
+- Tình trạng hoạt động của 20 bản ghi bổ sung chưa được xác minh độc lập; không diễn giải danh sách này là 30 doanh nghiệp đang hoạt động.
+- Các bản ghi có trạng thái đóng/giải thể/ngừng hoạt động hiển thị rõ trong đợt rà soát nguồn đã không được thêm vào danh sách mở rộng.
 
-Nguồn của 10 bản ghi thử nghiệm hiện tại:
-- CSDL doanh nghiệp tỉnh Hưng Yên, nguồn cung cấp từ Phòng Đăng ký kinh doanh.
-- Trang danh sách đã sử dụng: https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx
+## 2. Nguồn danh sách
+### 10 bản ghi gốc
+- CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng Đăng ký kinh doanh.
+- Trang danh sách: https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx
+- Các nguồn tra cứu bổ sung cho ngành nghề và một số địa chỉ được ghi tại `industry_source_url`, `registry_status_source_url` hoặc `source_url` của từng bản ghi.
 
-Nguồn bổ sung dự kiến khi mở rộng danh sách:
-- Cổng thông tin quốc gia về đăng ký doanh nghiệp: https://dangkykinhdoanh.gov.vn/
-- Website chính thức của từng doanh nghiệp.
-- Danh bạ doanh nghiệp công khai có thể kiểm chứng.
+### 20 bản ghi bổ sung (cty_011–cty_030)
+- Trang kết quả tra cứu: https://thuvienphapluat.vn/ma-so-thue/tra-cuu-ma-so-thue-doanh-nghiep?page=28&pageSize=50&timtheo=dia-chi-tru-so&tinhthanhpho=33
+- Các URL chi tiết theo mã số thuế được lưu tại từng dòng `companies.csv`.
+- Trang kết quả được ghi ngày 21/12/2026; từng hồ sơ hiển thị nhãn đã cập nhật xã/phường, tỉnh/thành phố mới. Đây vẫn là nguồn tham khảo thứ cấp, cần đối chiếu với Cổng thông tin quốc gia về đăng ký doanh nghiệp hoặc Cơ quan Thuế trước khi công bố chính thức.
+- Nguồn tra cứu giải thích rằng thông tin chi tiết có thể gồm MST, địa chỉ trụ sở, người đại diện và ngành nghề; đồng thời hướng dẫn kiểm tra trạng thái hoạt động qua Cục Thuế/Cổng đăng ký doanh nghiệp.
 
-Nguồn định vị:
-- WeMap Geocoding API v2.
-- API endpoint:
-  https://apis.wemap.asia/v2/geocode-2/search
+## 3. Chuẩn hóa địa chỉ hành chính
+- Địa chỉ hành chính sau sáp nhập được chuẩn hóa theo Nghị quyết 1666/NQ-UBTVQH15 ngày 16/06/2025 và danh mục xã/phường hiện có trong `data/processed/wards.geojson`.
+- Văn bản chính thức: https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-1666-nq-ubtvqh15-sap-xep-cac-dvhc-cap-xa-cua-tinh-hung-yen-nam-2025-119250616195158879.htm
+- Các trường `address` và `address_current_admin` lưu dạng địa chỉ hiện hành dùng trong project; `address_original` giữ lại địa chỉ cũ nếu có.
+- `ward_code` là mã trong chính lớp `wards.geojson` của project; kiểm tra đồng thời mã và tên xã/phường khi dựng GeoJSON.
+- Trường hợp có chênh lệch giữa địa chỉ gốc và nguồn cập nhật mới (ví dụ cty_006), ghi rõ trong `status_note`/`coordinate_note`, không tự khẳng định đã giải quyết.
 
-Lưu ý: Ghi lại link nguồn cụ thể của từng danh sách khi thực hiện thu thập.
+## 4. Nguồn tọa độ và cách tạo cache
+### Trạng thái API
+- Endpoint theo tài liệu project: `https://apis.wemap.asia/v2/geocode-2/search`.
+- Tham số theo tài liệu project: `q`, `viewbox`, `bounded`; giới hạn tốc độ dự kiến khoảng 2 request/giây.
+- Thử request từ script backend với API key đã được đọc từ `backend/.env`; server trả HTTP 401 với nội dung `Lỗi xác thực - Thiếu API key` ở các cách gửi Bearer, `X-API-Key` và query `api_key`.
+- Do đó, **không có bản ghi nào trong cache được tuyên bố là phản hồi WeMap thành công**. Cơ chế xác thực v2 còn là blocker và phải xử lý riêng khi có tài liệu endpoint phù hợp.
 
-## 2. Phạm vi dữ liệu
-- Tỉnh: Hưng Yên sau sáp nhập năm 2025.
-- Đối tượng: Doanh nghiệp có địa chỉ hoạt động tại Hưng Yên.
-- Quy mô mục tiêu: 100–300 doanh nghiệp.
-- Phương pháp chọn: Lấy mẫu doanh nghiệp thuộc nhiều ngành khác nhau.
-- Ưu tiên: Doanh nghiệp lớn, doanh nghiệp đại diện cho các ngành kinh tế.
+### Tọa độ fallback hiện tại
+- cty_001–cty_010: dùng điểm địa danh, điểm mốc công khai hoặc trung điểm đường OSM phù hợp với thôn/đường trong địa chỉ nguồn. Tất cả là `approximate`, không phải tọa độ số nhà/trụ sở đã xác minh.
+- cty_011–cty_030: dùng `representative_point` bên trong polygon xã/phường tương ứng trong `wards.geojson`. Đây là **điểm đại diện cấp xã/phường**, không phải vị trí thực của doanh nghiệp. Các doanh nghiệp cùng xã/phường có thể dùng cùng một tọa độ đại diện.
+- Tất cả tọa độ fallback được ghi `provider = documented_fallback`, `geocode_status = approximate`, `coordinate_method` và `coordinate_note` để không nhầm với dữ liệu API.
+- Điểm được kiểm tra nằm bên trong polygon tỉnh và polygon xã/phường đã gán. Kiểm tra không chứng minh điểm nằm tại trụ sở doanh nghiệp.
+- Cache có 30 bản ghi doanh nghiệp và 28 khóa truy vấn duy nhất; các địa chỉ trùng được dùng chung cache key.
 
-## 3. Phương pháp thu thập
-- Tra cứu thông tin doanh nghiệp từ các nguồn công khai.
-- Thu thập tên doanh nghiệp, mã số thuế, ngành nghề và địa chỉ.
-- Chuẩn hóa tên và địa chỉ doanh nghiệp.
-- Loại bỏ các bản ghi trùng lặp.
-- Lưu dữ liệu thô vào companies.csv.
-- Sử dụng WeMap Geocoding API v2 để chuyển địa chỉ thành tọa độ.
-- Lưu kết quả geocoding vào cache để tránh gọi API nhiều lần.
-- Kiểm tra thủ công 20–30 điểm trên bản đồ.
-- Chỉ đưa doanh nghiệp có tọa độ sử dụng được vào companies.geojson.
+## 5. Kết quả T017 snapshot
+- Doanh nghiệp: 30/30.
+- `exact`: 0; `approximate`: 30; `manual`: 0; `failed` được đưa vào GeoJSON: 0.
+- Điểm trong ranh giới tỉnh: 30/30.
+- Điểm trong polygon xã/phường được gán: 30/30.
+- `companies.geojson`: 30 Point features, pass schema `check_data.py --partial`.
+- Ngành nghề hiện đã điền cho các dòng có nguồn xác nhận; một số bản ghi bổ sung còn để trống sector/industry, không tự suy đoán.
 
-## 4. Các trường dữ liệu
+## 6. Các file liên quan
+- `companies.csv`: dữ liệu thô, 30 bản ghi và URL nguồn theo từng dòng.
+- `geocode_cache.json`: cache fallback có provenance; không phải cache response của WeMap.
+- `companies.geojson`: lớp điểm draft.
+- `companies_geocode_review.csv`: bảng rà soát từng điểm, địa chỉ, nguồn tọa độ và trạng thái.
+- `scripts/geocode_companies.py`: script gọi WeMap v2; có `--cached-only` để dựng từ cache mà không gọi API.
+- `scripts/build_companies_fallback.py`: dựng bản GeoJSON fallback có kiểm tra polygon; không gọi API.
 
-- company_id: Mã định danh duy nhất của doanh nghiệp.
-- name: Tên doanh nghiệp.
-- tax_code: Mã số thuế, để rỗng nếu không có.
-- sector: Ngành kinh tế đã đơn giản hóa.
-- address: Địa chỉ dùng để geocode.
-- ward_code: Mã xã/phường nếu xác định được.
-- geocode_status: Trạng thái geocoding.
-- source: Nguồn thông tin doanh nghiệp.
-
-## 5. Phân loại ngành nghề
-
-Các nhóm ngành dự kiến:
-- Thương mại
-- Sản xuất
-- Xây dựng
-- CNTT
-- Vận tải
-- Khác
-
-## 6. Quy tắc geocoding
-
-- exact: Kết quả khớp chính xác địa chỉ.
-- approximate: Kết quả chỉ khớp gần đúng đến đường hoặc xã/phường.
-- manual: Tọa độ được điều chỉnh thủ công sau khi kiểm tra.
-- failed: Không tìm được tọa độ phù hợp.
-
-Không đưa các doanh nghiệp có trạng thái failed vào companies.geojson.
-
-## 7. Kiểm tra chất lượng
-- Không trùng company_id.
-- Tên doanh nghiệp không được để trống.
-- Địa chỉ phải có thông tin đủ để geocode.
-- Tọa độ phải theo thứ tự [longitude, latitude].
-- Kiểm tra 20–30 vị trí doanh nghiệp trên bản đồ.
-- Thống kê số lượng exact, approximate, manual và failed.
-- Không tự tạo tên, mã số thuế hoặc tọa độ doanh nghiệp.
-
-## 8. Giấy phép và sử dụng dữ liệu
-- Chỉ sử dụng dữ liệu doanh nghiệp được công khai hợp pháp.
-- Tuân thủ điều khoản của từng nguồn cung cấp.
-- Không thu thập thông tin cá nhân không cần thiết.
-- Không công khai API key hoặc access token trên GitHub.
-
-## 9. Nhật ký thu thập
-- Ngày ghi nhận: 19/12/2026.
-- File dữ liệu thử nghiệm: `companies.csv`.
-- Số bản ghi: 10 doanh nghiệp.
-- Số bản ghi có tên: 10/10.
-- Số bản ghi có mã số doanh nghiệp/mã số thuế trong cột `tax_code`: 10/10 (chưa xác minh độc lập từng mã).
-- Số bản ghi có địa chỉ nguồn: 10/10.
-- Số bản ghi đã có `sector`: 0/10; hiện chưa có ngành nghề được điền trong file.
-- Trạng thái: Đã có danh sách thử nghiệm 10 doanh nghiệp; cần xác minh địa chỉ theo địa giới hiện hành và bổ sung ngành nghề trước khi geocoding.
-- Mục tiêu cuối: 100–300 doanh nghiệp.
-
-## 10. Hạn chế
-- Danh sách doanh nghiệp công khai có thể thiếu hoặc chưa cập nhật.
-- Địa chỉ đăng ký có thể khác địa chỉ hoạt động thực tế.
-- Một số địa chỉ không thể geocode chính xác.
-- Danh sách thu thập là mẫu đại diện, không đại diện toàn bộ doanh nghiệp của tỉnh.
-
-
-## 11. Nhật ký T017 – 21/12/2026
-
-- CSV đầu vào hiện có 10 doanh nghiệp; mục tiêu T017 trong kế hoạch là geocode 30–50 doanh nghiệp. Vì vậy dữ liệu hiện tại mới là bộ thử nghiệm 10/30–50 bản ghi, còn thiếu tối thiểu 20 doanh nghiệp.
-- WeMap v2 endpoint trong tài liệu project trả HTTP 401 với thông báo “Lỗi xác thực - Thiếu API key” ở các request thử nghiệm Bearer, X-API-Key và query `api_key`; chưa xác minh được cách xác thực đúng. Không ghi nhận các request này là geocode thành công.
-- Đã tạo `data/processed/companies.geojson` cho 10 bản ghi bằng tọa độ approximate: điểm địa danh theo Thông tư 10/2019/TT-BTNMT, điểm mốc công khai trong cùng thôn hoặc trung điểm đường từ `roads.geojson` (OSM). Tất cả điểm được kiểm tra nằm trong polygon xã/phường hiện hành từ `wards.geojson`.
-- Đã tạo `data/raw/companies/geocode_cache.json`; từng bản ghi fallback có `provider=documented_fallback`, không phải dữ liệu trả về từ WeMap.
-- Đã tạo bảng rà soát `data/processed/companies_geocode_review.csv` và báo cáo `data/processed/T017_GEOCODING_REPORT.md`.
-- Hạn chế: cả 10 tọa độ đều `approximate`; cần xác minh vị trí trụ sở thực tế và mở rộng thêm tối thiểu 20 doanh nghiệp trước nghiệm thu T017 đầy đủ.
+## 7. Hạn chế và việc còn lại
+1. Xác minh đúng cơ chế xác thực của endpoint WeMap v2; hiện chưa gọi API thành công.
+2. Thay các điểm cấp xã/phường bằng kết quả geocode theo thôn/đường/số nhà khi có dữ liệu đáng tin cậy.
+3. Xác minh tình trạng pháp lý, địa chỉ và ngành nghề của 20 doanh nghiệp bổ sung bằng nguồn chính thức.
+4. T017 mới đạt mốc tối thiểu 30 bản ghi và kiểm tra cấu trúc/ranh giới; **chưa đạt nghiệm thu toàn bộ yêu cầu gọi WeMap**.
+5. Không đưa API key vào Git; không commit `backend/.env`.
