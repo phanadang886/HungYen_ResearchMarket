@@ -121,9 +121,9 @@ def update_cache_provider_note(cache: dict[str, Any]) -> None:
         and item.get("status") in VALID_EXPORT_STATUSES
     )
     cache["provider_note"] = (
-        f"Cache tự động cập nhật: wemap_v2 thành công={wemap_ok}, "
-        f"wemap_v2 failed={wemap_failed}, documented_fallback={fallback_ok}. "
-        "Không lưu API key trong file cache."
+        f"Cache theo truy vấn (không phải số công ty/features): wemap_v2 hợp lệ={wemap_ok} mục, "
+        f"wemap_v2 failed={wemap_failed} mục, documented_fallback={fallback_ok} mục. "
+        "Thống kê theo công ty lấy từ companies.geojson/companies_geocode_review.csv. Không lưu API key."
     )
 
 

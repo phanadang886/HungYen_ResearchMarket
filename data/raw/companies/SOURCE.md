@@ -1,7 +1,7 @@
 # Nguồn dữ liệu doanh nghiệp (Companies)
 
 ## 1. Phạm vi snapshot T017
-- Ngày chốt bản nháp: 21/12/2026.
+- Ngày chốt snapshot T017: 22/12/2026.
 - Số doanh nghiệp trong `companies.csv`: 30 (10 bản ghi gốc + 20 bản ghi bổ sung).
 - Phạm vi địa lý: tỉnh Hưng Yên theo lớp ranh giới `wards.geojson` đang dùng trong project.
 - 20 bản ghi bổ sung được lấy từ trang tra cứu mã số thuế của Thư viện Pháp luật, là **nguồn danh bạ bên thứ ba**, không phải cơ sở dữ liệu đăng ký doanh nghiệp chính thức. Mỗi dòng có URL chi tiết trong cột `source_url`.
@@ -31,17 +31,17 @@
 ### WeMap Geocoding API v2
 - Endpoint theo tài liệu project: `https://apis.wemap.asia/v2/geocode-2/search`.
 - Cơ chế xác thực đã được kiểm chứng bằng request thành công HTTP 200: truyền API key qua query parameter `key` (`?key=<WEMAP_API_KEY>`), không dùng Bearer token, `X-API-Key` hoặc tên tham số `api_key`.
-- Request dùng các tham số Nominatim-style: `q`, `format=json`, `limit=1`, `countrycodes=vn`, `accept-language=vi`, `addressdetails=1`, `key`; đồng thời dùng `viewbox` và `bounded=1` theo thiết kế project.
+- Request mặc định dùng các tham số Nominatim-style: `q`, `format=json`, `limit=5`, `countrycodes=vn`, `accept-language=vi`, `addressdetails=1`, `key`. Mặc định **không gửi** `viewbox`/`bounded`; script chỉ gửi hai tham số này khi chạy thêm cờ `--use-viewbox`. Cấu hình mặc định khớp với mẫu request đã được probe HTTP 200.
 - Response thành công là JSON dạng list; mỗi kết quả có `lat`, `lon`, `display_name`, `name`, `address` và các trường OSM liên quan. Script đọc trực tiếp `lat`/`lon` dạng chuỗi và chuyển sang số.
-- Mẫu kiểm thử đã được thành viên nhóm chạy thành công với truy vấn `q=Hung Yen`, trả HTTP 200 và kết quả `Tỉnh Hưng Yên`. Lượt chạy batch 30 doanh nghiệp cần thực hiện trên môi trường chứa `backend/.env`; không ghi nhận mẫu query tổng quát này là kết quả geocode cho từng công ty.
+- Mẫu kiểm thử `q=Hung Yen` trả HTTP 200 và kết quả `Tỉnh Hưng Yên`. Batch 30 doanh nghiệp đã được chạy; đối chiếu `companies.geojson` và `companies_geocode_review.csv` cho thấy 28 feature dùng kết quả WeMap v2 và 2 feature dùng fallback có ghi nguồn. Không tính probe `Hung Yen` là kết quả geocode của một doanh nghiệp.
 - Giới hạn tốc độ script: tối thiểu 0,5 giây/request (xấp xỉ 2 request/giây). API key chỉ đọc từ `backend/.env`, không ghi vào log, cache hoặc Git.
 
 ### Tọa độ fallback hiện tại
-- cty_001–cty_010: dùng điểm địa danh, điểm mốc công khai hoặc trung điểm đường OSM phù hợp với thôn/đường trong địa chỉ nguồn. Tất cả là `approximate`, không phải tọa độ số nhà/trụ sở đã xác minh.
-- cty_011–cty_030: dùng `representative_point` bên trong polygon xã/phường tương ứng trong `wards.geojson`. Đây là **điểm đại diện cấp xã/phường**, không phải vị trí thực của doanh nghiệp. Các doanh nghiệp cùng xã/phường có thể dùng cùng một tọa độ đại diện.
+- Trong bản GeoJSON T017 hiện tại, hai doanh nghiệp dùng fallback là `cty_008` (điểm đại diện thôn Thụy Lôi) và `cty_018` (representative point của polygon xã Phụng Công). Đây không phải tọa độ trụ sở doanh nghiệp.
+- 28 doanh nghiệp còn lại dùng kết quả WeMap v2 ở mức địa danh/điểm quan tâm trong khu vực. Có trường hợp API trả điểm nhà văn hóa, đình hoặc địa điểm lân cận thay vì địa chỉ số nhà của công ty; do đó vẫn gắn `approximate`, không gắn `exact`.
 - Tất cả tọa độ fallback được ghi `provider = documented_fallback`, `geocode_status = approximate`, `coordinate_method` và `coordinate_note` để không nhầm với dữ liệu API.
 - Điểm được kiểm tra nằm bên trong polygon tỉnh và polygon xã/phường đã gán. Kiểm tra không chứng minh điểm nằm tại trụ sở doanh nghiệp.
-- Cache fallback có 30 bản ghi doanh nghiệp và 28 khóa truy vấn duy nhất; script tách cache API thật khỏi cache fallback để không nhầm hoặc bỏ qua request WeMap.
+- `geocode_cache.json` có 54 mục cache theo hash truy vấn/biến thể (26 mục `wemap_v2`, 28 mục `documented_fallback` ở thời điểm snapshot). Đây là số mục cache theo truy vấn, **không phải số doanh nghiệp**. Thống kê theo 30 doanh nghiệp phải đọc `companies.geojson` hoặc `companies_geocode_review.csv`: 28 `wemap_v2`, 2 `documented_fallback`.
 
 ## 5. Kết quả T017 snapshot
 - Doanh nghiệp: 30/30.
@@ -53,15 +53,15 @@
 
 ## 6. Các file liên quan
 - `companies.csv`: dữ liệu thô, 30 bản ghi và URL nguồn theo từng dòng.
-- `geocode_cache.json`: cache fallback có provenance; không phải cache response của WeMap.
+- `geocode_cache.json`: cache truy vấn có provenance, gồm các kết quả `wemap_v2` và các mục `documented_fallback`; số mục cache là số query/hash, không phải số công ty.
 - `companies.geojson`: lớp điểm draft.
 - `companies_geocode_review.csv`: bảng rà soát từng điểm, địa chỉ, nguồn tọa độ và trạng thái.
 - `scripts/geocode_companies.py`: script gọi WeMap v2; có `--cached-only` để dựng từ cache mà không gọi API.
 - `scripts/build_companies_fallback.py`: dựng bản GeoJSON fallback có kiểm tra polygon; không gọi API.
 
-## 7. Hạn chế và việc còn lại
-1. Chạy batch geocoding 30 doanh nghiệp bằng cấu hình xác thực query parameter `key` đã được kiểm chứng; sau đó rà soát các kết quả `exact`/`approximate` và các bản ghi fallback còn lại.
-2. Thay các điểm cấp xã/phường bằng kết quả geocode theo thôn/đường/số nhà khi có dữ liệu đáng tin cậy.
-3. Xác minh tình trạng pháp lý, địa chỉ và ngành nghề của 20 doanh nghiệp bổ sung bằng nguồn chính thức.
-4. T017 mới đạt mốc tối thiểu 30 bản ghi và kiểm tra cấu trúc/ranh giới; **đã có cấu hình gọi WeMap v2 đúng cơ chế xác thực; cần chạy batch 30 công ty và rà soát độ chính xác trước nghiệm thu.**
-5. Không đưa API key vào Git; không commit `backend/.env`.
+## 7. Kết quả chốt và hạn chế còn lại
+1. Batch 30 doanh nghiệp đã có đầu ra: `companies.geojson` và `companies_geocode_review.csv` đều có 30 bản ghi; thống kê theo công ty là 28 `wemap_v2` + 2 `documented_fallback`.
+2. Cả 30 điểm đều được gắn `approximate`; không có `exact`, `manual` hoặc `failed`. Đây là kết quả có chủ đích vì WeMap chủ yếu trả địa danh/điểm lân cận, chưa xác minh được vị trí số nhà/trụ sở.
+3. Cả 30 điểm nằm trong polygon tỉnh và polygon xã/phường được gán. Điều này xác nhận tính hợp lệ không gian ở cấp đơn vị hành chính, không chứng minh vị trí trụ sở chính xác.
+4. Cần cải thiện độ chính xác địa chỉ/trụ sở và xác minh tình trạng pháp lý, địa chỉ, ngành nghề của 20 doanh nghiệp bổ sung bằng nguồn chính thức trước khi công bố phân tích cấp doanh nghiệp.
+5. Không đưa API key vào Git hoặc gói chia sẻ; không commit `backend/.env`.
