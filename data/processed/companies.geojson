@@ -7,37 +7,6 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          105.97888889,
-          20.98388889
-        ]
-      },
-      "properties": {
-        "company_id": "cty_001",
-        "name": "CÔNG TY TNHH NGUYỄN THÀNH HƯNG",
-        "tax_code": "0900885651",
-        "sector": "Thương mại",
-        "address": "Số 51, tổ dân cư số 1, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
-        "ward_code": "12004",
-        "geocode_status": "approximate",
-        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
-        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
-        "address_original": "Số 51, tổ dân cư số 1, Thị trấn Như Quỳnh, Huyện Văn Lâm, Tỉnh Hưng Yên, Việt Nam",
-        "ward_name": "Xã Như Quỳnh",
-        "geocode_precision": "ward_or_place_level",
-        "coordinate_method": "official_gazetteer_place_point",
-        "coordinate_source": "Thông tư 10/2019/TT-BTNMT – phố Như Quỳnh",
-        "coordinate_source_url": "https://luatvietnam.vn/tai-nguyen/thong-tu-10-2019-tt-btnmt-danh-muc-dia-danh-dan-cu-phuc-vu-viec-lap-ban-do-tinh-hung-yen-175111-d1.html",
-        "coordinate_note": "Tọa độ đại diện phố Như Quỳnh; không xác định chính xác số nhà 51.",
-        "coordinate_checked_in_ward_polygon": true,
-        "provider": "documented_fallback",
-        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
           105.99972222,
           20.98166667
         ]
@@ -930,6 +899,34 @@
         "coordinate_checked_in_ward_polygon": true,
         "provider": "documented_fallback",
         "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.97888889,
+          20.98388889
+        ]
+      },
+      "properties": {
+        "company_id": "cty_001",
+        "name": "CÔNG TY TNHH NGUYỄN THÀNH HƯNG",
+        "tax_code": "0900885651",
+        "sector": "Thương mại",
+        "address": "Số 51, tổ dân cư số 1, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12004",
+        "ward_name": "Xã Như Quỳnh",
+        "geocode_status": "approximate",
+        "geocode_precision": "unknown",
+        "coordinate_method": "official_gazetteer_place_point",
+        "coordinate_source": "Thông tư 10/2019/TT-BTNMT – phố Như Quỳnh",
+        "coordinate_note": "Tọa độ đại diện phố Như Quỳnh; không xác định chính xác số nhà 51.",
+        "provider": "documented_fallback",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
       }
     }
   ]

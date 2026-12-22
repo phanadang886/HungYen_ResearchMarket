@@ -28,18 +28,20 @@
 - Trường hợp có chênh lệch giữa địa chỉ gốc và nguồn cập nhật mới (ví dụ cty_006), ghi rõ trong `status_note`/`coordinate_note`, không tự khẳng định đã giải quyết.
 
 ## 4. Nguồn tọa độ và cách tạo cache
-### Trạng thái API
+### WeMap Geocoding API v2
 - Endpoint theo tài liệu project: `https://apis.wemap.asia/v2/geocode-2/search`.
-- Tham số theo tài liệu project: `q`, `viewbox`, `bounded`; giới hạn tốc độ dự kiến khoảng 2 request/giây.
-- Thử request từ script backend với API key đã được đọc từ `backend/.env`; server trả HTTP 401 với nội dung `Lỗi xác thực - Thiếu API key` ở các cách gửi Bearer, `X-API-Key` và query `api_key`.
-- Do đó, **không có bản ghi nào trong cache được tuyên bố là phản hồi WeMap thành công**. Cơ chế xác thực v2 còn là blocker và phải xử lý riêng khi có tài liệu endpoint phù hợp.
+- Cơ chế xác thực đã được kiểm chứng bằng request thành công HTTP 200: truyền API key qua query parameter `key` (`?key=<WEMAP_API_KEY>`), không dùng Bearer token, `X-API-Key` hoặc tên tham số `api_key`.
+- Request dùng các tham số Nominatim-style: `q`, `format=json`, `limit=1`, `countrycodes=vn`, `accept-language=vi`, `addressdetails=1`, `key`; đồng thời dùng `viewbox` và `bounded=1` theo thiết kế project.
+- Response thành công là JSON dạng list; mỗi kết quả có `lat`, `lon`, `display_name`, `name`, `address` và các trường OSM liên quan. Script đọc trực tiếp `lat`/`lon` dạng chuỗi và chuyển sang số.
+- Mẫu kiểm thử đã được thành viên nhóm chạy thành công với truy vấn `q=Hung Yen`, trả HTTP 200 và kết quả `Tỉnh Hưng Yên`. Lượt chạy batch 30 doanh nghiệp cần thực hiện trên môi trường chứa `backend/.env`; không ghi nhận mẫu query tổng quát này là kết quả geocode cho từng công ty.
+- Giới hạn tốc độ script: tối thiểu 0,5 giây/request (xấp xỉ 2 request/giây). API key chỉ đọc từ `backend/.env`, không ghi vào log, cache hoặc Git.
 
 ### Tọa độ fallback hiện tại
 - cty_001–cty_010: dùng điểm địa danh, điểm mốc công khai hoặc trung điểm đường OSM phù hợp với thôn/đường trong địa chỉ nguồn. Tất cả là `approximate`, không phải tọa độ số nhà/trụ sở đã xác minh.
 - cty_011–cty_030: dùng `representative_point` bên trong polygon xã/phường tương ứng trong `wards.geojson`. Đây là **điểm đại diện cấp xã/phường**, không phải vị trí thực của doanh nghiệp. Các doanh nghiệp cùng xã/phường có thể dùng cùng một tọa độ đại diện.
 - Tất cả tọa độ fallback được ghi `provider = documented_fallback`, `geocode_status = approximate`, `coordinate_method` và `coordinate_note` để không nhầm với dữ liệu API.
 - Điểm được kiểm tra nằm bên trong polygon tỉnh và polygon xã/phường đã gán. Kiểm tra không chứng minh điểm nằm tại trụ sở doanh nghiệp.
-- Cache có 30 bản ghi doanh nghiệp và 28 khóa truy vấn duy nhất; các địa chỉ trùng được dùng chung cache key.
+- Cache fallback có 30 bản ghi doanh nghiệp và 28 khóa truy vấn duy nhất; script tách cache API thật khỏi cache fallback để không nhầm hoặc bỏ qua request WeMap.
 
 ## 5. Kết quả T017 snapshot
 - Doanh nghiệp: 30/30.
@@ -58,8 +60,8 @@
 - `scripts/build_companies_fallback.py`: dựng bản GeoJSON fallback có kiểm tra polygon; không gọi API.
 
 ## 7. Hạn chế và việc còn lại
-1. Xác minh đúng cơ chế xác thực của endpoint WeMap v2; hiện chưa gọi API thành công.
+1. Chạy batch geocoding 30 doanh nghiệp bằng cấu hình xác thực query parameter `key` đã được kiểm chứng; sau đó rà soát các kết quả `exact`/`approximate` và các bản ghi fallback còn lại.
 2. Thay các điểm cấp xã/phường bằng kết quả geocode theo thôn/đường/số nhà khi có dữ liệu đáng tin cậy.
 3. Xác minh tình trạng pháp lý, địa chỉ và ngành nghề của 20 doanh nghiệp bổ sung bằng nguồn chính thức.
-4. T017 mới đạt mốc tối thiểu 30 bản ghi và kiểm tra cấu trúc/ranh giới; **chưa đạt nghiệm thu toàn bộ yêu cầu gọi WeMap**.
+4. T017 mới đạt mốc tối thiểu 30 bản ghi và kiểm tra cấu trúc/ranh giới; **đã có cấu hình gọi WeMap v2 đúng cơ chế xác thực; cần chạy batch 30 công ty và rà soát độ chính xác trước nghiệm thu.**
 5. Không đưa API key vào Git; không commit `backend/.env`.

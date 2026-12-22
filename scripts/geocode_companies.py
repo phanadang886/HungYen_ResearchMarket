@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Geocode company addresses for the Hung Yen Market Research project.
+"""Geocode company addresses with WeMap v2 (query-key authentication).
 
 Reads:  data/raw/companies/companies.csv
 Cache:  data/raw/companies/geocode_cache.json
 Writes: data/processed/companies.geojson
 
-IMPORTANT:
-- The project plan specifies the legacy WeMap v2 endpoint.
-- The default Bearer header is only a probe setting based on current public Wemap
-  Services documentation; P3 must confirm that the legacy v2 endpoint accepts it.
-- Do not commit backend/.env or expose the API key in logs.
+The API key is read from backend/.env and sent ONLY as query parameter `key`.
+The key is never printed and never written to cache/output.
 """
-
 from __future__ import annotations
 
 import argparse
@@ -19,6 +15,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -28,6 +25,7 @@ from typing import Any
 import requests
 from dotenv import load_dotenv
 from shapely.geometry import Point, shape
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 ENV_FILE = ROOT / "backend" / ".env"
@@ -36,9 +34,9 @@ CACHE_FILE = ROOT / "data" / "raw" / "companies" / "geocode_cache.json"
 PROVINCE_FILE = ROOT / "data" / "processed" / "province.geojson"
 OUTPUT_FILE = ROOT / "data" / "processed" / "companies.geojson"
 DEFAULT_ENDPOINT = "https://apis.wemap.asia/v2/geocode-2/search"
-REQUEST_INTERVAL_SECONDS = 0.5  # ~2 requests/second
-TIMEOUT_SECONDS = 25
-MAX_RETRIES = 4
+REQUEST_INTERVAL_SECONDS = 0.5
+TIMEOUT_SECONDS = 20
+MAX_RETRIES = 2
 
 
 def now_utc() -> str:
@@ -49,442 +47,410 @@ def load_cache() -> dict[str, Any]:
     if not CACHE_FILE.exists():
         return {"updated_at": now_utc(), "results": {}}
     try:
-        cache = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
-        if not isinstance(cache, dict):
-            raise ValueError("Cache root must be a JSON object")
-        cache.setdefault("results", {})
-        return cache
-    except (json.JSONDecodeError, OSError, ValueError) as exc:
-        raise RuntimeError(f"Không đọc được cache {CACHE_FILE}: {exc}") from exc
+        value = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+        if not isinstance(value, dict) or not isinstance(value.get("results", {}), dict):
+            raise ValueError("Cache không đúng cấu trúc object/results")
+        value.setdefault("results", {})
+        return value
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        raise RuntimeError(f"Không đọc được cache: {exc}") from exc
 
 
 def save_cache(cache: dict[str, Any]) -> None:
     cache["updated_at"] = now_utc()
     CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    temp_file = CACHE_FILE.with_suffix(".json.tmp")
-    temp_file.write_text(
-        json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    temp_file.replace(CACHE_FILE)
+    tmp = CACHE_FILE.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(CACHE_FILE)
 
 
-def load_company_rows() -> list[dict[str, str]]:
+def load_rows() -> list[dict[str, str]]:
     if not CSV_FILE.exists():
-        raise FileNotFoundError(f"Không tìm thấy file đầu vào: {CSV_FILE}")
-
-    with CSV_FILE.open("r", encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
+        raise FileNotFoundError(f"Không tìm thấy {CSV_FILE}")
+    with CSV_FILE.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
         required = {"company_id", "name", "address", "source"}
         missing = required - set(reader.fieldnames or [])
         if missing:
-            raise ValueError(f"companies.csv thiếu cột bắt buộc: {', '.join(sorted(missing))}")
+            raise ValueError("CSV thiếu cột: " + ", ".join(sorted(missing)))
         rows = [
             {key: (value or "").strip() for key, value in row.items() if key}
             for row in reader
         ]
-
     seen: set[str] = set()
     for row in rows:
-        company_id = row.get("company_id", "")
-        if not company_id:
-            raise ValueError("Có dòng thiếu company_id trong companies.csv")
-        if company_id in seen:
-            raise ValueError(f"company_id bị trùng: {company_id}")
-        seen.add(company_id)
+        cid = row.get("company_id", "")
+        if not cid or cid in seen:
+            raise ValueError(f"company_id trống hoặc trùng: {cid!r}")
+        seen.add(cid)
         if not row.get("name") or not row.get("address"):
-            raise ValueError(f"Thiếu name/address ở company_id={company_id}")
+            raise ValueError(f"Thiếu name/address tại {cid}")
     return rows
 
 
-def load_province_geometry():
+def load_province():
     if not PROVINCE_FILE.exists():
-        raise FileNotFoundError(f"Không tìm thấy ranh giới tỉnh: {PROVINCE_FILE}")
+        raise FileNotFoundError(f"Không tìm thấy {PROVINCE_FILE}")
     data = json.loads(PROVINCE_FILE.read_text(encoding="utf-8"))
-    features = data.get("features", [])
-    if not features:
-        raise ValueError("province.geojson không có feature")
-    geometries = [shape(feature["geometry"]) for feature in features if feature.get("geometry")]
-    if not geometries:
-        raise ValueError("Không tìm thấy geometry trong province.geojson")
-    # The project has one province feature, but accept multiple features safely.
-    from shapely.ops import unary_union
-
-    province = unary_union(geometries)
-    min_lon, min_lat, max_lon, max_lat = province.bounds
-    # Nominatim-style viewbox order: left, top, right, bottom.
-    viewbox = f"{min_lon},{max_lat},{max_lon},{min_lat}"
-    return province, viewbox
+    geoms = [shape(f["geometry"]) for f in data.get("features", []) if f.get("geometry")]
+    if not geoms:
+        raise ValueError("province.geojson không có geometry hợp lệ")
+    return unary_union(geoms)
 
 
 def cache_key(endpoint: str, query: str) -> str:
-    raw = f"{endpoint}\n{query.strip().casefold()}".encode("utf-8")
-    return hashlib.sha256(raw).hexdigest()
+    return hashlib.sha256(f"{endpoint}\n{query.strip().casefold()}".encode("utf-8")).hexdigest()
 
 
-def build_auth(api_key: str, auth_mode: str, key_param: str) -> tuple[dict[str, str], dict[str, str]]:
-    if auth_mode == "bearer":
-        return {"Authorization": f"Bearer {api_key}"}, {}
-    if auth_mode == "query":
-        if not key_param:
-            raise ValueError("WEMAP_API_KEY_PARAM phải được đặt khi WEMAP_AUTH_MODE=query")
-        return {}, {key_param: api_key}
-    raise ValueError("WEMAP_AUTH_MODE chỉ nhận bearer hoặc query")
+def api_cache_key(endpoint: str, query: str) -> str:
+    sig = endpoint + "|auth=query:key|format=json|limit=1|countrycodes=vn|lang=vi|addressdetails=1|no-viewbox"
+    return cache_key(sig, query)
 
 
-def send_request(
-    session: requests.Session,
-    endpoint: str,
-    query: str,
-    viewbox: str,
-    auth_headers: dict[str, str],
-    auth_params: dict[str, str],
-) -> Any:
-    params: dict[str, Any] = {
-        "q": query,
-        "viewbox": viewbox,
-        "bounded": 1,
-    }
-    params.update(auth_params)
+def legacy_fallback_key(endpoint: str, row: dict[str, str]) -> str:
+    old_query = f"{row.get('address_original') or row['address']}, Hưng Yên, Việt Nam"
+    return cache_key(endpoint, old_query)
 
-    last_error: Exception | None = None
-    for attempt in range(MAX_RETRIES + 1):
-        try:
-            response = session.get(
-                endpoint,
-                params=params,
-                headers=auth_headers,
-                timeout=TIMEOUT_SECONDS,
-            )
-            if response.status_code in (401, 403):
-                raise RuntimeError(
-                    f"WeMap trả HTTP {response.status_code}. Xác thực/quyền truy cập chưa đúng. "
-                    "Dừng tại đây và nhờ P3 xác nhận cách truyền API key cho endpoint v2. "
-                    "Không đổi endpoint hoặc tự thử các cách truyền key khác."
-                )
-            if response.status_code == 429 or 500 <= response.status_code <= 599:
-                if attempt >= MAX_RETRIES:
-                    response.raise_for_status()
-                wait_seconds = min(2 ** attempt, 12)
-                print(f"  API tạm bận (HTTP {response.status_code}); thử lại sau {wait_seconds}s...")
-                time.sleep(wait_seconds)
+
+def _strip_admin_prefix(value: str) -> str:
+    value = value.strip()
+    value = re.sub(r"^(thị trấn|thị xã|thành phố|xã|phường|thôn|huyện|quận|tỉnh|phố)\s+", "", value, flags=re.I)
+    return value.strip()
+
+
+def _is_detail_only(value: str) -> bool:
+    value = value.strip().casefold()
+    return value.startswith(("số ", "tổ dân cư", "tổ ", "đội ", "ngõ ", "ngách "))
+
+
+def build_query_variants(row: dict[str, str]) -> list[tuple[str, str]]:
+    """Return ordered address queries, from most specific to locality-level.
+
+    WeMap HTTP 200 for the known-good `Hung Yen` probe confirms auth/endpoint.
+    This strategy tests current address, original address, simplified locality,
+    then ward-level locality when the full address has no match.
+    """
+    current = (row.get("address_current_admin") or row.get("address") or "").strip()
+    original = (row.get("address_original") or row.get("address") or "").strip()
+    ward = (row.get("ward_name") or "").strip()
+    variants: list[tuple[str, str]] = []
+
+    def add(label: str, query: str):
+        query = re.sub(r"\s+", " ", query).strip(" ,")
+        if query and query.casefold() not in {q.casefold() for _, q in variants}:
+            variants.append((label, query))
+
+    add("địa chỉ hiện hành", current)
+    if original.casefold() != current.casefold():
+        add("địa chỉ gốc", original)
+
+    # Remove house/household/team details, retaining village/town/district/province.
+    chunks = [p.strip() for p in original.split(",") if p.strip() and not _is_detail_only(p)]
+    if chunks:
+        simplified = ", ".join(chunks)
+        add("địa danh rút gọn", simplified)
+        # A second locality query removes administrative class words, e.g. 'Thị trấn'.
+        clean_chunks = [_strip_admin_prefix(p) for p in chunks]
+        add("địa danh không tiền tố hành chính", ", ".join(clean_chunks))
+
+    if ward:
+        add("xã/phường hiện hành", f"{ward}, Tỉnh Hưng Yên, Việt Nam")
+    return variants
+
+
+def expected_localities(row: dict[str, str]) -> list[str]:
+    values: list[str] = []
+    for key in ("ward_name", "address_current_admin", "address_original", "address"):
+        raw = row.get(key, "")
+        for chunk in raw.split(","):
+            chunk = chunk.strip()
+            if not chunk or _is_detail_only(chunk):
                 continue
-            response.raise_for_status()
-            try:
-                return response.json()
-            except ValueError as exc:
-                body_preview = response.text[:500]
-                raise RuntimeError(
-                    f"WeMap không trả JSON hợp lệ. Nội dung đầu phản hồi: {body_preview}"
-                ) from exc
-        except requests.RequestException as exc:
-            last_error = exc
-            if attempt >= MAX_RETRIES:
-                break
-            wait_seconds = min(2 ** attempt, 12)
-            print(f"  Lỗi kết nối; thử lại sau {wait_seconds}s...")
-            time.sleep(wait_seconds)
-
-    raise RuntimeError(f"Không gọi được WeMap sau nhiều lần thử: {last_error}")
-
-
-def get_candidate_list(payload: Any) -> list[dict[str, Any]]:
-    if isinstance(payload, list):
-        return [item for item in payload if isinstance(item, dict)]
-    if not isinstance(payload, dict):
-        return []
-
-    for key in ("features", "results", "data", "items", "result"):
-        value = payload.get(key)
-        if isinstance(value, list):
-            return [item for item in value if isinstance(item, dict)]
-        if isinstance(value, dict):
-            # Some APIs wrap a single candidate under result/data.
-            return [value]
-
-    # A single candidate response.
-    if any(k in payload for k in ("lat", "latitude", "lon", "longitude", "geometry", "coordinates")):
-        return [payload]
-    return []
-
-
-def candidate_properties(candidate: dict[str, Any]) -> dict[str, Any]:
-    props = candidate.get("properties")
-    return props if isinstance(props, dict) else candidate
-
-
-def get_coordinates(candidate: dict[str, Any]) -> tuple[float, float] | None:
-    sources = [candidate_properties(candidate), candidate]
-    for source in sources:
-        # GeoJSON Point: coordinates are [longitude, latitude].
-        geometry = source.get("geometry")
-        if isinstance(geometry, dict):
-            coords = geometry.get("coordinates")
-            if isinstance(coords, (list, tuple)) and len(coords) >= 2:
-                try:
-                    return float(coords[0]), float(coords[1])
-                except (TypeError, ValueError):
-                    pass
-        coords = source.get("coordinates")
-        if isinstance(coords, (list, tuple)) and len(coords) >= 2:
-            try:
-                return float(coords[0]), float(coords[1])
-            except (TypeError, ValueError):
-                pass
-        pairs = (
-            ("lon", "lat"),
-            ("lng", "lat"),
-            ("longitude", "latitude"),
-        )
-        for lon_key, lat_key in pairs:
-            if source.get(lon_key) is not None and source.get(lat_key) is not None:
-                try:
-                    return float(source[lon_key]), float(source[lat_key])
-                except (TypeError, ValueError):
-                    continue
-    return None
+            clean = _strip_admin_prefix(chunk)
+            low = clean.casefold()
+            if low in {"hưng yên", "hung yen", "việt nam", "viet nam", "vietnam"}:
+                continue
+            # Avoid accepting only the province/district-wide match when a smaller
+            # locality token is available.
+            if len(clean) >= 4 and clean.casefold() not in {v.casefold() for v in values}:
+                values.append(clean)
+    return values
 
 
 def candidate_label(candidate: dict[str, Any]) -> str:
-    props = candidate_properties(candidate)
-    for key in ("display_name", "formatted_address", "formatted", "label", "place_name", "address", "name", "text"):
-        value = props.get(key) or candidate.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return ""
+    values = [candidate.get("display_name"), candidate.get("name")]
+    addr = candidate.get("address")
+    if isinstance(addr, dict):
+        values.extend(str(v) for v in addr.values() if v is not None)
+    return " | ".join(str(v) for v in values if v)
 
 
-def infer_status(candidate: dict[str, Any], original_address: str) -> str:
-    props = candidate_properties(candidate)
-    address_detail = props.get("address")
-    if isinstance(address_detail, dict) and address_detail.get("house_number"):
-        return "exact"
+def candidate_coords(candidate: dict[str, Any]) -> tuple[float, float] | None:
+    try:
+        lat, lon = candidate.get("lat"), candidate.get("lon")
+        if lat is not None and lon is not None:
+            return float(lon), float(lat)
+        # Tolerate GeoJSON-style payloads if provider changes response shape.
+        geom = candidate.get("geometry")
+        coords = geom.get("coordinates") if isinstance(geom, dict) else candidate.get("coordinates")
+        if isinstance(coords, (list, tuple)) and len(coords) >= 2:
+            return float(coords[0]), float(coords[1])
+    except (TypeError, ValueError):
+        return None
+    return None
 
-    candidate_type = " ".join(
-        str(props.get(key, "")) for key in ("type", "class", "place_type", "layer")
-    ).casefold()
-    if any(word in candidate_type for word in ("house", "building", "address", "housenumber")):
-        return "exact"
 
-    # Without explicit house-level evidence, classify conservatively.
-    return "approximate"
+def requested_house_number(row: dict[str, str]) -> str | None:
+    text = " ".join([row.get("address_current_admin", ""), row.get("address_original", ""), row.get("address", "")])
+    match = re.search(r"\bSố\s+(\d+[A-Za-z]?)", text, flags=re.I)
+    return match.group(1).casefold() if match else None
 
 
-def geocode_one(
-    row: dict[str, str],
-    session: requests.Session,
-    endpoint: str,
-    viewbox: str,
-    auth_headers: dict[str, str],
-    auth_params: dict[str, str],
-    cache: dict[str, Any],
-    province,
-    retry_failed: bool,
-) -> dict[str, Any]:
-    company_id = row["company_id"]
-    query = f"{row['address']}, Hưng Yên, Việt Nam"
-    key = cache_key(endpoint, query)
-    cached = cache["results"].get(key)
+def is_house_level(candidate: dict[str, Any], row: dict[str, str], query_label: str) -> bool:
+    requested = requested_house_number(row)
+    address = candidate.get("address") if isinstance(candidate.get("address"), dict) else {}
+    found = str(address.get("house_number", "")).strip().casefold()
+    return bool(requested and found and requested == found and query_label in {"địa chỉ hiện hành", "địa chỉ gốc"})
 
-    if cached and (cached.get("status") != "failed" or not retry_failed):
-        print(f"[{company_id}] Dùng cache ({cached.get('status')})")
-        result = dict(cached)
-    else:
-        print(f"[{company_id}] Gọi WeMap: {row['name'][:55]}")
-        payload = send_request(session, endpoint, query, viewbox, auth_headers, auth_params)
-        candidates = get_candidate_list(payload)
+
+def fetch_candidates(session: requests.Session, endpoint: str, api_key: str, query: str) -> list[dict[str, Any]]:
+    params = {
+        "q": query,
+        "format": "json",
+        "limit": 1,
+        "countrycodes": "vn",
+        "accept-language": "vi",
+        "addressdetails": 1,
+        "key": api_key,
+    }
+    response = session.get(
+        endpoint,
+        params=params,
+        headers={"User-Agent": "HungYen-ResearchMarket/1.0"},
+        timeout=TIMEOUT_SECONDS,
+        allow_redirects=False,
+    )
+    if response.is_redirect or response.is_permanent_redirect:
+        raise RuntimeError(f"HTTP {response.status_code}: endpoint redirect; dừng để bảo vệ query key")
+    if response.status_code == 429 or 500 <= response.status_code <= 599:
+        raise RuntimeError(f"HTTP {response.status_code}: WeMap tạm thời không khả dụng")
+    if response.status_code in (401, 403):
+        # Do not print request URL because it contains the API key.
+        raise RuntimeError(f"HTTP {response.status_code}: WeMap từ chối xác thực/quyền truy cập")
+    response.raise_for_status()
+    payload = response.json()
+    if isinstance(payload, dict) and payload.get("Error") is True:
+        raise RuntimeError("WeMap API báo lỗi: " + str(payload.get("Message", "không rõ")))
+    if isinstance(payload, list):
+        return [x for x in payload if isinstance(x, dict)]
+    if isinstance(payload, dict):
+        for key in ("results", "features", "data", "items"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                return [x for x in value if isinstance(x, dict)]
+    return []
+
+
+def resolve_from_api(row, session, endpoint, api_key, province):
+    variants = build_query_variants(row)
+    localities = expected_localities(row)
+    last_problem = "không có kết quả cho các biến thể địa chỉ"
+    for index, (label, query) in enumerate(variants, start=1):
+        print(f"  Thử {index}/{len(variants)} ({label}): {query[:110]}")
+        try:
+            candidates = fetch_candidates(session, endpoint, api_key, query)
+        except (requests.RequestException, ValueError, RuntimeError) as exc:
+            last_problem = str(exc)
+            print(f"    -> Không dùng được request này: {last_problem}")
+            # A service/auth/network failure is not query-specific; stop instead of
+            # sending several more requests that are likely to fail too.
+            break
         if not candidates:
-            result = {
-                "status": "failed",
-                "reason": "no_candidate_or_unrecognized_response",
-                "query": query,
-                "updated_at": now_utc(),
-            }
-        else:
-            chosen = candidates[0]
-            coords = get_coordinates(chosen)
-            label = candidate_label(chosen)
+            last_problem = "API trả HTTP thành công nhưng danh sách kết quả rỗng"
+            print("    -> HTTP thành công, 0 kết quả")
+            time.sleep(REQUEST_INTERVAL_SECONDS)
+            continue
+
+        rejected_outside = 0
+        rejected_locality = 0
+        for candidate in candidates:
+            coords = candidate_coords(candidate)
             if coords is None:
-                result = {
-                    "status": "failed",
-                    "reason": "candidate_has_no_recognized_coordinates",
-                    "query": query,
-                    "response_keys": list(chosen.keys()),
-                    "updated_at": now_utc(),
-                }
-            else:
-                lon, lat = coords
-                point = Point(lon, lat)
-                if not (-180 <= lon <= 180 and -90 <= lat <= 90):
-                    result = {
-                        "status": "failed",
-                        "reason": "coordinates_out_of_wgs84_range",
-                        "query": query,
-                        "updated_at": now_utc(),
-                    }
-                elif not province.covers(point):
-                    result = {
-                        "status": "failed",
-                        "reason": "point_outside_hung_yen_boundary",
-                        "query": query,
-                        "longitude": lon,
-                        "latitude": lat,
-                        "matched_address": label,
-                        "updated_at": now_utc(),
-                    }
-                else:
-                    result = {
-                        "status": infer_status(chosen, row["address"]),
-                        "longitude": lon,
-                        "latitude": lat,
-                        "matched_address": label,
-                        "query": query,
-                        "updated_at": now_utc(),
-                    }
-        cache["results"][key] = result
-        save_cache(cache)
+                continue
+            lon, lat = coords
+            point = Point(lon, lat)
+            if not (-180 <= lon <= 180 and -90 <= lat <= 90) or not province.covers(point):
+                rejected_outside += 1
+                continue
+            label_text = candidate_label(candidate)
+            label_fold = label_text.casefold()
+            matched_locality = next((x for x in localities if x.casefold() in label_fold), None)
+            if localities and matched_locality is None:
+                rejected_locality += 1
+                continue
+
+            exact = is_house_level(candidate, row, label)
+            status = "exact" if exact else "approximate"
+            return {
+                "status": status,
+                "provider": "wemap_v2",
+                "longitude": lon,
+                "latitude": lat,
+                "matched_address": label_text,
+                "query": query,
+                "query_variant": label,
+                "matched_locality": matched_locality or "",
+                "geocode_precision": "house_level" if exact else "locality_or_address_level",
+                "coordinate_method": "wemap_v2_nominatim_geocoding",
+                "updated_at": now_utc(),
+            }, True
+
+        if rejected_outside or rejected_locality:
+            last_problem = f"có kết quả nhưng bị loại: ngoài tỉnh={rejected_outside}, không khớp địa danh={rejected_locality}"
+        else:
+            last_problem = "kết quả không có tọa độ WGS84 hợp lệ"
+        print(f"    -> {last_problem}")
         time.sleep(REQUEST_INTERVAL_SECONDS)
 
-    feature = None
-    if result.get("status") in {"exact", "approximate", "manual"}:
-        lon = result.get("longitude")
-        lat = result.get("latitude")
-        if lon is not None and lat is not None and province.covers(Point(float(lon), float(lat))):
-            feature = {
-                "type": "Feature",
-                "geometry": {"type": "Point", "coordinates": [float(lon), float(lat)]},
-                "properties": {
-                    "company_id": row["company_id"],
-                    "name": row["name"],
-                    "tax_code": row.get("tax_code", ""),
-                    "sector": row.get("sector", ""),
-                    "address": row.get("address_current_admin") or row["address"],
-                    "ward_code": row.get("ward_code", ""),
-                    "geocode_status": result["status"],
-                    "source": row.get("source", ""),
-                    "source_url": row.get("source_url", ""),
-                    "address_original": row.get("address_original") or row["address"],
-                    "ward_name": row.get("ward_name", ""),
-                    "geocode_precision": result.get("geocode_precision", "unknown"),
-                    "coordinate_method": result.get("coordinate_method", "wemap_geocoding_api_v2"),
-                    "coordinate_source": result.get("matched_address", ""),
-                    "coordinate_source_url": result.get("coordinate_source_url", ""),
-                    "coordinate_note": result.get("coordinate_note", ""),
-                    "provider": result.get("provider", "wemap_v2"),
-                    "registry_status_note": row.get("status_note", ""),
-                },
-            }
-    return {"result": result, "feature": feature}
+    return {
+        "status": "failed",
+        "provider": "wemap_v2",
+        "reason": last_problem,
+        "attempted_queries": [q for _, q in variants],
+        "updated_at": now_utc(),
+    }, False
 
 
-def preflight_cache(rows: list[dict[str, str]], endpoint: str, cache: dict[str, Any]) -> None:
-    """Ensure every requested company has an acceptable cached result. No network calls."""
-    missing = []
-    invalid = []
-    for row in rows:
-        query = f"{row['address']}, Hưng Yên, Việt Nam"
-        key = cache_key(endpoint, query)
-        result = cache.get("results", {}).get(key)
-        if not result:
-            missing.append(row['company_id'])
-        elif result.get("status") not in {"exact", "approximate", "manual"}:
-            invalid.append(f"{row['company_id']}={result.get('status')}")
-        elif result.get("longitude") is None or result.get("latitude") is None:
-            invalid.append(f"{row['company_id']}=missing_coordinates")
-    if missing or invalid:
-        bits = []
-        if missing:
-            bits.append("thiếu cache: " + ", ".join(missing))
-        if invalid:
-            bits.append("cache không dùng được: " + ", ".join(invalid))
-        raise RuntimeError("--cached-only không thực hiện request vì " + "; ".join(bits))
+def build_feature(row: dict[str, str], result: dict[str, Any], province):
+    if result.get("status") not in {"exact", "approximate", "manual"}:
+        return None
+    lon, lat = result.get("longitude"), result.get("latitude")
+    if lon is None or lat is None or not province.covers(Point(float(lon), float(lat))):
+        return None
+    return {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": [float(lon), float(lat)]},
+        "properties": {
+            "company_id": row["company_id"],
+            "name": row["name"],
+            "tax_code": row.get("tax_code", ""),
+            "sector": row.get("sector", ""),
+            "address": row.get("address_current_admin") or row["address"],
+            "ward_code": row.get("ward_code", ""),
+            "ward_name": row.get("ward_name", ""),
+            "geocode_status": result["status"],
+            "geocode_precision": result.get("geocode_precision", "unknown"),
+            "coordinate_method": result.get("coordinate_method", "unknown"),
+            "coordinate_source": result.get("matched_address", ""),
+            "coordinate_note": result.get("coordinate_note", ""),
+            "provider": result.get("provider", "unknown"),
+            "source": row.get("source", ""),
+            "source_url": row.get("source_url", ""),
+            "registry_status_note": row.get("status_note", row.get("verification_note", "")),
+        },
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Geocode companies with WeMap v2")
-    parser.add_argument("--limit", type=int, default=50, help="Số công ty tối đa xử lý (mặc định 50)")
-    parser.add_argument("--retry-failed", action="store_true", help="Gọi lại các địa chỉ đã cache là failed")
-    parser.add_argument("--cached-only", action="store_true", help="Chỉ dùng cache; tuyệt đối không gọi API")
+    parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--retry-failed", action="store_true", help="Gọi lại các kết quả API đã failed")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit phải >= 1")
-    if args.cached_only and args.retry_failed:
-        parser.error("Không dùng --retry-failed cùng --cached-only")
 
     load_dotenv(ENV_FILE, override=True)
     endpoint = os.getenv("WEMAP_API_URL", DEFAULT_ENDPOINT).strip() or DEFAULT_ENDPOINT
-    auth_mode = os.getenv("WEMAP_AUTH_MODE", "bearer").strip().casefold()
-    key_param = os.getenv("WEMAP_API_KEY_PARAM", "").strip()
+    auth_mode = os.getenv("WEMAP_AUTH_MODE", "query").strip().casefold()
+    key_param = os.getenv("WEMAP_API_KEY_PARAM", "key").strip() or "key"
+    api_key = os.getenv("WEMAP_API_KEY", "").strip()
+    if not api_key:
+        print(f"ERROR: Không đọc được WEMAP_API_KEY trong {ENV_FILE}", file=sys.stderr)
+        return 2
+    if auth_mode != "query" or key_param != "key":
+        print("ERROR: Cấu hình phải là WEMAP_AUTH_MODE=query và WEMAP_API_KEY_PARAM=key", file=sys.stderr)
+        return 2
 
     try:
-        rows_all = load_company_rows()
-        rows = rows_all[: args.limit]
-        province, viewbox = load_province_geometry()
+        rows_all = load_rows()
+        rows = rows_all[:args.limit]
+        province = load_province()
         cache = load_cache()
-
-        if args.cached_only:
-            preflight_cache(rows, endpoint, cache)
-            auth_headers, auth_params = {}, {}
-            shown_mode = "cached-only (không gọi API)"
-        else:
-            api_key = os.getenv("WEMAP_API_KEY", "").strip()
-            if not api_key:
-                print(f"ERROR: Không đọc được WEMAP_API_KEY trong {ENV_FILE}", file=sys.stderr)
-                return 2
-            auth_headers, auth_params = build_auth(api_key, auth_mode, key_param)
-            shown_mode = auth_mode + " (không hiển thị API key)"
+        session = requests.Session()
+        features: list[dict[str, Any]] = []
+        counts = {"exact": 0, "approximate": 0, "manual": 0, "failed": 0}
+        providers = {"wemap_v2": 0, "documented_fallback": 0}
 
         print(f"Input: {len(rows)} công ty (CSV hiện có {len(rows_all)})")
         print(f"Endpoint: {endpoint}")
-        print("Auth mode: " + shown_mode)
-        if args.cached_only:
-            print("Chế độ cache-only: không có request mạng nào được gửi.")
-        else:
-            print("Đang chạy; mỗi request cách nhau ít nhất 0,5 giây...")
+        print("Auth: query parameter 'key' (đã được probe xác nhận HTTP 200)")
+        print("Chiến lược: địa chỉ hiện hành -> địa chỉ gốc -> địa danh rút gọn -> xã/phường")
 
-        session = requests.Session()
-        features: list[dict[str, Any]] = []
-        status_counts = {"exact": 0, "approximate": 0, "manual": 0, "failed": 0}
-
+        processed_ids: set[str] = set()
         for row in rows:
-            try:
-                result = geocode_one(
-                    row, session, endpoint, viewbox, auth_headers, auth_params,
-                    cache, province, args.retry_failed
-                )
-            except Exception as exc:
-                print(f"ERROR tại {row.get('company_id')}: {exc}", file=sys.stderr)
-                print("Đã dừng để tránh tiếp tục gọi API khi cấu hình chưa đúng.", file=sys.stderr)
-                return 3
+            cid = row["company_id"]
+            processed_ids.add(cid)
+            primary_query = (row.get("address_current_admin") or row.get("address") or "").strip()
+            live_key = api_cache_key(endpoint, primary_query)
+            cached_live = cache["results"].get(live_key)
+            fallback = cache["results"].get(legacy_fallback_key(endpoint, row))
 
-            status = result["result"].get("status", "failed")
-            status_counts[status] = status_counts.get(status, 0) + 1
-            if result["feature"]:
-                features.append(result["feature"])
+            if cached_live and cached_live.get("status") in {"exact", "approximate", "manual"}:
+                print(f"[{cid}] Dùng cache WeMap ({cached_live.get('status')})")
+                result = dict(cached_live)
+            elif cached_live and cached_live.get("status") == "failed" and not args.retry_failed:
+                print(f"[{cid}] Cache WeMap đang failed; giữ fallback hiện có. Dùng --retry-failed để thử lại.")
+                result = dict(fallback) if fallback and fallback.get("status") in {"exact", "approximate", "manual"} else dict(cached_live)
             else:
-                print(f"  -> {status}: {result['result'].get('reason', 'no valid point')}")
+                print(f"[{cid}] Gọi WeMap: {row['name'][:65]}")
+                result, api_success = resolve_from_api(row, session, endpoint, api_key, province)
+                cache["results"][live_key] = result
+                save_cache(cache)
+                if not api_success and fallback and fallback.get("status") in {"exact", "approximate", "manual"}:
+                    print(f"  -> WeMap chưa khớp ({result.get('reason')}); giữ fallback approximate")
+                    result = dict(fallback)
+                time.sleep(REQUEST_INTERVAL_SECONDS)
 
-        if not features:
-            print("Không có điểm hợp lệ; không ghi đè companies.geojson.", file=sys.stderr)
-            print("Kiểm tra endpoint/auth/JSON response với P3 trước khi chạy lại.", file=sys.stderr)
+            status = result.get("status", "failed")
+            counts[status] = counts.get(status, 0) + 1
+            provider = result.get("provider", "unknown")
+            providers[provider] = providers.get(provider, 0) + 1
+            feature = build_feature(row, result, province)
+            if feature:
+                features.append(feature)
+            else:
+                print(f"  -> Không có feature hợp lệ: {result.get('reason', 'không có tọa độ')}")
+
+        old_by_id: dict[str, dict[str, Any]] = {}
+        if OUTPUT_FILE.exists():
+            try:
+                previous = json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))
+                for feature in previous.get("features", []):
+                    old_id = (feature.get("properties") or {}).get("company_id")
+                    if old_id and old_id not in processed_ids:
+                        old_by_id[old_id] = feature
+            except (OSError, json.JSONDecodeError, AttributeError):
+                print("WARNING: companies.geojson cũ không đọc được; chỉ ghi các dòng lần này.")
+
+        merged = list(old_by_id.values()) + features
+        if not merged:
+            print("Không có feature hợp lệ; không ghi đè companies.geojson.", file=sys.stderr)
             return 4
-
-        output = {
-            "type": "FeatureCollection",
-            "name": "companies",
-            "features": features,
-        }
         OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT_FILE.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+        OUTPUT_FILE.write_text(json.dumps({"type": "FeatureCollection", "name": "companies", "features": merged}, ensure_ascii=False, indent=2), encoding="utf-8")
 
         print("\nKẾT QUẢ")
-        print(f"GeoJSON hợp lệ về vị trí: {len(features)} điểm")
-        for status, count in status_counts.items():
-            print(f"{status}: {count}")
+        print(f"GeoJSON features đã ghi/giữ lại: {len(merged)}")
+        print(f"Features xử lý trong lần chạy này: {len(features)}")
+        for key, value in counts.items():
+            print(f"{key}: {value}")
+        print("Nguồn tọa độ:")
+        for key, value in providers.items():
+            print(f"{key}: {value}")
         print(f"Cache: {CACHE_FILE.relative_to(ROOT)}")
         print(f"Output: {OUTPUT_FILE.relative_to(ROOT)}")
         print("Bước tiếp theo: python scripts/check_data.py --partial")
         return 0
-
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
