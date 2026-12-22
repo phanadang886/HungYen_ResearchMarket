@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: hungyen-market-research-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_DIR
+        value: data/processed
+      - key: CORS_ORIGINS
+        value: https://<your-frontend-domain>.vercel.app
+      - key: WEMAP_API_KEY
+        sync: false
+      - key: CACHE_MAX_AGE
+        value: "300"
+      - key: GZIP_MIN_SIZE
+        value: "1024"
