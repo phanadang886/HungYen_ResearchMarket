@@ -77,6 +77,13 @@ python scripts/check_data.py --data-dir data/samples
 python scripts/build_manifest.py --data-dir data/samples
 ```
 
+### 4. Xử lý nhanh lỗi CORS, cổng và Windows PowerShell
+
+- **Lỗi CORS khi frontend (`localhost:5173` hoặc `127.0.0.1:5173`) gọi `/api/layers` hoặc `/data/*`:** kiểm tra `CORS_ORIGINS` trong `backend/.env` đã có đúng origin (mặc định `http://localhost:5173,http://127.0.0.1:5173`, không có dấu `/` cuối), sau đó khởi động lại `uvicorn`.
+- **Cổng `8000` hoặc `5173` đang bị chiếm:** kiểm tra tiến trình bằng `Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue`, dừng cửa sổ terminal cũ hoặc đổi cổng backend (`uvicorn app.main:app --reload --port 8001` kèm cập nhật `VITE_API_BASE_URL`).
+- **PowerShell chặn `Activate.ps1`:** chạy `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi kích hoạt lại `.venv`.
+- **Thiếu thư viện khi chạy script dữ liệu (P1/P2):** chạy `pip install -r scripts/requirements.txt` (bao gồm `geopandas`, `shapely`, `pyproj`, `pandas`, `requests`, `python-dotenv`). Riêng `check_data.py` và `build_manifest.py` chỉ cần Python chuẩn.
+
 Hướng dẫn đầy đủ: [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-hanh-va-trien-khai.md).
 
 ## Cấu trúc thư mục

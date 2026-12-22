@@ -92,7 +92,22 @@ python scripts/build_manifest.py
 4. Thông báo nhóm: "đã xong lớp X" kèm số đối tượng. P3/P4 không cần làm gì thêm: backend tự đọc file mới, frontend tải lại manifest.
 
 > Script `check_data.py` và `build_manifest.py` chỉ cần Python chuẩn, không cần cài thêm thư viện.
-> Script thu thập dữ liệu cần thêm: `pip install -r scripts/requirements.txt` (khuyến nghị tạo venv riêng hoặc dùng chung `.venv`).
+> Script thu thập/xử lý dữ liệu (P1, P2) cần cài thêm trên Windows PowerShell:
+>
+> ```powershell
+> python -m venv .venv-scripts
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> .\.venv-scripts\Scripts\Activate.ps1
+> pip install --upgrade pip
+> pip install -r scripts/requirements.txt
+> ```
+>
+> Gồm: `geopandas`, `shapely`, `pyproj` (dùng cho script simplify tọa độ theo mét), `pandas`, `requests`, `python-dotenv`.
+>
+> **Gợi ý cho P1/P2 khi gặp lỗi công cụ:**
+> - Nếu cài `geopandas`/`pyproj` bằng `pip` lỗi biên dịch trên Windows: nâng cấp `pip` mới nhất để tải binary wheel dựng sẵn, hoặc cài qua Miniconda (`conda install -c conda-forge geopandas pyproj shapely`).
+> - Nếu Overpass API timeout/429 khi tải đường hoặc PoI: thu nhỏ vùng truy vấn (theo từng xã/huyện hoặc lưới bounding box), tăng thời gian chờ hoặc chuyển sang endpoint mirror Overpass.
+> - Khi mở kiểm tra GeoJSON bằng QGIS: giữ hệ tọa độ lớp xuất là `EPSG:4326` (WGS84, thứ tự `[lng, lat]`).
 
 ## 6. Biến môi trường
 
@@ -159,6 +174,8 @@ Sau khi sửa `.env`, phải tắt và chạy lại `npm run dev`.
 | Layer không hiện trên bản đồ | Tải file chưa xong; source/layer thêm sai; style chưa load | Xem Console; thêm source/layer sau `style.load`; kiểm tra key layer/source trùng |
 | Đổi map style xong mất lớp riêng | Style mới xóa các layer ứng dụng | Thêm lại source/layer trong hàm xử lý `style.load` |
 | File GeoJSON quá nặng, bản đồ lag | Nhiều đường/PoI, chưa simplify | Simplify, bỏ trường thừa, lọc đối tượng; bật gzip; xem lại mục 6 `docs/03` |
-| Cổng 8000/5173 đang bị chiếm | Có tiến trình cũ còn chạy | Tắt cửa sổ cũ hoặc đổi cổng (`--port 8001`, Vite tự đổi) |
+| Cổng 8000/5173 đang bị chiếm | Có tiến trình cũ còn chạy | Tìm PID bằng `Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue \| Select-Object OwningProcess`, dừng cửa sổ cũ (`Stop-Process -Id <PID>`) hoặc đổi cổng (`--port 8001`, Vite tự đổi) |
+| Lỗi CORS khi gọi `/api/layers` hoặc `/data/*` | Origin frontend (`http://localhost:5173` khác `http://127.0.0.1:5173`) chưa khớp `CORS_ORIGINS` hoặc có dấu `/` cuối | Sửa `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173` trong `backend/.env` (không có `/` cuối), khởi động lại `uvicorn` |
+| `ModuleNotFoundError: No module named 'pyproj'` / `'geopandas'` | Chưa cài đủ gói trong `scripts/requirements.txt` hoặc đang dùng sai Python/venv | Kích hoạt đúng `.venv`, chạy `pip install --upgrade pip` và `pip install -r scripts/requirements.txt` |
 | PowerShell không chạy `.venv\Scripts\Activate.ps1` | Chính sách thực thi | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi chạy lại |
 | `npm install` lỗi | Node quá cũ / mất mạng | Kiểm tra `node -v >= 20`, kiểm tra mạng, xóa `node_modules` cài lại |
