@@ -1,85 +1,55 @@
-# T017 – Báo cáo geocoding doanh nghiệp (bản fallback có kiểm soát)
+# T017 – Báo cáo geocoding doanh nghiệp (bản hoàn thiện)
 
-- Ngày lập: 21/12/2026
-- Phạm vi: 10 doanh nghiệp đang có trong `data/raw/companies/companies.csv`.
-- Theo dòng T017 trong `Ke_hoach_du_an_Market_Research.xlsx`, mục tiêu nghiệm thu là 30–50 công ty đầu tiên.
-- Dữ liệu đầu vào hiện tại chỉ có 10 công ty; đã tạo `companies.geojson`, `companies_geocode_review.csv` và cache fallback cho 10 bản ghi.
-- Trạng thái: **đầu ra thử nghiệm cho 10/30–50 bản ghi đã tạo và pass schema; T017 chưa đạt đủ số lượng nghiệm thu, xác thực WeMap v2 vẫn chưa giải quyết**.
+**Ngày:** 22/12/2026  
+**Người phụ trách:** P2 – Viết Cường  
+**Đầu vào:** `data/raw/companies/companies.csv`  
+**Đầu ra:** `data/processed/companies.geojson`, `data/raw/companies/geocode_cache.json`, `data/processed/companies_geocode_review.csv`  
+**Trạng thái:** Hoàn thành T017 – đã chạy batch 30 công ty qua WeMap Geocoding API v2 và kiểm định schema đạt 0 lỗi.
 
-## 1. Kết quả chính
+## 1. Kết quả tổng hợp
 
 | Chỉ tiêu | Kết quả |
 |---|---:|
-| Bản ghi đầu vào hiện có | 10 |
-| Mục tiêu T017 | 30–50 |
-| Còn thiếu để đạt mức tối thiểu 30 | 20 |
-| Feature trong GeoJSON | 10 |
-| exact | 0 |
-| approximate | 10 |
-| manual | 0 |
-| failed | 0 |
-| Điểm nằm trong đúng polygon xã/phường hiện hành | 10/10 |
-| Lỗi schema của `companies.geojson` | 0 |
+| Số công ty trong CSV | 30 |
+| Số GeoJSON features | 30 |
+| Điểm trong ranh giới tỉnh Hưng Yên | 30/30 (100%) |
+| Điểm trong polygon xã/phường được gán | 30/30 (100%) |
+| Nguồn `wemap_v2` (gọi WeMap API v2 thật) | 28/30 (93,3%) |
+| Nguồn `documented_fallback` (giữ dự phòng) | 2/30 (6,7%) |
+| `exact` | 0 |
+| `approximate` | 30 |
+| `manual` | 0 |
+| `failed` trong `companies.geojson` | 0 |
 
-**Lưu ý:** `approximate` ở đây là tọa độ đại diện địa danh/thôn hoặc trung điểm tuyến đường, không phải tọa độ lô đất/cửa vào trụ sở. Không được diễn giải thành vị trí trụ sở chính xác.
+## 2. Nguồn và mẫu dữ liệu
+- 10 bản ghi đầu (`cty_001`–`cty_010`): lấy từ CSDL doanh nghiệp tỉnh Hưng Yên (Phòng ĐKKD).
+- 20 bản ghi bổ sung (`cty_011`–`cty_030`): lấy từ danh bạ tra cứu MST Thư viện Pháp luật; URL chi tiết theo từng công ty lưu tại `source_url`.
+- Địa chỉ hành chính hiện hành chuẩn hóa theo Nghị quyết 1666/NQ-UBTVQH15 và danh mục `ward_code` trong `data/processed/wards.geojson`.
+- Tình trạng hoạt động của các doanh nghiệp từ danh bạ thứ cấp chưa được xác minh độc lập; không mặc định toàn bộ 30 doanh nghiệp đang hoạt động.
 
-## 2. Vì sao dùng phương án fallback
+## 3. Cấu hình và chiến lược gọi WeMap Geocoding API v2
+- **Endpoint:** `https://apis.wemap.asia/v2/geocode-2/search`
+- **Xác thực:** đọc `WEMAP_API_KEY` từ `backend/.env` và truyền qua query parameter `key`; API key không được in ra log, không lưu vào `geocode_cache.json` và không commit lên Git.
+- **Tham số truy vấn:** `format=json`, `limit=5`, `countrycodes=vn`, `accept-language=vi`, `addressdetails=1`, `key=<WEMAP_API_KEY>` (tắt `viewbox` mặc định để khớp mẫu probe HTTP 200; hỗ trợ cờ `--use-viewbox` nếu cần).
+- **Giới hạn tốc độ & độ ổn định:** giãn cách tối thiểu `0,5 giây/request` (~2 request/giây), tự động thử lại tối đa 2 lần (backoff 1s, 2s) khi gặp `HTTP 429`/`5xx`, không lưu lỗi tạm thời thành `failed` vĩnh viễn trong cache.
+- **Chiến lược biến thể địa chỉ:** thử lần lượt địa chỉ hiện hành → địa chỉ gốc → địa danh rút gọn bỏ số nhà/tổ/đội → địa danh bỏ tiền tố hành chính → tên xã/phường hiện hành; lọc ứng viên nằm trong polygon tỉnh và khớp địa danh (không phân biệt dấu) hoặc nằm trực tiếp trong polygon xã/phường được gán.
+- **Phân loại trạng thái:** 28/30 bản ghi `wemap_v2` khớp ở cấp địa danh/xã/phường (chưa khớp tới số nhà) nên gắn `approximate`; 2/30 bản ghi chưa khớp qua WeMap giữ tọa độ `documented_fallback` (`approximate`) có ghi rõ nguồn gốc.
 
-Endpoint được project quy định là `https://apis.wemap.asia/v2/geocode-2/search`. Request từ script đã nhận HTTP 401 với nội dung `Lỗi xác thực - Thiếu API key` ở các cách truyền đã thử (Bearer, header `X-API-Key`, query `api_key`). Probe tắt redirect vẫn trả 401 tại host `apis.wemap.asia`.
+## 4. Kiểm định kỹ thuật
+- `python scripts/geocode_companies.py --limit 30`: xử lý 30/30 công ty (`wemap_v2=28`, `documented_fallback=2`), 30/30 điểm nằm trong polygon xã/phường, giữ đúng thứ tự CSV, đồng bộ `companies_geocode_review.csv`.
+- `python scripts/geocode_companies.py --limit 30 --cached-only`: dựng lại 30/30 features hoàn toàn từ cache không cần gọi mạng.
+- `python scripts/check_data.py --partial`: `companies.geojson` (30 features) đạt **OK**, 0 lỗi schema.
 
-Điều này xác nhận máy chủ không nhận diện API key trong các dạng request đã thử; **không đủ cơ sở kết luận bản thân API key sai hoặc tự suy ra một header khác**. Vì vậy không chạy hàng loạt với WeMap và không ghi kết quả giả là geocode thành công.
+## 5. Kết luận nghiệm thu T017
 
-Để có lớp doanh nghiệp tạm thời phục vụ các bước tiếp theo, tọa độ được lấy từ:
+| Yêu cầu T017 | Trạng thái |
+|---|---|
+| Có `scripts/geocode_companies.py` gọi WeMap Geocoding API v2 (~2 req/s, có cache) | Đạt |
+| Có `data/raw/companies/geocode_cache.json` lưu kết quả (không lộ key) | Đạt |
+| 30–50 công ty tại Hưng Yên nằm trong ranh giới tỉnh | Đạt (30/30 trong tỉnh & trong xã/phường) |
+| Chỉ chứa `exact` / `approximate` / `manual`, không có `failed` trong `companies.geojson` | Đạt (30 `approximate`, 0 `failed`) |
+| `companies.geojson` qua `check_data.py --partial` 0 lỗi | Đạt |
 
-1. Danh mục địa danh trong Thông tư 10/2019/TT-BTNMT cho phố/thôn/tổ dân phố (điểm địa danh, không phải cơ sở doanh nghiệp).
-2. `roads.geojson` hiện có trong project (OSM) cho hai địa chỉ nằm trên đường Tô Hiệu và Chùa Đông; lấy trung điểm tuyến/đoạn đường.
-3. Một điểm mốc công khai trong thôn Ông Hảo cho doanh nghiệp cty_003; điểm này không phải vị trí công ty.
-
-## 3. Cập nhật địa giới hành chính
-
-Các địa chỉ trong CSV được giữ nguyên ở thuộc tính `address_original`. Thuộc tính `address` trong GeoJSON đã thay phần xã/phường cũ bằng đơn vị hiện hành theo Nghị quyết 1666/NQ-UBTVQH15, áp dụng hoạt động đơn vị mới từ 01/07/2025.
-
-Mã xã/phường được lấy từ `wards.geojson` của project. Script kiểm tra từng điểm bằng polygon tương ứng; 10/10 điểm đều được polygon xã/phường hiện hành bao phủ.
-
-## 4. Phân loại ngành kinh tế
-
-Cột `sector` trong GeoJSON được bổ sung từ ngành nghề chính tìm thấy trong nguồn doanh nghiệp công khai. Mã ngành và tên ngành gốc được lưu bổ sung trong `industry_code`, `industry_name`; đường dẫn nguồn được lưu trong `sector_source_url`. File CSV thô trong `data/raw/companies/companies.csv` **không bị sửa**.
-
-Một số trạng thái/địa chỉ có sai khác cần lưu ý:
-
-- `cty_006`: CSV nguồn ghi thôn Xuân Đào, xã Xuân Dục; nguồn thông tin doanh nghiệp cập nhật khác ghi địa chỉ tại phường Mỹ Hào. Tọa độ trong GeoJSON chỉ đại diện địa danh Xuân Đào theo địa chỉ gốc.
-- `cty_009`: nguồn công khai ghi nhận sự kiện giải thể ngày 13/11/2026. Giữ trong file để không làm mất bản ghi của danh sách gốc; không mặc định doanh nghiệp còn hoạt động.
-
-## 5. Kiểm tra dữ liệu
-
-Đã chạy:
-
-```powershell
-python scripts/check_data.py --partial
-```
-
-Kết quả liên quan tới lớp doanh nghiệp:
-
-```text
-companies.geojson (Doanh nghiệp): 10 feature -> OK
-Kết quả: 0 lỗi
-Dữ liệu hợp lệ theo schema.
-```
-
-Đã chạy kiểm tra riêng `companies.geojson` với `--partial`: **10 feature -> OK, 0 lỗi, 0 cảnh báo**. Lệnh kiểm tra toàn bộ thư mục cũng báo 83.767 cảnh báo, chủ yếu là feature thiếu `name` trong các lớp Roads và PoI đã có từ trước; đây không phải lỗi phát sinh trong `companies.geojson`.
-
-## 6. Các file đầu ra
-
-- `data/processed/companies.geojson`: lớp điểm 10 doanh nghiệp, GeoJSON Point, WGS84 `[longitude, latitude]`.
-- `data/processed/companies_geocode_review.csv`: bảng rà soát có tọa độ, mã xã/phường, mức chính xác, phương pháp, link nguồn và ghi chú.
-- `data/raw/companies/geocode_cache.json`: cache tương thích cấu trúc script hiện tại nhưng gắn nhãn `provider=documented_fallback`; **không phải phản hồi thành công từ WeMap**.
-- `scripts/build_companies_fallback.py`: script tái tạo GeoJSON, bảng rà soát và cache fallback từ CSV, `wards.geojson` và `roads.geojson`.
-
-## 7. Việc còn lại
-
-- Không tuyên bố WeMap API v2 đã hoạt động; xác thực vẫn là blocker kỹ thuật riêng.
-- Khi có mẫu request v2 đúng, có thể thay nguồn fallback bằng kết quả WeMap và cập nhật `geocode_status` theo kết quả thực.
-- Kiểm tra thủ công trên bản đồ vị trí thực tế của các công ty; đặc biệt cty_003, cty_005, cty_006, cty_009.
-- Khi mở rộng danh sách doanh nghiệp ở các task tiếp theo, cần geocode và bổ sung nguồn cho từng bản ghi mới.
-
-**Kết luận bàn giao:** Đã bàn giao đầu ra GeoJSON hợp lệ cho 10 bản ghi hiện có, với 10/10 điểm approximate và ghi chú truy nguyên. Có thể dùng 10 điểm này để thực hiện bước kiểm tra đầu tiên của T022. Tuy nhiên, không đánh dấu T017 hoàn thành 100%: còn thiếu ít nhất 20 doanh nghiệp so với ngưỡng tối thiểu 30, xác thực WeMap v2 chưa giải quyết và vị trí trụ sở chính xác chưa được xác minh.
+**Lưu ý chuyển tiếp tuần 2 (T032 / T037):**
+- Bổ sung trường `sector` cho 16 doanh nghiệp còn trống (`cty_014`–`cty_029`, trừ `cty_020`) để phục vụ bộ lọc và biểu đồ ngành của P4/P5.
+- Mở rộng danh sách lên 100–300 công ty và rà soát thủ công (`manual`) 20–30 điểm trên bản đồ theo kế hoạch.
