@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import MapView from './components/MapView.jsx'
 
+// TẠM (P5 - T015): chờ P4 tích hợp
+import SidePanel from './components/SidePanel'
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 export default function App() {
@@ -42,6 +45,14 @@ export default function App() {
 
       <main className="layout">
         <aside className="sidebar">
+          {/* TẠM (P5 - T015): gắn SidePanel để QA, P4 tích hợp lại:
+    1. Tạo state visibleIds + hàm toggleLayer trong App
+    2. Truyền <SidePanel visibleIds={visibleIds} onToggle={toggleLayer} />
+    3. Truyền visibleIds sang MapView để bật/tắt lớp trên bản đồ
+    Hiện chưa truyền props: checkbox chỉ đổi trong panel, bản đồ không đổi.
+    Xong thì xóa comment này. */}
+          <SidePanel />
+
           <section>
             <h2>Lớp dữ liệu</h2>
             {error && <p className="notice error">{error}</p>}
