@@ -39,3 +39,12 @@ Cách dùng: [ ] chưa kiểm | [x] đạt | [!] lỗi (ghi vào bảng Bug)
 ## Bảng Bug
 | ID | Mô tả | Bước tái hiện | Ảnh | Ưu tiên P0/P1 | Người nhận | Trạng thái |
 |----|-------|---------------|-----|---------------|-----------|-----------|
+
+## v0.1 - SidePanel (T010)
+- [x] Hiện đủ 5 lớp từ /api/layers
+- [x] Tổng số bằng tổng featureCount trong manifest
+- [x] Bỏ/chọn checkbox thì số "đang bật" đổi đúng
+- [x] Đang tải có thông báo
+- [x] Tắt backend rồi F5: hiện lỗi và nút "Tải lại"
+- [x] Bật lại backend, bấm "Tải lại": hiện đủ lớp
+- [x] Console không có lỗi đỏ khi backend đang chạy
