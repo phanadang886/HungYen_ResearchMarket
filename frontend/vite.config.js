@@ -82,6 +82,9 @@ const sampleApi = {
 }
 
 export default defineConfig(({ mode }) => ({
+  // Cho phép đổi thư mục cache khi node_modules được tạo bởi user khác.
+  // Mặc định vẫn giữ hành vi chuẩn của Vite.
+  cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   plugins: [react(), mode === 'samples' && sampleApi],
   server: {
     host: '127.0.0.1',
