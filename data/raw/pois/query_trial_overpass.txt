@@ -1,0 +1,13 @@
+
+[out:json][timeout:180];
+
+(
+  nwr["amenity"]({{bbox}});
+  nwr["shop"]({{bbox}});
+  nwr["tourism"]({{bbox}});
+  nwr["office"]({{bbox}});
+  nwr["healthcare"]({{bbox}});
+  nwr["leisure"]({{bbox}});
+);
+
+out center;

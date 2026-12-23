@@ -1,0 +1,936 @@
+{
+  "type": "FeatureCollection",
+  "name": "companies",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9774031,
+          20.9827754
+        ]
+      },
+      "properties": {
+        "company_id": "cty_001",
+        "name": "CÔNG TY TNHH NGUYỄN THÀNH HƯNG",
+        "tax_code": "0900885651",
+        "sector": "Thương mại",
+        "address": "Số 51, tổ dân cư số 1, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12004",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Số 51, tổ dân cư số 1, Thị trấn Như Quỳnh, Huyện Văn Lâm, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Như Quỳnh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Xăm Hình Nghệ Thuật - Xóa Xăm & Xỏ Khuyên - Như Quỳnh, 35, Phố Dầu, Tân Quang, Văn Lâm, Khu Phố Dầu, Xã Như Quỳnh, Tỉnh Hưng Yên, 10000, Việt Nam | Xăm Hình Nghệ Thuật - Xóa Xăm & Xỏ Khuyên - Như Quỳnh | 35 | Phố Dầu, Tân Quang, Văn Lâm | Khu Phố Dầu | Xã Như Quỳnh | Tỉnh Hưng Yên | VN-66 | 10000 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh không tiền tố (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0023515,
+          20.9804971
+        ]
+      },
+      "properties": {
+        "company_id": "cty_002",
+        "name": "CÔNG TY TNHH MÔI TRƯỜNG ĐO NA VA",
+        "tax_code": "0900881336",
+        "sector": "Môi trường",
+        "address": "Thôn Hành Lạc, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12004",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Thôn Hành Lạc, Thị trấn Như Quỳnh, Huyện Văn Lâm, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Như Quỳnh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Đình Giáp - thôn Hành Lạc, Vũ Văn Tiệm, Xã Như Quỳnh, Tỉnh Hưng Yên, 17600, Việt Nam | Đình Giáp - thôn Hành Lạc | Vũ Văn Tiệm | Xã Như Quỳnh | Tỉnh Hưng Yên | VN-66 | 17600 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0565937,
+          20.9233956
+        ]
+      },
+      "properties": {
+        "company_id": "cty_003",
+        "name": "DOANH NGHIỆP TƯ NHÂN SẢN XUẤT VÀ DỊCH VỤ THƯƠNG MẠI MAI HÁT",
+        "tax_code": "0900885228",
+        "sector": "Dịch vụ lưu trú",
+        "address": "Thôn Ông Hảo, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12064",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Thôn Ông Hảo, Xã Liêu Xá, Huyện Yên Mỹ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Nguyễn Văn Linh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Nhà văn hoá thôn Ông Hảo, Đường tỉnh 380, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, 17711, Việt Nam | Nhà văn hoá thôn Ông Hảo | Đường tỉnh 380 | Xã Nguyễn Văn Linh | Tỉnh Hưng Yên | VN-66 | 17711 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0551203,
+          20.9375774
+        ]
+      },
+      "properties": {
+        "company_id": "cty_004",
+        "name": "CÔNG TY TNHH VÀNG BẠC HOÀNG ĐỨC ANH",
+        "tax_code": "0900870983",
+        "sector": "Thương mại",
+        "address": "Số 114, Phường Mỹ Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12103",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Số 114, Thị trấn Bần Yên Nhân, Huyện Mỹ Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Mỹ Hào",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Bần Yên Nhân, Phường Mỹ Hào, Tỉnh Hưng Yên, 17506, Việt Nam | Bần Yên Nhân | Phường Mỹ Hào | Tỉnh Hưng Yên | VN-66 | 17506 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh không tiền tố (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0631816,
+          20.6533609
+        ]
+      },
+      "properties": {
+        "company_id": "cty_005",
+        "name": "CÔNG TY TNHH TOÀN CẦU CHIẾN VIỆT",
+        "tax_code": "0900879658",
+        "sector": "Thương mại",
+        "address": "Số 279, đường Tô Hiệu, Phường Phố Hiến, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "11953",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Số 279, đường Tô Hiệu, Phường Hiến Nam, Thành phố Hưng yên, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Phố Hiến",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Đường Tô Hiệu, Lê Lợi, Phường Phố Hiến, Tỉnh Hưng Yên, 00039, Việt Nam | Đường Tô Hiệu | Lê Lợi | Phường Phố Hiến | Tỉnh Hưng Yên | VN-66 | 00039 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh không tiền tố (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.1106173,
+          20.909157
+        ]
+      },
+      "properties": {
+        "company_id": "cty_006",
+        "name": "CÔNG TY TNHH DỊCH VỤ BẢO VỆ NHẤT LONG VIỆT NAM",
+        "tax_code": "0900881992",
+        "sector": "Dịch vụ bảo vệ",
+        "address": "Thôn Xuân Đào, Phường Đường Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12133",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Thôn Xuân Đào, Xã Xuân Dục, Huyện Mỹ Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Đường Hào",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Đình làng thôn Xuân đào, trục chính xuân đào, Phường Đường Hào, Tỉnh Hưng Yên, 17513, Việt Nam | Đình làng thôn Xuân đào | trục chính xuân đào | Phường Đường Hào | Tỉnh Hưng Yên | VN-66 | 17513 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Nguồn cập nhật doanh nghiệp ghi địa chỉ mới tại Lô 360, 361 Vạn Thuận Phát, đường Tô Ngọc Vân, phường Mỹ Hào; tọa độ trong file này chỉ đại diện địa chỉ cũ ở thôn Xuân Đào. Địa chỉ nguồn cập nhật khác phường với địa chỉ cũ; giữ điểm đại diện thôn Xuân Đào/Phường Đường Hào và yêu cầu rà soát địa chỉ đăng ký hiện tại."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0309259,
+          20.8712926
+        ]
+      },
+      "properties": {
+        "company_id": "cty_007",
+        "name": "CÔNG TY TNHH XUẤT NHẬP KHẨU TOÀN CẦU HƯNG YÊN",
+        "tax_code": "0900881209",
+        "sector": "Thương mại",
+        "address": "Thôn Đạo Khê, Xã Yên Mỹ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12073",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Thôn Đạo Khê, Xã Trung Hưng, Huyện Yên Mỹ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Yên Mỹ",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Thôn Đạo Khê, ĐH.40, Xã Yên Mỹ, Tỉnh Hưng Yên, 01770, Việt Nam | Thôn Đạo Khê | ĐH.40 | Xã Yên Mỹ | Tỉnh Hưng Yên | VN-66 | 01770 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.14861111,
+          20.66444444
+        ]
+      },
+      "properties": {
+        "company_id": "cty_008",
+        "name": "CÔNG TY CỔ PHẦN CHĂN NUÔI VÀ CHẾ BIẾN THỰC PHẨM HƯNG YÊN",
+        "tax_code": "0900884400",
+        "sector": "Sản xuất",
+        "address": "Đội 2, Thôn Thụy Lôi, Xã Tiên Lữ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12364",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Đội 2, Thôn Thụy Lôi, Xã Thụy Lôi, Huyện Tiên Lữ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Tiên Lữ",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "official_gazetteer_place_point",
+        "coordinate_source": "Thông tư 10/2019/TT-BTNMT – thôn Thụy Lôi",
+        "coordinate_source_url": "https://luatvietnam.vn/tai-nguyen/thong-tu-10-2019-tt-btnmt-danh-muc-dia-danh-dan-cu-phuc-vu-viec-lap-ban-do-tinh-hung-yen-175111-d1.html",
+        "coordinate_note": "Tọa độ đại diện thôn Thụy Lôi; địa chỉ nguồn có thêm Đội 2 nhưng chưa xác định đúng vị trí đội.",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "documented_fallback",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0548271,
+          20.6620441
+        ]
+      },
+      "properties": {
+        "company_id": "cty_009",
+        "name": "CÔNG TY TNHH HOÀNG BÍCH HƯNG YÊN",
+        "tax_code": "0900872589",
+        "sector": "Xây dựng",
+        "address": "Số 32 đường Chùa Đông, Phường Phố Hiến, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "11953",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Số 32 đường Chùa Đông, Phường Hiến Nam, Thành phố Hưng yên, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Phố Hiến",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Trường Mầm non Phường Hiến Nam, Phố Nguyễn Chí Thanh, Hiến Nam, Phường Phố Hiến, Tỉnh Hưng Yên, 17106, Việt Nam | Trường Mầm non Phường Hiến Nam | Phố Nguyễn Chí Thanh | Hiến Nam | Phường Phố Hiến | Tỉnh Hưng Yên | VN-66 | 17106 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh rút gọn (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Nguồn doanh nghiệp.vn ghi nhận trạng thái giải thể ngày 13/11/2026; giữ bản ghi để phản ánh nguồn gốc danh sách, không mặc định doanh nghiệp còn hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9655432,
+          20.8117305
+        ]
+      },
+      "properties": {
+        "company_id": "cty_010",
+        "name": "CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ HƯNG TUYẾT",
+        "tax_code": "0900878206",
+        "sector": "Thương mại",
+        "address": "Thôn Cẩm Bối, Xã Khoái Châu, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12205",
+        "geocode_status": "approximate",
+        "source": "CSDL doanh nghiệp tỉnh Hưng Yên – nguồn cung cấp từ Phòng ĐKKD",
+        "source_url": "https://hungyenbusiness.gov.vn/wggUgjkjgkgjg-0-255.aspx",
+        "address_original": "Thôn Cẩm Bối, Xã Liên Khê, Huyện Khoái Châu, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Khoái Châu",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Nhà Văn Hoá Thôn Cẩm Bối, Đường tỉnh 384, Xã KHóai Châu, Xã Khoái Châu, Tỉnh Hưng Yên, 17816, Việt Nam | Nhà Văn Hoá Thôn Cẩm Bối | Đường tỉnh 384 | Xã KHóai Châu | Xã Khoái Châu | Tỉnh Hưng Yên | VN-66 | 17816 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Chưa xác minh trạng thái hoạt động trong đợt T017."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0137772,
+          20.892088
+        ]
+      },
+      "properties": {
+        "company_id": "cty_011",
+        "name": "CÔNG TY TNHH XNK AN CƯỜNG THỊNH",
+        "tax_code": "0901048511",
+        "sector": "Sản xuất",
+        "address": "Thôn Thụy Lân, Xã Việt Yên, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12091",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-xnk-an-cuong-thinh-mst-0901048511.html",
+        "address_original": "Thôn Thụy Lân, Xã Việt Yên, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Việt Yên",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Nhà văn hóa thôn Thụy Lân, Đường tỉnh 382, Xã Việt Yên, Tỉnh Hưng Yên, 17714, Việt Nam | Nhà văn hóa thôn Thụy Lân | Đường tỉnh 382 | Xã Việt Yên | Tỉnh Hưng Yên | VN-66 | 17714 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9367998,
+          20.9477585
+        ]
+      },
+      "properties": {
+        "company_id": "cty_012",
+        "name": "CÔNG TY CỔ PHẦN HỮU CƠ SEQUOIA",
+        "tax_code": "0901048536",
+        "sector": "Dịch vụ",
+        "address": "THU155A, phố Thủy Nguyên, Khu đô thị Ecopark, Xã Phụng Công, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12025",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-co-phan-huu-co-sequoia-mst-0901048536.html",
+        "address_original": "THU155A, phố Thủy Nguyên, Khu đô thị Ecopark, Xã Phụng Công, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Phụng Công",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Đường Thủy Nguyên, Ecopark, Xã Phụng Công, Tỉnh Hưng Yên, 17675, Việt Nam | Đường Thủy Nguyên | Ecopark | Xã Phụng Công | Tỉnh Hưng Yên | VN-66 | 17675 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh không tiền tố (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0451319765962,
+          20.9878073
+        ]
+      },
+      "properties": {
+        "company_id": "cty_013",
+        "name": "CÔNG TY TNHH TM VÀ DV TÙNG DƯƠNG METAL",
+        "tax_code": "0901120373",
+        "sector": "Thương mại",
+        "address": "Thôn Nghĩa Lộ, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "11992",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-tm-va-dv-tung-duong-metal-mst-0901120373.html",
+        "address_original": "Thôn Nghĩa Lộ, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Lạc Đạo",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Thôn Nghĩa Lộ, Nghĩa Lộ, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam | Thôn Nghĩa Lộ | Nghĩa Lộ | Xã Lạc Đạo | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0584835,
+          20.6625669
+        ]
+      },
+      "properties": {
+        "company_id": "cty_014",
+        "name": "CÔNG TY TNHH DỊCH VỤ THƯƠNG MẠI ANH ĐỨC HƯNG YÊN",
+        "tax_code": "0901013519",
+        "sector": "",
+        "address": "Số 50, đường Lê Thanh Nghị, Phường Phố Hiến, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "11953",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-dich-vu-thuong-mai-anh-duc-hung-yen-mst-0901013519.html",
+        "address_original": "Số 50, đường Lê Thanh Nghị, Phường Phố Hiến, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Phố Hiến",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Phường Phố Hiến, Tỉnh Hưng Yên, Việt Nam | Phường Phố Hiến | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'xã/phường hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0575797,
+          20.9233337
+        ]
+      },
+      "properties": {
+        "company_id": "cty_015",
+        "name": "CÔNG TY TNHH PHÁT TRIỂN NGUỒN NHÂN LỰC THỊNH VƯỢNG",
+        "tax_code": "0901013533",
+        "sector": "",
+        "address": "Thôn Hảo, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12064",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-phat-trien-nguon-nhan-luc-thinh-vuong-mst-0901013533.html",
+        "address_original": "Thôn Hảo, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Nguyễn Văn Linh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Quán đậu thôn hảo, Đường tỉnh 380, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, 17711, Việt Nam | Quán đậu thôn hảo | Đường tỉnh 380 | Xã Nguyễn Văn Linh | Tỉnh Hưng Yên | VN-66 | 17711 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0358229,
+          20.8852285
+        ]
+      },
+      "properties": {
+        "company_id": "cty_016",
+        "name": "CÔNG TY TNHH ĐẦU TƯ VÀ TƯ VẤN ĐĂNG KHOA",
+        "tax_code": "0901013540",
+        "sector": "",
+        "address": "Thôn Đỗ Xá, Xã Yên Mỹ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12073",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-dau-tu-va-tu-van-dang-khoa-mst-0901013540.html",
+        "address_original": "Thôn Đỗ Xá, Xã Yên Mỹ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Yên Mỹ",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Thôn Đỗ Xá, 227, ĐH.40, Xã Yên Mỹ, Tỉnh Hưng Yên, 01770, Việt Nam | Thôn Đỗ Xá | 227 | ĐH.40 | Xã Yên Mỹ | Tỉnh Hưng Yên | VN-66 | 01770 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0575472,
+          20.8783197
+        ]
+      },
+      "properties": {
+        "company_id": "cty_017",
+        "name": "CÔNG TY TNHH KOKWANG INDUSTRY VIỆT NAM",
+        "tax_code": "0901048529",
+        "sector": "",
+        "address": "Đường D1, Khu công nghiệp Yên Mỹ II, Xã Yên Mỹ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12073",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-kokwang-industry-viet-nam-mst-0901048529.html",
+        "address_original": "Đường D1, Khu công nghiệp Yên Mỹ II, Xã Yên Mỹ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Yên Mỹ",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Xã Yên Mỹ, Tỉnh Hưng Yên, Việt Nam | Xã Yên Mỹ | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'xã/phường hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9290701,
+          20.956535
+        ]
+      },
+      "properties": {
+        "company_id": "cty_018",
+        "name": "CÔNG TY TNHH DỊCH VỤ CƯỜNG PHÁT",
+        "tax_code": "0901131103",
+        "sector": "",
+        "address": "Thôn 3, Xã Phụng Công, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12025",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-dich-vu-cuong-phat-mst-0901131103.html",
+        "address_original": "Thôn 3, Xã Phụng Công, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Phụng Công",
+        "geocode_precision": "ward_level",
+        "coordinate_method": "ward_polygon_representative_point",
+        "coordinate_source": "Điểm đại diện hình học của Xã Phụng Công (ward polygon representative point)",
+        "coordinate_source_url": "https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-1666-nq-ubtvqh15-sap-xep-cac-dvhc-cap-xa-cua-tinh-hung-yen-nam-2025-119250616195158879.htm",
+        "coordinate_note": "Chỉ là điểm đại diện hình học của toàn bộ Xã Phụng Công; không phải tọa độ trụ sở, không phải kết quả gọi WeMap. Độ chính xác cấp xã/phường; cần geocode/định vị lại địa chỉ doanh nghiệp trước khi dùng cho phân tích khoảng cách.",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "documented_fallback",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9343092,
+          20.9501292
+        ]
+      },
+      "properties": {
+        "company_id": "cty_019",
+        "name": "CÔNG TY TNHH ĐẦU TƯ VÀ PHÁT TRIỂN HIỂN ANH",
+        "tax_code": "0901089980",
+        "sector": "",
+        "address": "Số 62 Khu Vườn Tùng, Khu đô thị Ecopark, Xã Phụng Công, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12025",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-dau-tu-va-phat-trien-hien-anh-mst-0901089980.html",
+        "address_original": "Số 62 Khu Vườn Tùng, Khu đô thị Ecopark, Xã Phụng Công, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Phụng Công",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Đối Diện Nhà Chờ Bus Eco (Westbay A & B) - Khu Đô Thị Ecopark - Phụng Công, Đường Thủy Trúc, Ecopark, Xã Phụng Công, Tỉnh Hưng Yên, 17035, Việt Nam | Đối Diện Nhà Chờ Bus Eco (Westbay A & B) - Khu Đô Thị Ecopark - Phụng Công | Đường Thủy Trúc | Ecopark | Xã Phụng Công | Tỉnh Hưng Yên | VN-66 | 17035 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh rút gọn (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.2133101,
+          20.6767613
+        ]
+      },
+      "properties": {
+        "company_id": "cty_020",
+        "name": "CÔNG TY TNHH THƯƠNG MẠI VẬN TẢI TRỌNG THUẤN",
+        "tax_code": "0901144060",
+        "sector": "Vận tải",
+        "address": "Thôn Phù Oanh, Xã Tiên Tiến, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12424",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-thuong-mai-van-tai-trong-thuan-mst-0901144060.html",
+        "address_original": "Thôn Phù Oanh, Xã Tiên Tiến, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Tiên Tiến",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Nhà văn hoá thôn Phù Oanh, xã Tiên Tiến, Đường tỉnh 378, Xã Tiên Hoa, Tỉnh Hưng Yên, 17319, Việt Nam | Nhà văn hoá thôn Phù Oanh, xã Tiên Tiến | Đường tỉnh 378 | Xã Tiên Hoa | Tỉnh Hưng Yên | VN-66 | 17319 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0537131,
+          20.9146555
+        ]
+      },
+      "properties": {
+        "company_id": "cty_021",
+        "name": "CÔNG TY TNHH DỊCH VỤ KỸ THUẬT ÔTÔ AN MINH",
+        "tax_code": "0901144046",
+        "sector": "",
+        "address": "Số 63 ALK11, Khu đô thị V-green City Phố Nối, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12064",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-dich-vu-ky-thuat-oto-an-minh-mst-0901144046.html",
+        "address_original": "Số 63 ALK11, Khu đô thị V-green City Phố Nối, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Nguyễn Văn Linh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam | Xã Nguyễn Văn Linh | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'xã/phường hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9870261,
+          20.9663201
+        ]
+      },
+      "properties": {
+        "company_id": "cty_022",
+        "name": "CÔNG TY TNHH SẢN XUẤT THƯƠNG MẠI T&L VINA",
+        "tax_code": "0901144053",
+        "sector": "",
+        "address": "Thôn Ngọc Lịch, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12004",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-san-xuat-thuong-mai-tl-vina-mst-0901144053.html",
+        "address_original": "Thôn Ngọc Lịch, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Như Quỳnh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Nhà Văn Hóa Thôn Ngọc Lịch, ĐH.10, Xã Như Quỳnh, Tỉnh Hưng Yên, 17612, Việt Nam | Nhà Văn Hóa Thôn Ngọc Lịch | ĐH.10 | Xã Như Quỳnh | Tỉnh Hưng Yên | VN-66 | 17612 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.1103528,
+          20.8690268
+        ]
+      },
+      "properties": {
+        "company_id": "cty_023",
+        "name": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ PHÚC KHANG HƯNG YÊN",
+        "tax_code": "0901151406",
+        "sector": "",
+        "address": "Thôn Huệ Lai, Xã Phạm Ngũ Lão, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12148",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-thuong-mai-dich-vu-phuc-khang-hung-yen-mst-0901151406.html",
+        "address_original": "Thôn Huệ Lai, Xã Phạm Ngũ Lão, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Phạm Ngũ Lão",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Xã Phạm Ngũ Lão, Tỉnh Hưng Yên, Việt Nam | Xã Phạm Ngũ Lão | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'xã/phường hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9520867,
+          20.9437303
+        ]
+      },
+      "properties": {
+        "company_id": "cty_024",
+        "name": "CÔNG TY TNHH SẢN XUẤT VÀ THƯƠNG MẠI DỊCH VỤ QUYẾT CHIẾN",
+        "tax_code": "0901120327",
+        "sector": "",
+        "address": "Thôn Lại Ốc, Xã Nghĩa Trụ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12031",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-san-xuat-va-thuong-mai-dich-vu-quyet-chien-mst-0901120327.html",
+        "address_original": "Thôn Lại Ốc, Xã Nghĩa Trụ, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Nghĩa Trụ",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Sân vận động thôn Lại Ốc, Đường Đỗ Tông, Nhân Vực, Xã Nghĩa Trụ, Tỉnh Hưng Yên, 17661, Việt Nam | Sân vận động thôn Lại Ốc | Đường Đỗ Tông | Nhân Vực | Xã Nghĩa Trụ | Tỉnh Hưng Yên | VN-66 | 17661 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0592269,
+          20.8263245
+        ]
+      },
+      "properties": {
+        "company_id": "cty_025",
+        "name": "CÔNG TY TNHH MTV DỊCH VỤ VÀ THƯƠNG MẠI NGỌC ÁNH HƯNG YÊN",
+        "tax_code": "0901120341",
+        "sector": "",
+        "address": "Đường 384, Thôn Cù Tu, Xã Xuân Trúc, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12166",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-mtv-dich-vu-va-thuong-mai-ngoc-anh-hung-yen-mst-0901120341.html",
+        "address_original": "Đường 384, Thôn Cù Tu, Xã Xuân Trúc, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Xuân Trúc",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Xã Xuân Trúc, Tỉnh Hưng Yên, Việt Nam | Xã Xuân Trúc | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'xã/phường hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.02898912252141,
+          20.962173399999998
+        ]
+      },
+      "properties": {
+        "company_id": "cty_026",
+        "name": "CÔNG TY CỔ PHẦN DỊCH VỤ KHO VẬN VĂN LÂM",
+        "tax_code": "0901090009",
+        "sector": "",
+        "address": "Khu Công nghiệp Phố Nối A, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12004",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-co-phan-dich-vu-kho-van-van-lam-mst-0901090009.html",
+        "address_original": "Khu Công nghiệp Phố Nối A, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Như Quỳnh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Khu công nghiệp Phố Nối A, Xã Như Quỳnh, Tỉnh Hưng Yên, 12004, Việt Nam | Khu công nghiệp Phố Nối A | Xã Như Quỳnh | Tỉnh Hưng Yên | VN-66 | 12004 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9842312,
+          20.8944044
+        ]
+      },
+      "properties": {
+        "company_id": "cty_027",
+        "name": "CÔNG TY TNHH THƯƠNG MẠI HY TÍN NGHĨA",
+        "tax_code": "0901013420",
+        "sector": "",
+        "address": "Thôn Từ Hồ, Xã Việt Yên, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12091",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-thuong-mai-hy-tin-nghia-mst-0901013420.html",
+        "address_original": "Thôn Từ Hồ, Xã Việt Yên, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Việt Yên",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Từ Hồ, Xã Việt Yên, Tỉnh Hưng Yên, 17716, Việt Nam | Từ Hồ | Xã Việt Yên | Tỉnh Hưng Yên | VN-66 | 17716 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh không tiền tố (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0393437,
+          20.9733878
+        ]
+      },
+      "properties": {
+        "company_id": "cty_028",
+        "name": "CÔNG TY TNHH SẢN XUẤT VÀ XUẤT NHẬP KHẨU HẢI PHÚ LINH",
+        "tax_code": "0901013413",
+        "sector": "",
+        "address": "Thôn Hoàng Nha, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "11992",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-san-xuat-va-xuat-nhap-khau-hai-phu-linh-mst-0901013413.html",
+        "address_original": "Thôn Hoàng Nha, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Lạc Đạo",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Mẫu giáo thôn Hoàng Nha, Đường tỉnh 196, Xã Lạc Đạo, Tỉnh Hưng Yên, 17613, Việt Nam | Mẫu giáo thôn Hoàng Nha | Đường tỉnh 196 | Xã Lạc Đạo | Tỉnh Hưng Yên | VN-66 | 17613 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0393437,
+          20.9733878
+        ]
+      },
+      "properties": {
+        "company_id": "cty_029",
+        "name": "CÔNG TY TNHH ĐẦU TƯ SẢN XUẤT TRƯỜNG THỌ",
+        "tax_code": "0901013438",
+        "sector": "",
+        "address": "Thôn Hoàng Nha, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "11992",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-dau-tu-san-xuat-truong-tho-mst-0901013438.html",
+        "address_original": "Thôn Hoàng Nha, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Lạc Đạo",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Mẫu giáo thôn Hoàng Nha, Đường tỉnh 196, Xã Lạc Đạo, Tỉnh Hưng Yên, 17613, Việt Nam | Mẫu giáo thôn Hoàng Nha | Đường tỉnh 196 | Xã Lạc Đạo | Tỉnh Hưng Yên | VN-66 | 17613 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0393437,
+          20.9733878
+        ]
+      },
+      "properties": {
+        "company_id": "cty_030",
+        "name": "CÔNG TY TNHH ĐẦU TƯ SẢN XUẤT BÙI GIA",
+        "tax_code": "0901013406",
+        "sector": "Sản xuất",
+        "address": "Thôn Hoàng Nha, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "11992",
+        "geocode_status": "approximate",
+        "source": "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-dau-tu-san-xuat-bui-gia-mst-0901013406.html",
+        "address_original": "Thôn Hoàng Nha, Xã Lạc Đạo, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Lạc Đạo",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Mẫu giáo thôn Hoàng Nha, Đường tỉnh 196, Xã Lạc Đạo, Tỉnh Hưng Yên, 17613, Việt Nam | Mẫu giáo thôn Hoàng Nha | Đường tỉnh 196 | Xã Lạc Đạo | Tỉnh Hưng Yên | VN-66 | 17613 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Tình trạng hoạt động chưa được xác minh độc lập; không coi bản ghi directory là xác nhận doanh nghiệp đang hoạt động."
+      }
+    }
+  ]
+}

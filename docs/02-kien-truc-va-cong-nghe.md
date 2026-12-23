@@ -97,3 +97,26 @@ Nếu file đường/PoI quá nặng (>30 MB), thêm bước simplify hoặc c�
 | Đổi style bản đồ bị mất lớp riêng | Bật/tắt style xong layer biến mất | Thêm lại source/layer sau sự kiện `style.load` (theo tài liệu WeMap) |
 | Geocode sai địa chỉ | Điểm công ty nằm ngoài tỉnh | Đánh dấu `geocode_status`; sửa tay điểm sai; báo cáo tỷ lệ thành công |
 | Thành viên ốm/bận | Task trễ | Cột "Người dự phòng" trong `docs/04`; làm việc theo hợp đồng dữ liệu để thay thế nhanh |
+
+## 8. Kích thước dữ liệu thực tế và phương án GZip / Cache cho FastAPI
+
+Snapshot đo thực tế trên `origin/develop` (`a603df5`), thư mục `data/processed/`:
+
+| File | Kích thước (bytes) | KiB | MiB | Ghi chú ngưỡng |
+|---|---:|---:|---:|---|
+| `province.geojson` | 75,165 | 73.40 | 0.07 | Dưới 10 MB |
+| `wards.geojson` | 7,240,009 | 7,070.32 | 6.90 | Dưới 10 MB |
+| `roads.geojson` | 20,876,865 | 20,387.56 | 19.91 | **>10 MB** – cần GZip / cache |
+| `pois.geojson` | 790,613 | 772.08 | 0.75 | Dưới 10 MB |
+| `companies.geojson` | 54,104 | 52.84 | 0.05 | Dưới 10 MB |
+| **Tổng** | **29,036,756** | **28,356.21** | **27.69** | Dưới ngưỡng cứng 30 MB/file |
+
+### Phương án tối ưu tầng phục vụ (FastAPI)
+
+Vì `roads.geojson` vượt 10 MB (và có thể tiếp tục nặng khi dữ liệu cập nhật), backend áp dụng 2 biện pháp không làm thay đổi dữ liệu gốc của P1/P2:
+
+1. **Nén phản hồi bằng `GZipMiddleware`:** cấu hình `minimum_size=1024` (đọc từ biến môi trường `GZIP_MIN_SIZE`, mặc định `1024` bytes). Văn bản GeoJSON có độ lặp cao nên thường giảm khoảng 70–85% dung lượng truyền qua mạng.
+2. **Cache HTTP cho `/data/*`:** kế thừa `StaticFiles` để gắn header `Cache-Control: public, max-age=300` (đọc từ biến môi trường `CACHE_MAX_AGE`, mặc định `300` giây; đặt `0` nếu muốn tắt cache khi debug) trên phản hồi HTTP 200.
+3. **Thứ tự middleware bắt buộc trong Starlette/FastAPI:** đăng ký `GZipMiddleware` **trước**, đăng ký `CORSMiddleware` **sau** (cơ chế LIFO khiến `CORSMiddleware` chạy ở lớp ngoài cùng, đảm bảo cả preflight `OPTIONS` lẫn phản hồi đã nén gzip đều giữ nguyên header CORS).
+
+Việc triển khai mã nguồn và đo benchmark thực tế được thực hiện ở task **T028**.

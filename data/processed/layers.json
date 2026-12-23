@@ -1,0 +1,119 @@
+{
+  "province": {
+    "code": "33",
+    "name": "Hưng Yên"
+  },
+  "updatedAt": "2026-12-22T16:05:57Z",
+  "complete": true,
+  "layers": [
+    {
+      "id": "province",
+      "name": "Ranh giới tỉnh",
+      "file": "province.geojson",
+      "url": "/data/province.geojson",
+      "mapLayerType": "fill",
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "featureCount": 1,
+      "fields": [
+        "area_km2",
+        "name",
+        "province_code",
+        "source"
+      ]
+    },
+    {
+      "id": "wards",
+      "name": "Xã/Phường và dân số",
+      "file": "wards.geojson",
+      "url": "/data/wards.geojson",
+      "mapLayerType": "fill",
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "featureCount": 104,
+      "fields": [
+        "area_km2",
+        "density",
+        "name",
+        "population",
+        "population_year",
+        "province_code",
+        "source_population",
+        "ward_code"
+      ]
+    },
+    {
+      "id": "roads",
+      "name": "Đường phố, ngõ ngách",
+      "file": "roads.geojson",
+      "url": "/data/roads.geojson",
+      "mapLayerType": "line",
+      "geometryTypes": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "featureCount": 85655,
+      "fields": [
+        "highway",
+        "is_alley",
+        "name",
+        "osm_id",
+        "source",
+        "surface"
+      ]
+    },
+    {
+      "id": "pois",
+      "name": "Điểm PoI",
+      "file": "pois.geojson",
+      "url": "/data/pois.geojson",
+      "mapLayerType": "circle",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureCount": 3345,
+      "fields": [
+        "address",
+        "category",
+        "name",
+        "osm_id",
+        "raw_type",
+        "source"
+      ]
+    },
+    {
+      "id": "companies",
+      "name": "Doanh nghiệp",
+      "file": "companies.geojson",
+      "url": "/data/companies.geojson",
+      "mapLayerType": "circle",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureCount": 30,
+      "fields": [
+        "address",
+        "address_original",
+        "company_id",
+        "coordinate_checked_in_ward_polygon",
+        "coordinate_method",
+        "coordinate_note",
+        "coordinate_source",
+        "coordinate_source_url",
+        "geocode_precision",
+        "geocode_status",
+        "name",
+        "provider",
+        "registry_status_note",
+        "sector",
+        "source",
+        "source_url",
+        "tax_code",
+        "ward_code",
+        "ward_name"
+      ]
+    }
+  ]
+}
