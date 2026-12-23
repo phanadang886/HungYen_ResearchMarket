@@ -13,10 +13,19 @@ __pycache__/
 
 # Environment / secrets
 backend/.env
+frontend/.env
+scripts/.env
 .env
+*.env
 .env.local
 .env.*.local
 !.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Local backups
+backups/
+*.bak
 
 # Raw data: ignore datasets, allow selected small files
 data/raw/*
