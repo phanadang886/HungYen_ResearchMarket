@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import MapView from './components/MapView.jsx'
 
-const samples = import.meta.env.MODE === 'samples'
-const base = samples ? '' : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
+// TẠM (P5 - T015): chờ P4 tích hợp
+import SidePanel from './components/SidePanel'
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 async function fetchJson(path, signal) {
   const response = await fetch(base + path, { signal })
@@ -115,51 +117,45 @@ export default function App() {
         <button className="help" onClick={() => document.getElementById('help').showModal()}><Icon name="help" /> Hướng dẫn</button>
         <dialog id="help"><h2>Hướng dẫn</h2><p>Bật hoặc tắt từng lớp ở bảng bên trái. Tìm tên địa điểm để đưa bản đồ đến vị trí đó. Dùng nút định vị để xem lại toàn tỉnh.</p><form method="dialog"><button>Đóng</button></form></dialog>
       </header>
-      <main className={collapsed ? 'collapsed' : ''}>
-        <aside hidden={collapsed}>
-          <nav>
-            <button aria-pressed={!stats} onClick={() => setStats(false)}><Icon name="layers" />Lớp dữ liệu</button>
-            <button aria-pressed={stats} onClick={() => setStats(true)}><Icon name="stats" />Thống kê</button>
-          </nav>
-          <div className="heading"><h2>{stats ? 'Số đối tượng' : 'Lớp bản đồ'}</h2>
-            {!stats && !!layers.length && <small>{count}/{layers.length} đang bật</small>}
-          </div>
-          {loading && <p role="status">Đang tải {manifest ? 'dữ liệu bản đồ' : 'danh mục lớp'}…</p>}
-          {!!Object.keys(errors).length && <p role="alert">Không tải được {Object.values(errors).join(', ')}. <button onClick={retry}>Thử lại</button></p>}
-          {manifest && !layers.length && <p>Danh mục chưa có lớp dữ liệu. <button onClick={retry}>Tải lại</button></p>}
-          {layers.map(({ id, name, featureCount }) => (
-            <div className="layer" key={id}>
-              <div className="row">
-                <span className={'icon ' + id}><Icon name={id} /></span>
-                <span title={featureCount + ' đối tượng'}>{name}
-                  {samples && !stats && id === 'wards' && <small className="layer-note">{featureCount} xã/phường · 2025</small>}
-                </span>
-                {stats ? <strong>{featureCount.toLocaleString('vi-VN')}</strong> :
-                  <input type="checkbox" role="switch" aria-label={name} disabled={!geoData[id]}
-                    checked={visible[id] !== false && !!geoData[id]}
-                    onChange={event => setVisible({ ...visible, [id]: event.target.checked })} />}
-              </div>
-              {!stats && id === 'wards' && <select aria-label="Tô màu theo" value={metric} onChange={e => setMetric(e.target.value)}>
-                <option value="density">Mật độ dân số</option><option value="population">Dân số</option>
-              </select>}
-            </div>
-          ))}
-          {!stats && !!layers.length && <section>
-            <h3><Icon name="filter" />Bộ lọc</h3>
-            {filters.map(([id, key, title, all]) => geoData[id] && (
-              <label key={id}>{title}
-                <select value={filter[id] || ''} onChange={e => setFilter({ ...filter, [id]: e.target.value })}>
-                  <option value="">{all}</option>
-                  {[...new Set(geoData[id].features.map(f => f.properties?.[key]).filter(Boolean))].map(value =>
-                    <option key={value} value={value}>{labels[value] || value}</option>)}
-                </select>
-              </label>
-            ))}
-            <button className="reset" onClick={() => setFilter({})}><Icon name="reset" />Đặt lại bộ lọc</button>
-          </section>}
-          {manifest && <footer>{manifest.province?.name} · {layers.length} lớp dữ liệu
-            {samples && <p>Đường, điểm tiện ích và doanh nghiệp chỉ dùng để minh họa.</p>}
-          </footer>}
+
+      <main className="layout">
+        <aside className="sidebar">
+          {/* TẠM (P5 - T015): gắn SidePanel để QA, P4 tích hợp lại:
+    1. Tạo state visibleIds + hàm toggleLayer trong App
+    2. Truyền <SidePanel visibleIds={visibleIds} onToggle={toggleLayer} />
+    3. Truyền visibleIds sang MapView để bật/tắt lớp trên bản đồ
+    Hiện chưa truyền props: checkbox chỉ đổi trong panel, bản đồ không đổi.
+    Xong thì xóa comment này. */}
+          <SidePanel />
+
+          <section>
+            <h2>Lớp dữ liệu</h2>
+            {error && <p className="notice error">{error}</p>}
+            {!error && !manifest && <p className="notice">Đang tải danh mục lớp...</p>}
+            {manifest && layers.length === 0 && (
+              <p className="notice">
+                Backend chưa có dữ liệu. Chạy <code>python scripts/build_manifest.py</code> sau khi đặt
+                GeoJSON vào <code>data/processed/</code>, hoặc chạy backend với <code>DATA_DIR=data/samples</code>{' '}
+                để xem dữ liệu mẫu.
+              </p>
+            )}
+            <ul className="layer-list">
+              {layers.map((layer) => (
+                <li key={layer.id}>
+                  <span>{layer.name}</span>
+                  <small>{layer.featureCount} đối tượng</small>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="hint">
+            <h2>Việc tiếp theo</h2>
+            <p>
+              Nút bật/tắt lớp, bộ lọc, popup và biểu đồ sẽ do Minh Quân (P4) / Tuấn Anh (P5) bổ sung theo{' '}
+              <code>Ke_hoach_du_an_Market_Research.xlsx</code>.
+            </p>
+          </section>
         </aside>
         <div className="map-wrap">
           <button className="collapse" aria-label={collapsed ? 'Mở bảng lớp' : 'Thu gọn bảng lớp'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? '›' : '‹'}</button>

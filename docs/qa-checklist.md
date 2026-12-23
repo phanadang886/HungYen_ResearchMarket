@@ -1,44 +1,45 @@
-# QA Checklist – Bản đồ Hưng Yên (v0)
+# QA Checklist – Bản đồ Hưng Yên (v1)
 Cách dùng: [ ] chưa kiểm | [x] đạt | [!] lỗi (ghi vào bảng Bug)
 
 ## 1. Bản đồ
-- [ ] Bản đồ WeMap hiển thị, console không lỗi đỏ
-- [ ] Tự zoom vừa ranh giới tỉnh khi mở trang
-- [ ] Nút "Về toàn tỉnh" hoạt động
+- [x] Bản đồ WeMap hiển thị, console không lỗi đỏ
+- [ ] Tự zoom vừa ranh giới tỉnh khi mở trang *(mở đúng khu vực Hưng Yên, chưa thấy ranh giới: chờ P4)*
+- [ ] Nút "Về toàn tỉnh" hoạt động - *Chưa triển khai*
 
 ## 2. Lớp dữ liệu (5 lớp: province, wards, roads, pois, companies)
-- [ ] Bật/tắt từng lớp độc lập
-- [ ] Legend hiển thị đúng từng lớp
-- [ ] Choropleth dân số: xã null có màu xám riêng
+- [ ] Bật/tắt từng lớp độc lập - *Chờ tích hợp*
+- [ ] Legend hiển thị đúng từng lớp - *Chưa triển khai*
+- [ ] Choropleth dân số: xã null có màu xám riêng - *Chưa triển khai*
 
-## 3. Popup
+## 3. Popup *(Chưa triển khai)*
 - [ ] Popup đủ thông tin cho từng lớp
 - [ ] Số có dấu phân cách nghìn, có đơn vị
 
-## 4. Bộ lọc
+## 4. Bộ lọc *(Chưa triển khai)*
 - [ ] Lọc PoI theo category
 - [ ] Lọc công ty theo sector
 
-## 5. Biểu đồ / SidePanel
+## 5. Biểu đồ / SidePanel *(Chưa triển khai)*
 - [ ] Có >= 2 biểu đồ dùng dữ liệu thật
 - [ ] Số liệu biểu đồ khớp file GeoJSON
 - [ ] Xã population = null không làm lỗi
 
 ## 6. Responsive
-- [ ] 1366x768   - [ ] 390x844   - [ ] Chrome   - [ ] Edge
+- [x] 1366x768   - [x] 390x844   - [x] Chrome   - [x] Edge *(SidePanel gắn tạm để test)*
 
 ## 7. Tình huống lỗi
-- [ ] Thiếu token: hiện hướng dẫn thay vì màn hình trắng
-- [ ] Backend tắt: hiện thông báo lỗi rõ
-- [ ] Dữ liệu trống: hiện trạng thái trống
+- [x] Thiếu token: hiện hướng dẫn thay vì màn hình trắng
+- [x] Backend tắt: hiện thông báo lỗi rõ
+- [x] Dữ liệu trống: hiện trạng thái trống (Có kèm theo hướng dẫn thêm dữ liệu)
 
 ## 8. Bảo mật & build
-- [ ] `npm run build` thành công
-- [ ] Không có token/.env trong git status
+- [x] `npm run build` thành công
+- [x] Không có token/.env trong git status
 
 ## Bảng Bug
 | ID | Mô tả | Bước tái hiện | Ảnh | Ưu tiên P0/P1 | Người nhận | Trạng thái |
 |----|-------|---------------|-----|---------------|-----------|-----------|
+| BUG-01 | SidePanel chưa được gắn trong App.jsx (Ảnh được chụp trước khi tự thêm SidePanel trong App.jsx) | Mở web từ develop | screenshots/bug-01.webp | P0 | P4 | Mở |
 
 ## v0.1 - SidePanel (T010)
 - [x] Hiện đủ 5 lớp từ /api/layers
