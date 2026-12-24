@@ -1,130 +1,74 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from 'react'
+import Icon from './Icon.jsx'
 
-// Đối chiếu tên biến với frontend/.env.example
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+const filters = [
+  ['pois', 'category', 'Loại tiện ích', 'Tất cả tiện ích'],
+  ['companies', 'sector', 'Ngành nghề', 'Tất cả ngành nghề'],
+]
+const labels = { education: 'Giáo dục', health: 'Y tế' }
 
-const styles = {
-    panel: { padding: 16, fontFamily: "sans-serif" },
-    heading: { margin: "0 0 12px", fontSize: 18 },
-    summary: {
-        border: "1px solid #ccd5d1",
-        borderRadius: 8,
-        padding: 12,
-        marginBottom: 12,
-        background: "#fff",
-    },
-    total: { display: "block", fontSize: 28 },
-    list: { listStyle: "none", margin: 0, padding: 0 },
-    card: {
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        padding: "10px 12px",
-        marginBottom: 8,
-        border: "1px solid #ddd",
-        borderRadius: 8,
-        background: "#fff",
-        cursor: "pointer",
-    },
-    error: { color: "#b00020" },
-    muted: { color: "#666" },
-};
+function total(layers) {
+  return layers.reduce((sum, layer) => sum + (layer.featureCount ?? 0), 0).toLocaleString('vi-VN')
+}
 
-/**
- * visibleIds (mảng id lớp đang bật) và onToggle(id) do App.jsx truyền vào.
- * Nếu chưa truyền, panel tự giữ trạng thái để chạy thử độc lập.
- */
-export default function SidePanel({ visibleIds, onToggle }) {
-    const [layers, setLayers] = useState([]);
-    const [status, setStatus] = useState("loading"); // loading | ready | error
-    const [errorMsg, setErrorMsg] = useState("");
-    const [hidden, setHidden] = useState([]);
+export default function SidePanel({
+  collapsed, samples, manifest, geoData, loading, errors, retry,
+  visible, setVisible, metric, setMetric, filter, setFilter,
+}) {
+  const [stats, setStats] = useState(false)
+  const layers = manifest?.layers ?? []
+  const isActive = id => visible[id] !== false && !!geoData[id]
+  const activeLayers = layers.filter(({ id }) => isActive(id))
 
-    const load = useCallback(async (signal) => {
-        setStatus("loading");
-        setErrorMsg("");
-        try {
-            const res = await fetch(`${API_BASE}/api/layers`, { signal });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            setLayers(data.layers ?? []);
-            setStatus("ready");
-        } catch (err) {
-            if (err.name !== "AbortError") {
-                setErrorMsg(err.message);
-                setStatus("error");
-            }
-        }
-    }, []);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        load(controller.signal);
-        return () => controller.abort();
-    }, [load]);
-
-    const isOn = (id) => (visibleIds ? visibleIds.includes(id) : !hidden.includes(id));
-
-    const toggle = (id) => {
-        if (onToggle) return onToggle(id);
-        setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id]));
-    };
-
-    const count = (l) => l.featureCount ?? 0;
-    const total = layers.reduce((sum, l) => sum + count(l), 0);
-    const shown = layers.filter((l) => isOn(l.id)).reduce((sum, l) => sum + count(l), 0);
-    const fmt = (n) => n.toLocaleString("vi-VN");
-
-    return (
-        <aside style={styles.panel} aria-label="Bảng điều khiển lớp dữ liệu">
-            <h2 style={styles.heading}>Lớp dữ liệu Hưng Yên</h2>
-
-            {status === "loading" && (
-                <p style={styles.muted} role="status">
-                    Đang tải danh sách lớp…
-                </p>
-            )}
-
-            {status === "error" && (
-                <div role="alert">
-                    <p style={styles.error}>Không tải được danh sách lớp ({errorMsg}).</p>
-                    <p style={styles.muted}>Kiểm tra backend đã chạy ở {API_BASE} chưa.</p>
-                    <button type="button" onClick={() => load()}>
-                        Tải lại
-                    </button>
-                </div>
-            )}
-
-            {status === "ready" && layers.length === 0 && (
-                <p style={styles.muted}>Chưa có lớp dữ liệu nào.</p>
-            )}
-
-            {status === "ready" && layers.length > 0 && (
-                <>
-                    <div style={styles.summary}>
-                        <strong style={styles.total}>{fmt(total)}</strong>
-                        <span>
-                            đối tượng trong {layers.length} lớp, đang bật {fmt(shown)}
-                        </span>
-                    </div>
-
-                    <ul style={styles.list}>
-                        {layers.map((l) => (
-                            <li key={l.id}>
-                                <label style={styles.card}>
-                                    <input
-                                        type="checkbox"
-                                        checked={isOn(l.id)}
-                                        onChange={() => toggle(l.id)}
-                                    />
-                                    <span style={{ flex: 1 }}>{l.name}</span>
-                                    <strong>{l.featureCount != null ? fmt(l.featureCount) : "—"}</strong>
-                                </label>
-                            </li>
-                        ))}
-                    </ul>
-                </>
-            )}
-        </aside>
-    );
+  return (
+    <aside aria-label="Bảng điều khiển lớp dữ liệu" hidden={collapsed}>
+      <nav>
+        <button aria-pressed={!stats} onClick={() => setStats(false)}><Icon name="layers" />Lớp dữ liệu</button>
+        <button aria-pressed={stats} onClick={() => setStats(true)}><Icon name="stats" />Thống kê</button>
+      </nav>
+      <div className="heading"><h2>{stats ? 'Số đối tượng' : 'Lớp bản đồ'}</h2>
+        {!stats && !!layers.length && <small>{activeLayers.length}/{layers.length} đang bật</small>}
+      </div>
+      {loading && <p role="status">Đang tải {manifest ? 'dữ liệu bản đồ' : 'danh mục lớp'}…</p>}
+      {!!Object.keys(errors).length && <p role="alert">Không tải được {Object.values(errors).join(', ')}. <button onClick={retry}>Thử lại</button></p>}
+      {manifest && !layers.length && <p>Danh mục chưa có lớp dữ liệu. <button onClick={retry}>Tải lại</button></p>}
+      {layers.map(({ id, name, featureCount }) => (
+        <div className="layer" key={id}>
+          <div className="row">
+            <span className={'icon ' + id}><Icon name={id} /></span>
+            <span title={featureCount == null ? undefined : featureCount + ' đối tượng'}>{name}
+              {samples && !stats && id === 'wards' && <small className="layer-note">{featureCount} xã/phường · 2025</small>}
+            </span>
+            {stats ? <strong>{featureCount?.toLocaleString('vi-VN') ?? '–'}</strong> :
+              <input type="checkbox" role="switch" aria-label={name} disabled={!geoData[id]}
+                checked={isActive(id)}
+                onChange={event => setVisible({ ...visible, [id]: event.target.checked })} />}
+          </div>
+          {!stats && id === 'wards' && <select aria-label="Tô màu theo" value={metric} onChange={e => setMetric(e.target.value)}>
+            <option value="density">Mật độ dân số</option><option value="population">Dân số</option>
+          </select>}
+        </div>
+      ))}
+      {!stats && !!layers.length && <section>
+        <h3><Icon name="filter" />Bộ lọc</h3>
+        {filters.map(([id, key, title, all]) => geoData[id] && (
+          <label key={id}>{title}
+            <select value={filter[id] || ''} onChange={e => setFilter({ ...filter, [id]: e.target.value })}>
+              <option value="">{all}</option>
+              {[...new Set(geoData[id].features.map(f => f.properties?.[key]).filter(Boolean))].map(value =>
+                <option key={value} value={value}>{labels[value] || value}</option>)}
+            </select>
+          </label>
+        ))}
+        <button className="reset" onClick={() => setFilter({})}><Icon name="reset" />Đặt lại bộ lọc</button>
+      </section>}
+      {stats && !!layers.length && <section>
+        <div className="row">Tổng số đối tượng<strong>{total(layers)}</strong></div>
+        <div className="row">Thuộc các lớp đang bật<strong>{total(activeLayers)}</strong></div>
+      </section>}
+      {manifest && <footer>{manifest.province?.name} · {layers.length} lớp dữ liệu
+        {samples && <p>Đường, điểm tiện ích và doanh nghiệp chỉ dùng để minh họa.</p>}
+      </footer>}
+    </aside>
+  )
 }
