@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import MapView from './components/MapView.jsx'
+import Icon from './components/Icon.jsx'
+import SidePanel from './components/SidePanel.jsx'
 
-// TẠM (P5 - T015): chờ P4 tích hợp
-import SidePanel from './components/SidePanel'
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
+const samples = import.meta.env.MODE === 'samples'
+const base = samples ? '' : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 async function fetchJson(path, signal) {
   const response = await fetch(base + path, { signal })
@@ -56,41 +56,15 @@ export function useLayers() {
   return { manifest, geoData, loading, errors, retry: () => setAttempt(n => n + 1) }
 }
 
-const icons = {
-  province: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15',
-  wards: 'M3 21v-2a6 6 0 0112 0v2 M13 7a4 4 0 11-8 0 4 4 0 018 0 M16 4a4 4 0 010 7m1 3q4 1 4 7',
-  roads: 'M7 3L2 21M17 3l5 18M12 3v4m0 4v3m0 4v3',
-  pois: 'M20 10q0 5-8 12Q4 15 4 10a8 8 0 1116 0 M15 10a3 3 0 11-6 0 3 3 0 016 0',
-  companies: 'M2 21h20M4 21V3h11v18m0-12h5v12M8 7h3m-3 4h3m-3 4h3',
-  layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
-  stats: 'M3 3v18h18M8 16V9m5 7V4m5 12v-5',
-  filter: 'M2 8h5m4 0h11M2 16h11m4 0h5M11 8a2 2 0 11-4 0 2 2 0 014 0m6 8a2 2 0 11-4 0 2 2 0 014 0',
-  search: 'M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6',
-  reset: 'M3 4v6h6M3 10a9 9 0 112 8',
-  help: 'M22 12a10 10 0 11-20 0 10 10 0 0120 0M9 9a3 3 0 116 0c0 2-3 2-3 5m0 3h.01',
-}
-
-function Icon({ name }) {
-  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name] || icons.layers} /></svg>
-}
-
-const filters = [
-  ['pois', 'category', 'Loại tiện ích', 'Tất cả tiện ích'],
-  ['companies', 'sector', 'Ngành nghề', 'Tất cả ngành nghề'],
-]
-const labels = { education: 'Giáo dục', health: 'Y tế' }
-
 export default function App() {
   const { manifest, geoData, loading, errors, retry } = useLayers()
   const [visible, setVisible] = useState({})
   const [metric, setMetric] = useState('density')
   const [filter, setFilter] = useState({})
-  const [stats, setStats] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [query, setQuery] = useState('')
   const [target, setTarget] = useState(null)
   const layers = manifest?.layers ?? []
-  const count = layers.filter(({ id }) => visible[id] !== false && geoData[id]).length
   const results = query.trim() ? Object.values(geoData).flatMap(data => data.features)
     .filter(f => f.properties?.name?.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8) : []
 
@@ -117,46 +91,13 @@ export default function App() {
         <button className="help" onClick={() => document.getElementById('help').showModal()}><Icon name="help" /> Hướng dẫn</button>
         <dialog id="help"><h2>Hướng dẫn</h2><p>Bật hoặc tắt từng lớp ở bảng bên trái. Tìm tên địa điểm để đưa bản đồ đến vị trí đó. Dùng nút định vị để xem lại toàn tỉnh.</p><form method="dialog"><button>Đóng</button></form></dialog>
       </header>
-
-      <main className="layout">
-        <aside className="sidebar">
-          {/* TẠM (P5 - T015): gắn SidePanel để QA, P4 tích hợp lại:
-    1. Tạo state visibleIds + hàm toggleLayer trong App
-    2. Truyền <SidePanel visibleIds={visibleIds} onToggle={toggleLayer} />
-    3. Truyền visibleIds sang MapView để bật/tắt lớp trên bản đồ
-    Hiện chưa truyền props: checkbox chỉ đổi trong panel, bản đồ không đổi.
-    Xong thì xóa comment này. */}
-          <SidePanel />
-
-          <section>
-            <h2>Lớp dữ liệu</h2>
-            {error && <p className="notice error">{error}</p>}
-            {!error && !manifest && <p className="notice">Đang tải danh mục lớp...</p>}
-            {manifest && layers.length === 0 && (
-              <p className="notice">
-                Backend chưa có dữ liệu. Chạy <code>python scripts/build_manifest.py</code> sau khi đặt
-                GeoJSON vào <code>data/processed/</code>, hoặc chạy backend với <code>DATA_DIR=data/samples</code>{' '}
-                để xem dữ liệu mẫu.
-              </p>
-            )}
-            <ul className="layer-list">
-              {layers.map((layer) => (
-                <li key={layer.id}>
-                  <span>{layer.name}</span>
-                  <small>{layer.featureCount} đối tượng</small>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="hint">
-            <h2>Việc tiếp theo</h2>
-            <p>
-              Nút bật/tắt lớp, bộ lọc, popup và biểu đồ sẽ do Minh Quân (P4) / Tuấn Anh (P5) bổ sung theo{' '}
-              <code>Ke_hoach_du_an_Market_Research.xlsx</code>.
-            </p>
-          </section>
-        </aside>
+      <main className={collapsed ? 'collapsed' : ''}>
+        <SidePanel
+          collapsed={collapsed}
+          samples={samples}
+          {...{ manifest, geoData, loading, errors, retry }}
+          {...{ visible, setVisible, metric, setMetric, filter, setFilter }}
+        />
         <div className="map-wrap">
           <button className="collapse" aria-label={collapsed ? 'Mở bảng lớp' : 'Thu gọn bảng lớp'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? '›' : '‹'}</button>
           <MapView {...{ layers, geoData, visible, metric, filter, target }} />
