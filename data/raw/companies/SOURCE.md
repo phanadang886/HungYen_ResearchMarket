@@ -2,11 +2,13 @@
 
 ## 1. Phạm vi dữ liệu hiện hành
 
-- Ngày chốt snapshot: 23/12/2026.
+- Ngày chốt snapshot gốc: 23/12/2026.
+- Cập nhật T057: 25/12/2026 (bản đề xuất thay 7 hồ sơ chưa geocode; cần P5 duyệt).
 - File dữ liệu đầu vào: `data/raw/companies/companies.csv`.
 - Số bản ghi: 120; cấu trúc: 17 cột.
 - Phạm vi địa lý: tỉnh Hưng Yên, đối chiếu với `data/processed/wards.geojson`.
 - Danh sách gồm doanh nghiệp, chi nhánh và địa điểm nhà máy/dự án. Địa điểm dự án/nhà máy không mặc nhiên là địa chỉ trụ sở đăng ký.
+- Trong cập nhật T057, 7 hồ sơ cty_153, cty_154, cty_155, cty_161, cty_162, cty_165, cty_166 được thay bằng các hồ sơ khác có địa điểm công khai tại Hưng Yên; 7 dòng nguồn cũ được bảo toàn tại `companies_removed_T057.csv`. Việc thay thế là bản cập nhật đề xuất và cần P5 chấp thuận.
 - Trạng thái pháp lý của mọi doanh nghiệp chưa được xác minh độc lập đầy đủ. Cần đọc `verification_note`, `status_note`, `source_url`, `industry_source_url` và `registry_status_source_url` trên từng dòng.
 
 ## 2. Cơ cấu nguồn trong CSV
@@ -17,7 +19,8 @@
 | Thư viện Pháp luật – tra cứu mã số thuế | 20 | Nguồn danh bạ thứ cấp; không thay thế nguồn đăng ký chính thức. |
 | Ban Quản lý các KCN tỉnh Hưng Yên – danh sách dự án/doanh nghiệp kèm văn bản ngày 12/01/2026 | 54 | Địa điểm dự án/cơ sở, không mặc nhiên là trụ sở đăng ký. |
 | Ban Quản lý các KCN / hồ sơ doanh nghiệp hoặc địa điểm nhà máy công khai | 22 | Đối chiếu nguồn địa điểm công khai theo từng dòng. |
-| Ban Quản lý các KCN – danh sách dự án/doanh nghiệp, đối chiếu bổ sung nguồn địa điểm cơ sở công khai | 14 | Cần phân biệt địa điểm cơ sở với địa chỉ pháp lý. |
+| Ban Quản lý các KCN – danh sách dự án/doanh nghiệp, đối chiếu bổ sung nguồn địa điểm cơ sở công khai | 7 | Cần phân biệt địa điểm cơ sở với địa chỉ pháp lý. |
+| Cơ quan tỉnh/Hồ sơ môi trường và dữ liệu đăng ký thuế, cập nhật T057 | 7 | Hồ sơ thay thế; có doanh nghiệp/chi nhánh/nhà máy; đọc ghi chú từng dòng và báo cáo T057. |
 | **Tổng** | **120** | |
 
 Nguồn chính được ghi trong CSV:
@@ -70,12 +73,15 @@ Theo `data/processed/companies.geojson` và `data/processed/companies_geocode_re
 - `approximate` không đồng nghĩa với vị trí trụ sở/nhà máy chính xác.
 - Không dùng tọa độ tham chiếu chung cấp xã, KCN, đường hoặc POI để phân tích khoảng cách chính xác tới doanh nghiệp, nearest-neighbour hoặc routing tới cổng cơ sở.
 - Hai centroid khu đất có tài liệu chỉ đại diện khu đất ở cấp parcel.
-- Bảy hồ sơ chưa được geocode vẫn được giữ trong CSV; không tự tạo tọa độ để đủ số lượng.
+- Snapshot gốc: bảy hồ sơ chưa được geocode là cty_153, cty_154, cty_155, cty_161, cty_162, cty_165, cty_166. Bản cập nhật T057 thay các hồ sơ này bằng bảy hồ sơ khác, lưu nguyên trạng bản ghi cũ trong `companies_removed_T057.csv`. Không tự tạo tọa độ để đủ số lượng; nếu API không geocode được hồ sơ thay thế, feature vẫn bị loại khỏi GeoJSON và cần xử lý nguồn/địa chỉ tiếp.
 - Không diễn giải 120 bản ghi là 120 doanh nghiệp đang hoạt động đã được xác minh pháp lý đầy đủ.
 
 ## 7. File chính hiện được giữ trong project
 
 - `data/raw/companies/companies.csv`
+- `data/raw/companies/companies_removed_T057.csv`
+- `docs/T057_thay_the_7_doanh_nghiep.md`
+- `scripts/report_t057_stats.py`
 - `data/raw/companies/SOURCE.md`
 - `data/raw/companies/geocode_cache.json`
 - `data/processed/companies.geojson`

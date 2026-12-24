@@ -3293,6 +3293,99 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          106.0860041,
+          20.908951
+        ]
+      },
+      "properties": {
+        "company_id": "cty_153",
+        "name": "CÔNG TY TNHH TOTO VIỆT NAM - CHI NHÁNH HƯNG YÊN",
+        "tax_code": "0101225306-002",
+        "sector": "Sản xuất",
+        "address": "Lô M7, M8, N3 và RE8, Khu công nghiệp Thăng Long II, Phường Đường Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12133",
+        "geocode_status": "manual",
+        "source": "Tra cứu đăng ký thuế chi nhánh; đối chiếu địa điểm cơ sở tại KCN Thăng Long II",
+        "source_url": "https://masothue.com/0101225306-002-cong-ty-tnhh-toto-viet-nam-chi-nhanh-hung-yen",
+        "address_original": "Lô M7, M8, N3 và RE8, Khu công nghiệp Thăng Long II, Phường Phùng Chí Kiên, Thị xã Mỹ Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Đường Hào",
+        "geocode_precision": "map_listing_point_approx",
+        "coordinate_method": "manual_from_public_map_directory",
+        "coordinate_source": "Lô M7, KCN Thăng Long II, Phùng Chí Kiên/Mỹ Hào, Hưng Yên (điểm bản đồ của chi nhánh TOTO Hưng Yên)",
+        "coordinate_source_url": "https://sotayvang.com/cong-ty-tnhh-toto-viet-nam-chi-nhanh-hung-yen-phung-chi-kien/",
+        "coordinate_note": "Tọa độ đọc từ mục 'Tọa độ' của danh bạ Sổ Tay Vàng cho đúng chi nhánh TOTO Hưng Yên; chuẩn hóa chuỗi hiển thị 20.908.951, 1.060.860.041 thành lat=20.908951, lon=106.0860041. Tên chi nhánh và địa chỉ lô M7/M8/N3/RE8 tại KCN Thăng Long II được đối chiếu với hồ sơ đăng ký và thông báo của Ban Quản lý KCN. Đã kiểm tra điểm nằm trong polygon Phường Đường Hào. Tọa độ từ danh bạ bản đồ, không phải tọa độ đo đạc địa chính.",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "documented_fallback",
+        "registry_status_note": "Nguồn tra cứu mã số thuế công khai ghi chi nhánh đang hoạt động; cần phân biệt chi nhánh Hưng Yên với pháp nhân công ty mẹ. Chưa xác minh độc lập bằng trích lục đăng ký doanh nghiệp bản gốc trong lần cập nhật này."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0796385,
+          20.9203527
+        ]
+      },
+      "properties": {
+        "company_id": "cty_154",
+        "name": "CÔNG TY TNHH REGINA MIRACLE INTERNATIONAL HƯNG YÊN",
+        "tax_code": "0901038658",
+        "sector": "Sản xuất",
+        "address": "Lô đất số L6, Khu công nghiệp Dệt may Phố Nối B, Phường Đường Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12133",
+        "geocode_status": "approximate",
+        "source": "Sở Nông nghiệp và Môi trường tỉnh Hưng Yên – hồ sơ tham vấn dự án; đối chiếu thông tin đăng ký thuế",
+        "source_url": "https://thamvan.mae.gov.vn/XemChiTiet/XemChiTietDuAn?id=3187",
+        "address_original": "Lô đất số L6, Khu công nghiệp Dệt may Phố Nối B, Phường Dị Sử, Thị xã Mỹ Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Đường Hào",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "ATM Ngân hàng Quốc tế - VIB Giày Ngọc Tề - KCN Dệt may Phố Nối B Mỹ Hào Hưng Yên, Phố Cổng Huệ, Phường Đường Hào, Tỉnh Hưng Yên, 17520, Việt Nam | ATM Ngân hàng Quốc tế - VIB Giày Ngọc Tề - KCN Dệt may Phố Nối B Mỹ Hào Hưng Yên | Phố Cổng Huệ | Phường Đường Hào | Tỉnh Hưng Yên | VN-66 | 17520 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh không tiền tố (hiện hành)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Hồ sơ tham vấn môi trường của cơ quan nhà nước xác nhận dự án và địa điểm tại lô L6. Dữ liệu đăng ký thuế thứ cấp hiển thị doanh nghiệp đang hoạt động và địa chỉ hiện hành; trạng thái cần đối chiếu trực tiếp với Cổng đăng ký doanh nghiệp trước khi dùng như xác nhận pháp lý cuối cùng."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.06741860387817,
+          20.91332295
+        ]
+      },
+      "properties": {
+        "company_id": "cty_155",
+        "name": "CÔNG TY TNHH THIẾT BỊ CÔNG NGHIỆP TOYOTA VIỆT NAM",
+        "tax_code": "0900678743",
+        "sector": "Sản xuất",
+        "address": "Lô đất số A-1 và A-2, Khu công nghiệp Thăng Long II, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12064",
+        "geocode_status": "approximate",
+        "source": "Sở Nông nghiệp và Môi trường tỉnh Hưng Yên – hồ sơ Nhà máy Toyota và Giấy chứng nhận đăng ký doanh nghiệp",
+        "source_url": "https://sonnmt.hungyen.gov.vn/ckfinder/userfiles/files/vanban/BC%20TOYOTA.pdf#page=10",
+        "address_original": "Lô đất số A-1 và A-2, Khu công nghiệp Thăng Long II, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Nguyễn Văn Linh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Khu công nghiệp Thăng Long II, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam | Khu công nghiệp Thăng Long II | Xã Nguyễn Văn Linh | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh rút gọn (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Hồ sơ môi trường cấp tỉnh năm 2026 ghi nhận doanh nghiệp, mã số doanh nghiệp và địa điểm cơ sở; báo cáo nêu GCNĐKDN thay đổi lần 5 ngày 07/01/2026. Không suy diễn trạng thái hoạt động pháp lý ngoài nội dung tài liệu."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           106.0159198,
           20.9378698
         ]
@@ -3448,6 +3541,68 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          106.06741860387817,
+          20.91332295
+        ]
+      },
+      "properties": {
+        "company_id": "cty_161",
+        "name": "CÔNG TY TNHH DENYO VIỆT NAM",
+        "tax_code": "0900576678",
+        "sector": "Sản xuất",
+        "address": "Lô đất số A-3, Khu công nghiệp Thăng Long II, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12064",
+        "geocode_status": "approximate",
+        "source": "Sở Công Thương tỉnh Hưng Yên – giấy phép nhập khẩu tháng 12/2026; Sở Nông nghiệp và Môi trường – hồ sơ Nhà máy Denyo",
+        "source_url": "https://socongthuong.hungyen.gov.vn/uploads/files/vanban/2026/12/GPNK_Nh%C3%B3m_1_-_Cong_ty_DENYO_%28H31.16-261215-0200008%29_20261222023718_7af023.pdf#page=2",
+        "address_original": "Lô đất số A-3, Khu công nghiệp Thăng Long II, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Nguyễn Văn Linh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Khu công nghiệp Thăng Long II, Xã Nguyễn Văn Linh, Tỉnh Hưng Yên, Việt Nam | Khu công nghiệp Thăng Long II | Xã Nguyễn Văn Linh | Tỉnh Hưng Yên | VN-66 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh rút gọn (gốc)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Văn bản của Sở Công Thương ban hành tháng 12/2026 ghi nhận doanh nghiệp và hoạt động nhập khẩu nguyên liệu phục vụ sản xuất máy phát điện tại địa điểm này; hồ sơ GPMT năm 2026 cũng xác nhận nhà máy và mã số doanh nghiệp."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.11542,
+          20.92314
+        ]
+      },
+      "properties": {
+        "company_id": "cty_162",
+        "name": "CÔNG TY TNHH SUPERLON VIỆT NAM - CHI NHÁNH HƯNG YÊN",
+        "tax_code": "3702537834-001",
+        "sector": "Sản xuất",
+        "address": "Nhà xưởng của Công ty Cổ phần Thương mại và Sản xuất 3A, Lô số CN2-6, Khu công nghiệp Minh Quang, Phường Thượng Hồng, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12127",
+        "geocode_status": "manual",
+        "source": "Sở Nông nghiệp và Môi trường tỉnh Hưng Yên – hồ sơ Nhà máy Superlon; đối chiếu thông tin đăng ký chi nhánh và địa chỉ cập nhật",
+        "source_url": "https://sonnmt.hungyen.gov.vn/ckfinder/userfiles/files/vanban/b%C3%A1o%20c%C3%A1o%20%C4%91%E1%BB%81%20xu%E1%BA%A5t%20GPMT%20Superlon%20tham%20dinh%2030_4.pdf#page=6",
+        "address_original": "Nhà xưởng của Công ty Cổ phần Thương mại và Sản xuất 3A, Lô số CN2-6, Khu công nghiệp Minh Quang, Phường Đường Hào, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Phường Thượng Hồng",
+        "geocode_precision": "facility_footprint_georeferenced_approx",
+        "coordinate_method": "manual_georeference_environmental_report_map",
+        "coordinate_source": "Nhà xưởng số 2 của Công ty CP Thương mại và Sản xuất 3A, lô CN2-6, KCN Minh Quang, vị trí dự án Superlon Hưng Yên",
+        "coordinate_source_url": "https://sonnmt.hungyen.gov.vn/ckfinder/userfiles/files/vanban/b%C3%A1o%20c%C3%A1o%20%C4%91%E1%BB%81%20xu%E1%BA%A5t%20GPMT%20Superlon%20tham%20dinh%2030_4.pdf#page=8",
+        "coordinate_note": "Tọa độ ước tính tại phần nhà xưởng được đánh dấu 'Vị trí thực hiện dự án' trong Hình 1.1, trang PDF 8. Georeference ảnh theo bốn mốc ranh giới khu đất Công ty CP Thương mại và Sản xuất 3A trong Bảng 1.1 (VN-2000/TM-3, kinh tuyến trục 105°30', múi chiếu 3°; dùng EPSG:9209 để chuyển WGS84). Sai số ảnh-georeference ước tính khoảng 10–20 m; đây là điểm đại diện bên trong footprint nhà xưởng thuê, không phải tọa độ GNSS/địa chính. Hồ sơ nêu địa chỉ văn phòng ở Đường Hào nhưng địa điểm thực hiện tại nhà xưởng lô CN2-6 thuộc Phường Thượng Hồng; kiểm tra polygon theo địa điểm thực hiện và ward_code 12127.",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "documented_fallback",
+        "registry_status_note": "Hồ sơ GPMT cấp tỉnh xác nhận chi nhánh và Nhà máy Superlon Hưng Yên; dữ liệu đăng ký thuế thứ cấp ghi chi nhánh đang hoạt động và địa chỉ hiện hành tại KCN Minh Quang. Có khác biệt tên phường giữa một số nguồn; cần QA điểm nằm trong polygon Thượng Hồng trước khi bàn giao."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           106.0630215,
           20.8002304
         ]
@@ -3503,6 +3658,68 @@
         "coordinate_checked_in_ward_polygon": true,
         "provider": "wemap_v2",
         "registry_status_note": "Nguồn Ban Quản lý các KCN ghi nhận dự án/địa điểm nhà máy. Chưa xác minh độc lập tình trạng pháp lý hiện tại trên Cổng đăng ký doanh nghiệp; vị trí là địa điểm cơ sở/dự án, không mặc nhiên là trụ sở đăng ký."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.0159198,
+          20.9378698
+        ]
+      },
+      "properties": {
+        "company_id": "cty_165",
+        "name": "CÔNG TY TNHH TAEYANG VIỆT NAM",
+        "tax_code": "0900182899",
+        "sector": "Sản xuất",
+        "address": "Đường 206, Khu công nghiệp Phố Nối A, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12004",
+        "geocode_status": "approximate",
+        "source": "Sở Công Thương tỉnh Hưng Yên – thông báo phát triển điện mặt trời mái nhà tại Nhà máy I; đối chiếu mã số thuế",
+        "source_url": "https://socongthuong.hungyen.gov.vn/uploads/files/vanban/2026/12/Ti%E1%BA%BFp_nh%E1%BA%ADn_th%C3%B4ng_b%C3%A1o_ph%C3%A1t_tri%E1%BB%83n_ngu%E1%BB%93n_%C4%91i%E1%BB%87n_m%E1%BA%B7t_tr%E1%BB%9Di_C%C3%B4ng_ty_TNHH_Taeyang_Vi%E1%BB%87t_Nam_%28Nh%C3%A0_m%C3%A1y_I%29_20261217034404_62eb95.pdf#page=1",
+        "address_original": "Đường 206, Khu công nghiệp Phố Nối A, Xã Trưng Trắc, Huyện Văn Lâm, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Như Quỳnh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Đường tỉnh 376, Khu công nghiệp Phố Nối A, Xã Như Quỳnh, Nghĩa Trụ, Tỉnh Hưng Yên, 17662, Việt Nam | Đường tỉnh 376 | Khu công nghiệp Phố Nối A | Xã Như Quỳnh | Nghĩa Trụ | Tỉnh Hưng Yên | VN-66 | 17662 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa danh không tiền tố (hiện hành)' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Văn bản Sở Công Thương tháng 12/2026 xác nhận doanh nghiệp, địa điểm Nhà máy I và hoạt động hệ thống điện mặt trời mái nhà tại các nhà xưởng. Mã số thuế được đối chiếu từ dữ liệu tra cứu doanh nghiệp thứ cấp."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9891187,
+          20.9636181
+        ]
+      },
+      "properties": {
+        "company_id": "cty_166",
+        "name": "CÔNG TY TNHH YURA CORPORATION VINA",
+        "tax_code": "0900277244",
+        "sector": "Sản xuất",
+        "address": "Thôn Mộc Ty, Xã Như Quỳnh, Tỉnh Hưng Yên, Việt Nam",
+        "ward_code": "12004",
+        "geocode_status": "approximate",
+        "source": "Tra cứu đăng ký thuế doanh nghiệp; đối chiếu địa chỉ cơ sở Yura tại khu vực Mộc Ty, Như Quỳnh",
+        "source_url": "https://thuvienphapluat.vn/ma-so-thue/cong-ty-tnhh-yura-corporation-vina-mst-0900277244.html",
+        "address_original": "Thôn Mộc Ty, Xã Trưng Trắc, Huyện Văn Lâm, Tỉnh Hưng Yên, Việt Nam",
+        "ward_name": "Xã Như Quỳnh",
+        "geocode_precision": "ward_or_place_level",
+        "coordinate_method": "wemap_v2_nominatim_geocoding",
+        "coordinate_source": "Thôn MỘC TY, ĐH.10, Xã Như Quỳnh, Tỉnh Hưng Yên, 17612, Việt Nam | Thôn MỘC TY | ĐH.10 | Xã Như Quỳnh | Tỉnh Hưng Yên | VN-66 | 17612 | Việt Nam | vn",
+        "coordinate_source_url": "https://apis.wemap.asia/v2/geocode-2/search",
+        "coordinate_note": "Kết quả WeMap Geocoding API v2 theo biến thể 'địa chỉ hiện hành' (độ chính xác ward_or_place_level).",
+        "coordinate_checked_in_ward_polygon": true,
+        "provider": "wemap_v2",
+        "registry_status_note": "Dữ liệu tra cứu đăng ký thuế thứ cấp hiển thị doanh nghiệp đang hoạt động và địa chỉ hiện hành tại Thôn Mộc Ty, Xã Như Quỳnh; cần đối chiếu trực tiếp Cổng đăng ký doanh nghiệp trước khi xác nhận pháp lý cuối cùng."
       }
     }
   ]
