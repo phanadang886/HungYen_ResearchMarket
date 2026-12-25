@@ -92,3 +92,57 @@ Theo `data/processed/companies.geojson` và `data/processed/companies_geocode_re
 - `data/processed/T032_final_report.md`
 
 Tài liệu này không phụ thuộc vào các file ZIP, backup, manifest, log thử nghiệm hoặc báo cáo audit trung gian đã được dọn khỏi project.
+
+
+## 8. Snapshot hiện hành sau T057 – đối chiếu T062 (25/12/2026)
+
+### 8.1. Số lượng dữ liệu
+
+- `companies.csv`: 120 bản ghi, 17 cột.
+- `companies.geojson`: 120 Point features.
+- `companies_geocode_review.csv`: 120 dòng.
+- Geocode coverage: 120/120 = 100%.
+
+### 8.2. Trạng thái geocoding
+
+| Trạng thái | Số lượng | Tỷ lệ |
+|---|---:|---:|
+| approximate | 116 | 96,67% |
+| manual | 4 | 3,33% |
+| exact | 0 | 0% |
+| failed | 0 | 0% |
+| **Tổng** | **120** | **100%** |
+
+### 8.3. Nguồn tọa độ
+
+| Provider | Số lượng | Tỷ lệ |
+|---|---:|---:|
+| wemap_v2 | 105 | 87,50% |
+| documented_fallback | 15 | 12,50% |
+| **Tổng** | **120** | **100%** |
+
+Phương pháp và nguồn fallback được lưu trong các trường `coordinate_method`, `coordinate_source_url` và `coordinate_note` của dữ liệu rà soát.
+
+### 8.4. Kiểm tra tính nhất quán hành chính
+
+- 120/120 điểm nằm trong polygon xã/phường tương ứng.
+- 120/120 điểm có ward_code và ward_name khớp polygon chứa tọa độ theo kết quả đối chiếu T062.
+- Có 12 nhóm tọa độ trùng, bao gồm 85 features.
+- 69/120 bản ghi chưa có `sector`.
+
+Lưu ý: kiểm tra polygon chỉ xác nhận tính nhất quán hành chính, không chứng minh tọa độ là vị trí chính xác của trụ sở, cổng doanh nghiệp hoặc nhà máy.
+
+### 8.5. Giới hạn và lưu ý
+
+- Phần lớn tọa độ ở trạng thái approximate, không sử dụng như tọa độ chính xác cấp cơ sở.
+- Tọa độ trùng có thể đại diện cho cùng khu vực hoặc địa danh.
+- Không tự suy đoán ngành cho các bản ghi thiếu sector.
+- Bảy hồ sơ thay thế trong T057 vẫn cần được P5 xem xét theo ghi chú nguồn hiện có.
+- Snapshot T032 ở mục 5 phía trên được giữ lại để phục vụ truy xuất lịch sử, không phải số liệu hiện hành.
+
+Nguồn đối chiếu:
+- `data/processed/companies.geojson`
+- `data/processed/companies_geocode_review.csv`
+- `data/raw/companies/companies.csv`
+- `docs/T057_bang_thong_ke_du_lieu_dong.md`
+- `docs/T062_phieu_kiem_tra_cheo_P1.md`
