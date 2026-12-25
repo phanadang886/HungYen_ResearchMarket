@@ -2,7 +2,7 @@
 
 - Người kiểm: P5 – Tuấn Anh
 - Ngày kiểm: 24/12/2026
-- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: 32dbfcc)
+- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: [điền hash])
 - Dữ liệu: `data/processed` (104 xã/phường, 85.655 đoạn đường, 3.345 PoI, 30 công ty)
 - Trình duyệt chính: Chrome
 
@@ -110,8 +110,8 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 
 | ID | Mô tả | Bước tái hiện | Ảnh | Ưu tiên | Người sửa | Trạng thái |
 |---|---|---|---|---|---|---|
-| BUG-01 | SidePanel/biểu đồ chưa được gắn; tab "Thống kê" của P4 mới chỉ hiện số đối tượng | Mở web từ `develop`, bấm tab "Thống kê" | screenshots/bug-01.webp | P0 | P4 | Đã sửa (hash: 32dbfcc)|
-| BUG-02 | Trang trắng do giải xung đột `App.jsx` sai (dùng `samples`, `error`, `base` chưa khai báo). Nguyên nhân: P5 giải xung đột sai khi merge `p5/day3-qa` | Pull `develop` lỗi, chạy `npm run dev` | Console: `ReferenceError` (chưa có ảnh) | P0 | P4 | Đã sửa (hash: 32dbfcc) |
+| BUG-01 | SidePanel/biểu đồ chưa được gắn; tab "Thống kê" của P4 mới chỉ hiện số đối tượng | Mở web từ `develop`, bấm tab "Thống kê" | screenshots/bug-01.webp | P0 | P4 | Mở |
+| BUG-02 | Trang trắng do giải xung đột `App.jsx` sai (dùng `samples`, `error`, `base` chưa khai báo). Nguyên nhân: P5 giải xung đột sai khi merge `p5/day3-qa` | Pull `develop` lỗi, chạy `npm run dev` | Console: `ReferenceError` (chưa có ảnh) | P0 | P4 | Đã sửa |
 | BUG-03 | Popup chưa triển khai, click lớp nào cũng không hiện thông tin | Click vào xã, PoI, công ty | Không có (chưa có tính năng) | P0 | P4 | Mở |
 | BUG-04 | Ranh giới tỉnh tô xám nhẹ làm màu xã đậm hơn; chú giải vẽ ô rỗng chỉ có viền | Bật riêng lớp "Ranh giới tỉnh" | screenshots/bug-04-ranh-gioi-tinh.png | P2 | P4 | Mở |
 | BUG-05 | Zoom toàn tỉnh, bật cả 5 lớp: 85.655 đoạn đường và chấm PoI to phủ kín, che màu xã. Gợi ý: đặt `minzoom` cho đường, giảm cỡ chấm PoI | Bật cả 5 lớp ở mức zoom mặc định | screenshots/bug-05-5-lop-zoom-toan-tinh.png | P1 | P4 | Mở |
