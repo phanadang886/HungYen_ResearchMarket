@@ -17,14 +17,13 @@ Tài liệu bàn giao kèm theo: slide thuyết trình, báo cáo, demo chạy �
 
 ## Trạng thái hiện tại
 
-Repo đang ở **giai đoạn nền móng (scaffold)**:
+Dự án đang ở **giai đoạn hoàn thiện MVP / M2–M3** (`develop` sau khi merge PR #23 & #24):
 
-- Đã có tài liệu dự án trong `docs/`.
-- Đã có khung frontend React + Vite + WeMap GL JS (`frontend/`).
-- Đã có khung backend FastAPI (`backend/`).
-- Đã có script kiểm tra dữ liệu + tạo manifest (`scripts/`).
-- Đã có dữ liệu mẫu nhỏ trong `data/samples/` để dev giao diện khi chưa có dữ liệu thật.
-- **Chưa có** dữ liệu thật của Hưng Yên và chưa có token WeMap thật.
+- **Dữ liệu thật tỉnh Hưng Yên (sau sáp nhập 01/7/2025, mã 33):** đủ 5 file GeoJSON trong `data/processed/` (`province`: 1, `wards`: 104 xã/phường + dân số 3.567.943, `roads`: 85.655 đoạn, `pois`: 3.345 điểm, `companies`: 30 mẫu đang mở rộng) kèm `data/processed/layers.json` (`check_data.py` 0 lỗi).
+- **Backend FastAPI (`backend/`):** `/api/health`, `/api/layers`, `/data/*` có nén `GZipMiddleware` (giảm ~91% băng thông), `Cache-Control`, CORS, unit tests (`backend/tests/test_api.py`) và smoke test (`scripts/smoke_test_backend.ps1`).
+- **Frontend React + Vite + WeMap GL JS + ECharts (`frontend/`):** bản đồ 5 lớp, choropleth mật độ/dân số, bộ lọc, tìm kiếm, chuyển nền **"Nền trơn"** offline và 3 biểu đồ thống kê (top 10 dân số, cơ cấu công ty, PoI theo nhóm).
+- **Bảo mật & vận hành:** `scripts/check_security.py`, `scripts/backup_local.ps1`.
+- **Triển khai:** chốt phương án **demo local (P0)** mặc định; đã có sẵn cấu hình **Render (`render.yaml`) + Vercel (`frontend/vercel.json`)** nếu nhóm triển khai link công khai (P1).
 - Tỉnh đã chốt và cách ghi dữ liệu: xem [`docs/01-de-bai-va-pham-vi.md`](docs/01-de-bai-va-pham-vi.md) mục 3.
 
 ## Thành viên và vai trò
@@ -70,11 +69,22 @@ Mở `http://localhost:5173`.
 
 > Nếu chưa có token, bản đồ sẽ hiện hướng dẫn thay cho bản đồ. Không commit file `.env`.
 
-### 3. Kiểm tra dữ liệu mẫu
+### 3. Kiểm tra dữ liệu, bảo mật và smoke test
 
 ```powershell
+# Dữ liệu thật (data/processed/)
+python scripts/check_data.py
+python scripts/build_manifest.py
+
+# Dữ liệu mẫu (data/samples/)
 python scripts/check_data.py --data-dir data/samples
 python scripts/build_manifest.py --data-dir data/samples
+
+# Kiểm tra bảo mật repo & kích thước GeoJSON
+python scripts/check_security.py
+
+# Smoke test & benchmark GZip backend (khi uvicorn đang chạy ở cổng 8000)
+powershell -ExecutionPolicy Bypass -File scripts/smoke_test_backend.ps1 -BaseUrl "http://127.0.0.1:8000"
 ```
 
 Hướng dẫn đầy đủ: [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-hanh-va-trien-khai.md).
