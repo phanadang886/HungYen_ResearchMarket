@@ -66,6 +66,12 @@ label { display: block; margin-top: 17px }
 .reset { margin-top: 20px; display: flex; color: var(--blue) }
 .map-wrap { position: relative; min-width: 0; overflow: hidden; background: #edf2f7 }
 .map-container { position: absolute; inset: 0 }
+.ward-popup { z-index: 2; pointer-events: none }
+.ward-popup .mapboxgl-popup-content { pointer-events: none }
+.ward-popup .mapboxgl-popup-content { width: 236px; padding: 12px 14px; border-radius: 10px; box-shadow: var(--shadow); color: #475974; font: 13px/1.45 system-ui, sans-serif }
+.ward-popup strong { display: block; margin-bottom: 7px; color: #193c74; font-size: 15px }
+.ward-popup .mapboxgl-popup-content > div > div { display: flex; justify-content: space-between; margin-top: 3px }
+.ward-popup b { color: #1d304e; font-weight: 600 }
 .map-wrap > button, .base, .controls, .legend, .warning { position: absolute; box-shadow: var(--shadow); border: none; background: white; border-radius: 10px }
 .map-wrap .collapse { top: 22px; left: 0; width: 26px; height: 42px; border-radius: 0 7px 7px 0; z-index: 1; font-size: 22px }
 .base { top: 20px; right: 20px; margin: 0; width: auto }
@@ -86,7 +92,7 @@ details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 11p
 .ticks span { flex: 1; text-align: center }
 .key { margin-top: 9px; font-size: 13px }
 .key i { width: 11px; height: 11px; border-radius: 50%; background: #009b7a }
-.key .province { width: 20px; border-radius: 2px; background: transparent; border: 2px solid #193c74 }
+.key .province { width: 20px; border-radius: 2px; background: #193c742e; border: 2px solid #193c74 }
 .key .roads { width: 20px; height: 3px; background: #ee9c28 }
 .key .companies { background: #753ad9 }
 @media (max-height: 650px) and (min-width: 681px) {
