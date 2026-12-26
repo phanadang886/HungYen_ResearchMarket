@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
-import { TopPopulationChart } from './Charts.jsx'
+import { TopPopulationChart, CompanySectorChart, PoiCategoryChart } from './Charts.jsx'
 
 const filters = [
   ['pois', 'category', 'Loại tiện ích', 'Tất cả tiện ích'],
@@ -68,6 +68,8 @@ export default function SidePanel({
         <div className="row">Thuộc các lớp đang bật<strong>{total(activeLayers)}</strong></div>
       </section>}
       {stats && !!layers.length && <TopPopulationChart wardsGeojson={geoData.wards} />}
+      {stats && !!layers.length && <CompanySectorChart companiesGeo={geoData.companies} />}
+      {stats && !!layers.length && <PoiCategoryChart poisGeo={geoData.pois} />}
       {manifest && <footer>{manifest.province?.name} · {layers.length} lớp dữ liệu
         {samples && <p>Đường, điểm tiện ích và doanh nghiệp chỉ dùng để minh họa.</p>}
       </footer>}
