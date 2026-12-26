@@ -3,6 +3,8 @@
 - Người kiểm: P5 – Tuấn Anh
 - Ngày kiểm: 24/12/2026
 - Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: [điền hash])
+- Ngày kiểm: 24/12/2026 (bổ sung 25/12/2026 cho T035, 26/12/2026 cho T040)
+- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: 32dbfcc); các dòng ghi "25/12" kiểm trên nhánh `p5/day7-t035-company-poi-charts` (commit: e885914); các dòng ghi "26/12" kiểm trên nhánh `p5/day8-t040-responsive` (commit: [điền hash])
 - Dữ liệu: `data/processed` (104 xã/phường, 85.655 đoạn đường, 3.345 PoI, 30 công ty)
 - Trình duyệt chính: Chrome
 
