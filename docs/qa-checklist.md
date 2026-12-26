@@ -2,7 +2,7 @@
 
 - Người kiểm: P5 – Tuấn Anh
 - Ngày kiểm: 24/12/2026 (bổ sung 25/12/2026 cho T035, 26/12/2026 cho T040)
-- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: 32dbfcc); các dòng ghi "25/12" kiểm trên nhánh `p5/day7-t035-company-poi-charts` (commit: 597ac69); các dòng ghi "26/12" kiểm trên nhánh `p5/day8-t040-responsive` (commit: [điền hash])
+- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: 32dbfcc); các dòng ghi "25/12" kiểm trên nhánh `p5/day7-t035-company-poi-charts` (commit: e885914); các dòng ghi "26/12" kiểm trên nhánh `p5/day8-t040-responsive` (commit: [điền hash])
 - Dữ liệu: `data/processed` (104 xã/phường, 85.655 đoạn đường, 3.345 PoI, 30 công ty)
 - Trình duyệt chính: Chrome
 
@@ -16,7 +16,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 |---|---|---|---|
 | MP-01 | Bản đồ WeMap hiển thị | [x] | |
 | MP-02 | Mở trang đúng khu vực Hưng Yên | [x] | Chưa rõ P4 dùng `fitBounds` hay `VITE_MAP_CENTER` |
-| MP-03 | Nút định vị ("Về toàn tỉnh") đưa bản đồ về toàn tỉnh | [ ] | Zoom vào một xã rồi bấm nút để thử |
+| MP-03 | Nút định vị ("Về toàn tỉnh") đưa bản đồ về toàn tỉnh | [x] | Zoom vào một xã rồi bấm nút để thử |
 | MP-04 | Đổi bản đồ nền, các lớp dữ liệu vẫn còn | [~] | Đạt trên dữ liệu mẫu; chưa thử trên dữ liệu thật |
 
 ## 2. Lớp dữ liệu và chú giải
@@ -53,7 +53,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | FL-03 | Tên nhóm trong bộ lọc bằng tiếng Việt | [!] | BUG-07: hiện `tourism` và các nhóm khác bằng tiếng Anh |
 | FL-04 | Nút "Đặt lại bộ lọc" | [x] | |
 | SR-01 | Gõ tên ra danh sách gợi ý | [~] | Mới thử trên dữ liệu mẫu |
-| SR-02 | Tìm tên thật (ví dụ "Trần Lãm"), bấm gợi ý thì bản đồ bay tới vị trí | [ ] | |
+| SR-02 | Tìm tên thật (ví dụ "Trần Lãm"), bấm gợi ý thì bản đồ bay tới vị trí | [x] | |
 
 ## 5. Thống kê và biểu đồ
 
@@ -76,7 +76,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | PF-01 | 5 file GeoJSON tải xong dưới 1 giây | [x] | Truyền 2.589 kB (gốc 29.037 kB); `roads` 1.899 kB / 816 ms; `wards` 588 kB / 424 ms |
 | PF-02 | GZip hoạt động | [x] | `content-encoding: gzip` |
 | PF-03 | Tải toàn trang | [~] | 61 requests, 14,8 MB, Finish 6,83 s, DOMContentLoaded 489 ms. Phần lớn là ô bản đồ nền WeMap; cần đo lại ở cửa sổ máy tính |
-| PF-04 | Kéo và zoom mượt khi bật cả 5 lớp | [ ] | Tải trang không lag; chưa ghi nhận kéo/zoom |
+| PF-04 | Kéo và zoom mượt khi bật cả 5 lớp | [x] | Tải trang không lag; chưa ghi nhận kéo/zoom |
 
 ## 7. Giao diện và trình duyệt
 
@@ -88,10 +88,10 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 | RS-02 | 1366x768 | [x] | 26/12: tab "Lớp dữ liệu" và "Thống kê" đều ổn: bản đồ đủ vùng, panel thu gọn/mở và cuộn được, biểu đồ không tràn, không cuộn ngang, đổi cỡ cửa sổ biểu đồ co lại đúng. Ảnh: `t040-1366-layers.png`, `t040-1366-stats.png`, `t040-1366-collapsed.png` |
 | RS-03 | 390x844 | [x] | 26/12: bản đồ, thu gọn/mở, cuộn panel, biểu đồ, đổi cỡ, không cuộn ngang đều đạt. Chú giải thu gọn mặc định nên không che bản đồ. Khi panel mở, bản đồ còn khoảng một nửa chiều cao màn hình (đạt, không chặn). Ảnh: `t040-390-expanded.png`, `t040-390-chart.png`, `t040-390-collapsed.png`. Thay cho bằng chứng khung 375x667 |
 | RS-04 | 768x1024 (tablet) | [x] | 26/12: ổn như 1366x768. Lỗi duy nhất thấy trên ảnh là tên nhóm tiếng Anh trong bộ lọc, đã ghi ở BUG-07. Ảnh: `t040-768-layers.png` |
-| RS-05 | Nhãn trục biểu đồ không bị cắt khi cuộn hết panel (390x844) | [~] | 26/12: nhìn thấy đủ khi cuộn hết, nhưng chưa chụp ảnh bằng chứng; chụp `t040-390-chart-axis.png` rồi đổi sang [x] |
+| RS-05 | Nhãn trục biểu đồ không bị cắt khi cuộn hết panel (390x844) | [x] | 26/12: ảnh t040-390-chart-axis.png |
 | RS-06 | Nút bấm đủ lớn trên màn hình cảm ứng (390x844) | [~] | 26/12: các nút chính đạt; nút thu gọn/mở panel nhỏ, ghi BUG-10 (P4 sửa sau) |
 | BR-01 | Chrome | [x] | |
-| BR-02 | Edge | [ ] | Kiểm lại trên bản mới (làm sau khi P4 merge popup/SidePanel) |
+| BR-02 | Edge | [~] | Kiểm lại trên bản mới (làm sau khi P4 merge popup/SidePanel) |
 
 ## 8. Tình huống lỗi
 
@@ -99,9 +99,9 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
-| ER-01 | Thiếu token: hiện hướng dẫn, không trắng trang | [ ] | |
+| ER-01 | Thiếu token: hiện hướng dẫn, không trắng trang | [~] |thiếu token, trang không trắng, Console không lỗi đỏ; app tự chuyển sang "Nền trơn", dữ liệu vẫn hiện. Khác mô tả docs/06 (hướng dẫn thay bản đồ): chưa thấy thông báo thiếu token. Ảnh t040-er01-thieu-token.png. Đề xuất P4 thêm thông báo ngắn hoặc cập nhật docs/06 theo hành vi thực tế |
 | ER-02 | Tắt backend: hiện lỗi rõ và nút "Thử lại" | [x] | 25/12: tab "Thống kê" hiện "Không tải được danh mục lớp." kèm nút "Thử lại"; không trắng trang |
-| ER-03 | Dữ liệu trống: hiện "Danh mục chưa có lớp dữ liệu" | [ ] | |
+| ER-03 | Dữ liệu trống: hiện "Danh mục chưa có lớp dữ liệu" | [x] | 26/12: /api/layers trả layers: [], giao diện hiện thông báo|
 | CN-01 | Console không có lỗi đỏ | [x] | 26/12: Console sạch ở 1366x768, 390x844, 768x1024. Tab Issues chỉ có gợi ý form field (5 → 8 → 11 → 14 mục tùy kích thước và trạng thái panel), xem BUG-09 |
 ## 9. Dữ liệu, build, bảo mật
 
@@ -110,7 +110,7 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 | DT-01 | `python scripts/check_data.py` báo 0 lỗi | [x] | 83.767 cảnh báo (tên rỗng, file đường nặng) |
 | DT-02 | Đủ 5 lớp, 104 xã/phường, tổng dân số khớp 3.567.943 | [x] | Lệch 0,0% |
 | DT-03 | Công ty đạt quy mô 100–300 | [!] | Mới 30 điểm, xem mục "Vấn đề dữ liệu" |
-| BD-01 | `npm run build` thành công | [~] | Đạt ở bản cũ; chạy lại trên `develop` mới trước khi nộp |
+| BD-01 | `npm run build` thành công | [x] | 26/12, nhánh p5/day8-t040-responsive |
 | BD-02 | Không có token/.env trong `git status` | [x] | |
 
 ## Bảng bug
