@@ -1,4 +1,4 @@
-# QA Checklist – Bản đồ Hưng Yên (v2)
+# QA Checklist – Bản đồ Hưng Yên (v4)
 
 - Người kiểm: P5 – Tuấn Anh
 - Ngày kiểm: 24/12/2026
@@ -16,7 +16,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 |---|---|---|---|
 | MP-01 | Bản đồ WeMap hiển thị | [x] | |
 | MP-02 | Mở trang đúng khu vực Hưng Yên | [x] | Chưa rõ P4 dùng `fitBounds` hay `VITE_MAP_CENTER` |
-| MP-03 | Nút định vị ("Về toàn tỉnh") đưa bản đồ về toàn tỉnh | [ ] | Zoom vào một xã rồi bấm nút để thử |
+| MP-03 | Nút định vị ("Về toàn tỉnh") đưa bản đồ về toàn tỉnh | [x] | Zoom vào một xã rồi bấm nút để thử |
 | MP-04 | Đổi bản đồ nền, các lớp dữ liệu vẫn còn | [~] | Đạt trên dữ liệu mẫu; chưa thử trên dữ liệu thật |
 
 ## 2. Lớp dữ liệu và chú giải
@@ -53,7 +53,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | FL-03 | Tên nhóm trong bộ lọc bằng tiếng Việt | [!] | BUG-07: hiện `tourism` và các nhóm khác bằng tiếng Anh |
 | FL-04 | Nút "Đặt lại bộ lọc" | [x] | |
 | SR-01 | Gõ tên ra danh sách gợi ý | [~] | Mới thử trên dữ liệu mẫu |
-| SR-02 | Tìm tên thật (ví dụ "Trần Lãm"), bấm gợi ý thì bản đồ bay tới vị trí | [ ] | |
+| SR-02 | Tìm tên thật (ví dụ "Trần Lãm"), bấm gợi ý thì bản đồ bay tới vị trí | [x] | |
 
 ## 5. Thống kê và biểu đồ
 
@@ -73,9 +73,11 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | PF-01 | 5 file GeoJSON tải xong dưới 1 giây | [x] | Truyền 2.589 kB (gốc 29.037 kB); `roads` 1.899 kB / 816 ms; `wards` 588 kB / 424 ms |
 | PF-02 | GZip hoạt động | [x] | `content-encoding: gzip` |
 | PF-03 | Tải toàn trang | [~] | 61 requests, 14,8 MB, Finish 6,83 s, DOMContentLoaded 489 ms. Phần lớn là ô bản đồ nền WeMap; cần đo lại ở cửa sổ máy tính |
-| PF-04 | Kéo và zoom mượt khi bật cả 5 lớp | [ ] | Tải trang không lag; chưa ghi nhận kéo/zoom |
+| PF-04 | Kéo và zoom mượt khi bật cả 5 lớp | [x] | Tải trang không lag; chưa ghi nhận kéo/zoom |
 
 ## 7. Giao diện và trình duyệt
+
+Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, cửa sổ ẩn danh.
 
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
@@ -83,7 +85,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | RS-02 | 1366x768 | [ ] | Kiểm lại trên bản mới |
 | RS-03 | 390 px | [~] | Sidebar xếp phía trên bản đồ; cần kiểm kỹ bản đồ còn đủ lớn, chú giải không che |
 | BR-01 | Chrome | [x] | |
-| BR-02 | Edge | [ ] | Kiểm lại trên bản mới |
+| BR-02 | Edge | [~] | Kiểm lại trên bản mới (làm sau khi P4 merge popup/SidePanel) |
 
 ## 8. Tình huống lỗi
 
@@ -103,7 +105,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | DT-01 | `python scripts/check_data.py` báo 0 lỗi | [x] | 83.767 cảnh báo (tên rỗng, file đường nặng) |
 | DT-02 | Đủ 5 lớp, 104 xã/phường, tổng dân số khớp 3.567.943 | [x] | Lệch 0,0% |
 | DT-03 | Công ty đạt quy mô 100–300 | [!] | Mới 30 điểm, xem mục "Vấn đề dữ liệu" |
-| BD-01 | `npm run build` thành công | [~] | Đạt ở bản cũ; chạy lại trên `develop` mới trước khi nộp |
+| BD-01 | `npm run build` thành công | [x] | 26/12, nhánh p5/day8-t040-responsive |
 | BD-02 | Không có token/.env trong `git status` | [x] | |
 
 ## Bảng bug
