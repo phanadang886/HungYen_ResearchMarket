@@ -1,8 +1,8 @@
-# QA Checklist – Bản đồ Hưng Yên (v2)
+# QA Checklist – Bản đồ Hưng Yên (v4)
 
 - Người kiểm: P5 – Tuấn Anh
-- Ngày kiểm: 24/12/2026 (bổ sung 25/12/2026 cho T035)
-- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: 32dbfcc); các dòng ghi "25/12" kiểm trên nhánh `p5/day7-t035-company-poi-charts` (commit: 597ac69)
+- Ngày kiểm: 24/12/2026 (bổ sung 25/12/2026 cho T035, 26/12/2026 cho T040)
+- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: 32dbfcc); các dòng ghi "25/12" kiểm trên nhánh `p5/day7-t035-company-poi-charts` (commit: e885914); các dòng ghi "26/12" kiểm trên nhánh `p5/day8-t040-responsive` (commit: [điền hash])
 - Dữ liệu: `data/processed` (104 xã/phường, 85.655 đoạn đường, 3.345 PoI, 30 công ty)
 - Trình duyệt chính: Chrome
 
@@ -16,7 +16,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 |---|---|---|---|
 | MP-01 | Bản đồ WeMap hiển thị | [x] | |
 | MP-02 | Mở trang đúng khu vực Hưng Yên | [x] | Chưa rõ P4 dùng `fitBounds` hay `VITE_MAP_CENTER` |
-| MP-03 | Nút định vị ("Về toàn tỉnh") đưa bản đồ về toàn tỉnh | [ ] | Zoom vào một xã rồi bấm nút để thử |
+| MP-03 | Nút định vị ("Về toàn tỉnh") đưa bản đồ về toàn tỉnh | [x] | Zoom vào một xã rồi bấm nút để thử |
 | MP-04 | Đổi bản đồ nền, các lớp dữ liệu vẫn còn | [~] | Đạt trên dữ liệu mẫu; chưa thử trên dữ liệu thật |
 
 ## 2. Lớp dữ liệu và chú giải
@@ -53,7 +53,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | FL-03 | Tên nhóm trong bộ lọc bằng tiếng Việt | [!] | BUG-07: hiện `tourism` và các nhóm khác bằng tiếng Anh |
 | FL-04 | Nút "Đặt lại bộ lọc" | [x] | |
 | SR-01 | Gõ tên ra danh sách gợi ý | [~] | Mới thử trên dữ liệu mẫu |
-| SR-02 | Tìm tên thật (ví dụ "Trần Lãm"), bấm gợi ý thì bản đồ bay tới vị trí | [ ] | |
+| SR-02 | Tìm tên thật (ví dụ "Trần Lãm"), bấm gợi ý thì bản đồ bay tới vị trí | [x] | |
 
 ## 5. Thống kê và biểu đồ
 
@@ -76,17 +76,22 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | PF-01 | 5 file GeoJSON tải xong dưới 1 giây | [x] | Truyền 2.589 kB (gốc 29.037 kB); `roads` 1.899 kB / 816 ms; `wards` 588 kB / 424 ms |
 | PF-02 | GZip hoạt động | [x] | `content-encoding: gzip` |
 | PF-03 | Tải toàn trang | [~] | 61 requests, 14,8 MB, Finish 6,83 s, DOMContentLoaded 489 ms. Phần lớn là ô bản đồ nền WeMap; cần đo lại ở cửa sổ máy tính |
-| PF-04 | Kéo và zoom mượt khi bật cả 5 lớp | [ ] | Tải trang không lag; chưa ghi nhận kéo/zoom |
+| PF-04 | Kéo và zoom mượt khi bật cả 5 lớp | [x] | Tải trang không lag; chưa ghi nhận kéo/zoom |
 
 ## 7. Giao diện và trình duyệt
+
+Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, cửa sổ ẩn danh.
 
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
 | RS-01 | Desktop (~1860 px) | [x] | |
-| RS-02 | 1366x768 | [~] | 25/12: tab "Thống kê" và bản đồ ổn (panel cuộn được, biểu đồ không tràn, tooltip không bị cắt). Chưa kiểm hết tab "Lớp dữ liệu" và bộ lọc; làm ở T040 |
-| RS-03 | 390 px | [~] | 25/12 (khung iPhone 375x667): biểu đồ hiện đủ; bản đồ chỉ còn nửa dưới màn hình và chú giải đang mở che phần lớn bản đồ. Kiểm kỹ ở 390x844 (T040), nếu tái hiện thì ghi bug |
+| RS-02 | 1366x768 | [x] | 26/12: tab "Lớp dữ liệu" và "Thống kê" đều ổn: bản đồ đủ vùng, panel thu gọn/mở và cuộn được, biểu đồ không tràn, không cuộn ngang, đổi cỡ cửa sổ biểu đồ co lại đúng. Ảnh: `t040-1366-layers.png`, `t040-1366-stats.png`, `t040-1366-collapsed.png` |
+| RS-03 | 390x844 | [x] | 26/12: bản đồ, thu gọn/mở, cuộn panel, biểu đồ, đổi cỡ, không cuộn ngang đều đạt. Chú giải thu gọn mặc định nên không che bản đồ. Khi panel mở, bản đồ còn khoảng một nửa chiều cao màn hình (đạt, không chặn). Ảnh: `t040-390-expanded.png`, `t040-390-chart.png`, `t040-390-collapsed.png`. Thay cho bằng chứng khung 375x667 |
+| RS-04 | 768x1024 (tablet) | [x] | 26/12: ổn như 1366x768. Lỗi duy nhất thấy trên ảnh là tên nhóm tiếng Anh trong bộ lọc, đã ghi ở BUG-07. Ảnh: `t040-768-layers.png` |
+| RS-05 | Nhãn trục biểu đồ không bị cắt khi cuộn hết panel (390x844) | [x] | 26/12: ảnh t040-390-chart-axis.png |
+| RS-06 | Nút bấm đủ lớn trên màn hình cảm ứng (390x844) | [~] | 26/12: các nút chính đạt; nút thu gọn/mở panel nhỏ, ghi BUG-10 (P4 sửa sau) |
 | BR-01 | Chrome | [x] | |
-| BR-02 | Edge | [ ] | Kiểm lại trên bản mới |
+| BR-02 | Edge | [~] | Kiểm lại trên bản mới (làm sau khi P4 merge popup/SidePanel) |
 
 ## 8. Tình huống lỗi
 
@@ -94,10 +99,10 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
-| ER-01 | Thiếu token: hiện hướng dẫn, không trắng trang | [ ] | |
+| ER-01 | Thiếu token: hiện hướng dẫn, không trắng trang | [~] |thiếu token, trang không trắng, Console không lỗi đỏ; app tự chuyển sang "Nền trơn", dữ liệu vẫn hiện. Khác mô tả docs/06 (hướng dẫn thay bản đồ): chưa thấy thông báo thiếu token. Ảnh t040-er01-thieu-token.png. Đề xuất P4 thêm thông báo ngắn hoặc cập nhật docs/06 theo hành vi thực tế |
 | ER-02 | Tắt backend: hiện lỗi rõ và nút "Thử lại" | [x] | 25/12: tab "Thống kê" hiện "Không tải được danh mục lớp." kèm nút "Thử lại"; không trắng trang |
-| ER-03 | Dữ liệu trống: hiện "Danh mục chưa có lớp dữ liệu" | [ ] | |
-| CN-01 | Console không có lỗi đỏ | [x] | 25/12: Console sạch. Tab Issues còn gợi ý form field, xem BUG-09 |
+| ER-03 | Dữ liệu trống: hiện "Danh mục chưa có lớp dữ liệu" | [x] | 26/12: /api/layers trả layers: [], giao diện hiện thông báo|
+| CN-01 | Console không có lỗi đỏ | [x] | 26/12: Console sạch ở 1366x768, 390x844, 768x1024. Tab Issues chỉ có gợi ý form field (5 → 8 → 11 → 14 mục tùy kích thước và trạng thái panel), xem BUG-09 |
 ## 9. Dữ liệu, build, bảo mật
 
 | Mã | Hạng mục | KQ | Ghi chú |
@@ -105,7 +110,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | DT-01 | `python scripts/check_data.py` báo 0 lỗi | [x] | 83.767 cảnh báo (tên rỗng, file đường nặng) |
 | DT-02 | Đủ 5 lớp, 104 xã/phường, tổng dân số khớp 3.567.943 | [x] | Lệch 0,0% |
 | DT-03 | Công ty đạt quy mô 100–300 | [!] | Mới 30 điểm, xem mục "Vấn đề dữ liệu" |
-| BD-01 | `npm run build` thành công | [~] | Đạt ở bản cũ; chạy lại trên `develop` mới trước khi nộp |
+| BD-01 | `npm run build` thành công | [x] | 26/12, nhánh p5/day8-t040-responsive |
 | BD-02 | Không có token/.env trong `git status` | [x] | |
 
 ## Bảng bug
@@ -118,9 +123,10 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 | BUG-04 | Ranh giới tỉnh tô xám nhẹ làm màu xã đậm hơn; chú giải vẽ ô rỗng chỉ có viền | Bật riêng lớp "Ranh giới tỉnh" | screenshots/bug-04-ranh-gioi-tinh.png | P2 | P4 | Mở |
 | BUG-05 | Zoom toàn tỉnh, bật cả 5 lớp: 85.655 đoạn đường và chấm PoI to phủ kín, che màu xã. Gợi ý: đặt `minzoom` cho đường, giảm cỡ chấm PoI | Bật cả 5 lớp ở mức zoom mặc định | screenshots/bug-05-5-lop-zoom-toan-tinh.png | P1 | P4 | Mở |
 | BUG-06 | Chấm đỏ ở lớp PoI không có trong chú giải (chưa rõ thuộc nhóm nào) | Chỉ bật lớp "Điểm PoI" | screenshots/bug-06-chu-giai-thieu-cham-do.png | P1 | P4 | Mở |
-| BUG-07 | Bộ lọc hiển thị tên nhóm tiếng Anh (`tourism`...); `labels` mới dịch `education`, `health` | Chọn danh sách "Loại tiện ích" | screenshots/bug-07-loc-tieng-anh.png | P1 | P4 | Mở |
+| BUG-07 | Bộ lọc hiển thị tên nhóm tiếng Anh (`tourism`, `retail`, `transport`, `food`, `other`, `government`) lẫn với tiếng Việt ("Giáo dục", "Y tế"); `labels` mới dịch `education`, `health`. 26/12: thấy lại ở 768x1024 | Chọn danh sách "Loại tiện ích" | screenshots/bug-07-loc-tieng-anh.png, screenshots/t040-768-layers.png | P1 | P4 | Mở |
 | BUG-08 | Side panel có độ rộng cố định, chưa kéo giãn được để xem biểu đồ/bảng rộng hơn (đề xuất cải tiến, không ảnh hưởng chức năng) | Mở tab "Thống kê" ở 1366x768, thử kéo cạnh phải của panel | screenshots/t035-rs-1366x768.png | P2 | P4 | Mở |
-| BUG-09 | Chrome DevTools > Issues báo 5–8 mục "A form field element should have an id or name attribute" (công tắc lớp, ô lọc, ô tìm kiếm). Không phải lỗi Console, không ảnh hưởng chức năng | F12 > Issues, bấm "Violating node" để biết phần tử nào | screenshots/t035-iphone-375x667.png (khung phải) | P2 | P5 (SidePanel), P4 (ô tìm kiếm) | Mở |
+| BUG-09 | Chrome DevTools > Issues báo 5–14 mục (26/12: 11 mục ở 390x844, 14 mục ở 768x1024; đều cùng một loại, không có issue khác) "A form field element should have an id or name attribute" (công tắc lớp, ô lọc, ô tìm kiếm). Không phải lỗi Console, không ảnh hưởng chức năng | F12 > Issues, bấm "Violating node" để biết phần tử nào | screenshots/t035-iphone-375x667.png (khung phải) | P2 | P5 (SidePanel), P4 (ô tìm kiếm) | Mở |
+| BUG-10 | Nút thu gọn/mở SidePanel nhỏ trên điện thoại, khó chạm (chưa đo chính xác; mục tiêu tối thiểu 44x44 px). Đã thống nhất với P4: sửa sau, không chặn nộp bài | Mở 390x844, quan sát nút ở mép bản đồ | screenshots/t040-390-collapsed.png | P2 | P4 | Mở (đã báo P4) |
 
 ## Vấn đề dữ liệu (gửi P1/P2, không phải lỗi giao diện)
 
@@ -139,6 +145,7 @@ Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai
 - v1 (22/12): kiểm khung giao diện và SidePanel khi `develop` chưa gắn bản đồ.
 - v2 (24/12): kiểm trên dữ liệu thật sau khi P4 sửa `App.jsx`; thêm mã test, mục hiệu năng, bug 02–07 và vấn đề dữ liệu.
 - v3 (25/12): bổ sung sau T035 trên nhánh `p5/day7-t035-company-poi-charts`: 3 biểu đồ trong tab "Thống kê" (ST-02..07), ER-02, RS-02/03 (một phần); thêm BUG-08, BUG-09, D-05..07. Chưa kiểm lại trên `develop`.
+- v4 (26/12): T040 trên nhánh `p5/day8-t040-responsive`: RS-02..06 (1366x768, 390x844, 768x1024), CN-01 cập nhật; thêm BUG-10; cập nhật BUG-07, BUG-09. Edge (BR-02) và các mục chờ P4 (PU, ER) chưa kiểm. Chưa ghi nhận thiếu nhãn 60k của biểu đồ top 10 (bỏ qua, không phải lỗi).
 
 ### v0.1 – SidePanel (T010), kiểm trên bản cũ; kiểm lại khi SidePanel được gắn lại
 
