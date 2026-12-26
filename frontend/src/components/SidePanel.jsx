@@ -14,11 +14,11 @@ function total(layers) {
 
 export default function SidePanel({
   collapsed, samples, manifest, geoData, loading, errors, retry,
-  visible, setVisible, metric, setMetric, filter, setFilter,
+  visibleIds, toggleLayer, metric, setMetric, filter, setFilter,
 }) {
   const [stats, setStats] = useState(false)
   const layers = manifest?.layers ?? []
-  const isActive = id => visible[id] !== false && !!geoData[id]
+  const isActive = id => visibleIds.has(id) && !!geoData[id]
   const activeLayers = layers.filter(({ id }) => isActive(id))
 
   return (
@@ -43,14 +43,15 @@ export default function SidePanel({
             {stats ? <strong>{featureCount?.toLocaleString('vi-VN') ?? '–'}</strong> :
               <input type="checkbox" role="switch" aria-label={name} disabled={!geoData[id]}
                 checked={isActive(id)}
-                onChange={event => setVisible({ ...visible, [id]: event.target.checked })} />}
+                onChange={() => toggleLayer(id)} />}
           </div>
           {!stats && id === 'wards' && <select aria-label="Tô màu theo" value={metric} onChange={e => setMetric(e.target.value)}>
+            <option value="basic">Màu cơ bản</option>
             <option value="density">Mật độ dân số</option><option value="population">Dân số</option>
           </select>}
         </div>
       ))}
-      {!stats && !!layers.length && <section>
+      {!stats && filters.some(([id]) => geoData[id]) && <section>
         <h3><Icon name="filter" />Bộ lọc</h3>
         {filters.map(([id, key, title, all]) => geoData[id] && (
           <label key={id}>{title}
