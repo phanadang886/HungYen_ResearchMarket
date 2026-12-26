@@ -1,8 +1,10 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -105,6 +107,29 @@ class BackendApiTestCase(unittest.TestCase):
         self.assertEqual(
             res.headers.get("access-control-allow-origin"), "http://localhost:5173"
         )
+
+    def test_cors_allows_vite_preview_origin(self) -> None:
+        with patch.dict(os.environ, {"CORS_ORIGINS": ""}, clear=False):
+            client = TestClient(create_app(self.data_dir))
+            opt = client.options(
+                "/api/layers",
+                headers={
+                    "Origin": "http://localhost:4173",
+                    "Access-Control-Request-Method": "GET",
+                },
+            )
+            self.assertEqual(opt.status_code, 200)
+            self.assertEqual(
+                opt.headers.get("access-control-allow-origin"), "http://localhost:4173"
+            )
+            get_res = client.get(
+                "/api/layers",
+                headers={"Origin": "http://localhost:4173"},
+            )
+            self.assertEqual(get_res.status_code, 200)
+            self.assertEqual(
+                get_res.headers.get("access-control-allow-origin"), "http://localhost:4173"
+            )
 
 
 if __name__ == "__main__":
