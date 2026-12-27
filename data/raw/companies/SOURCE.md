@@ -1,6 +1,6 @@
 # Nguồn dữ liệu doanh nghiệp và địa điểm cơ sở – T032
 
-## 1. Phạm vi dữ liệu hiện hành
+## 1. Phạm vi dữ liệu T032/T057 (lịch sử)
 
 - Ngày chốt snapshot gốc: 23/12/2026.
 - Cập nhật T057: 25/12/2026 (bản đề xuất thay 7 hồ sơ chưa geocode; cần P5 duyệt).
@@ -94,7 +94,7 @@ Theo `data/processed/companies.geojson` và `data/processed/companies_geocode_re
 Tài liệu này không phụ thuộc vào các file ZIP, backup, manifest, log thử nghiệm hoặc báo cáo audit trung gian đã được dọn khỏi project.
 
 
-## 8. Snapshot hiện hành sau T057 – đối chiếu T062 (25/12/2026)
+## 8. Snapshot trước đợt refresh 27/12/2026 – T057/T062
 
 ### 8.1. Số lượng dữ liệu
 
@@ -146,3 +146,63 @@ Nguồn đối chiếu:
 - `data/raw/companies/companies.csv`
 - `docs/T057_bang_thong_ke_du_lieu_dong.md`
 - `docs/T062_phieu_kiem_tra_cheo_P1.md`
+
+
+## 9. Snapshot hiện hành sau refresh – 27/12/2026
+
+### 9.1. Phạm vi và số lượng dữ liệu
+
+- Bộ dữ liệu hiện hành gồm 240 doanh nghiệp, chi nhánh và địa điểm cơ sở thuộc phạm vi tỉnh Hưng Yên mới.
+- Phân vùng dữ liệu: 120 hồ sơ thuộc khu vực Hưng Yên cũ và 120 hồ sơ thuộc khu vực Thái Bình cũ.
+- Đây là bộ dữ liệu thay thế snapshot 120 trước đó, không phải phép cộng thêm 240 bản ghi vào dữ liệu cũ.
+- Không tự động đưa lại các hồ sơ cũ không xuất hiện trong bộ dữ liệu mới.
+- `companies.csv`: 240 bản ghi, 17 cột.
+- `companies.geojson`: 240 Point features.
+- `companies_geocode_review.csv`: 240 dòng.
+
+### 9.2. Kiểm tra tính toàn vẹn
+
+- `company_id`: 240/240 duy nhất.
+- `tax_code`: 240/240 duy nhất.
+- Các file CSV và GeoJSON được đồng bộ theo `company_id`.
+- Không có bản ghi thiếu mã số thuế, địa chỉ hoặc ward code trong bộ dữ liệu đã chuẩn hóa.
+- 240/240 điểm nằm trong polygon xã/phường tương ứng với `ward_code` khai báo, theo đối chiếu với `data/processed/wards.geojson`.
+
+### 9.3. Trạng thái geocoding
+
+| Trạng thái | Số lượng |
+|---|---:|
+| approximate | 236 |
+| manual | 4 |
+| exact | 0 |
+| failed | 0 |
+| Tổng | 240 |
+
+- Phần lớn tọa độ vẫn ở mức approximate.
+- 4 điểm manual cần đọc ghi chú phương pháp và nguồn tọa độ riêng.
+- Kiểm tra polygon chỉ xác nhận tính nhất quán hành chính, không chứng minh tọa độ là vị trí chính xác của trụ sở, nhà máy hoặc cổng cơ sở.
+
+### 9.4. Phân loại ngành và trạng thái pháp lý
+
+- Hai hồ sơ có trường `sector` trống trong nguồn chuẩn hóa được gán nhãn `Chưa xác định`.
+- Không tự suy đoán ngành nghề khi không có thông tin nguồn.
+- Giá trị `registry_status` không được xem là bằng chứng xác minh pháp lý độc lập cho toàn bộ 240 hồ sơ.
+- Cần đọc `verification_note`, `registry_status_note`, `source_url` và các URL liên quan trên từng hồ sơ khi sử dụng dữ liệu.
+
+### 9.5. Quyết định sử dụng dữ liệu
+
+- Bộ 240 bản ghi là snapshot chính để sử dụng trong project kể từ đợt refresh này.
+- Không append lại toàn bộ 120 bản ghi cũ vào bộ dữ liệu mới.
+- Dữ liệu cũ được giữ phục vụ truy xuất lịch sử và so sánh các snapshot.
+- Khi sử dụng số liệu doanh nghiệp trong dashboard, báo cáo và thuyết trình, cần ghi rõ snapshot 240 doanh nghiệp ngày 27/12/2026.
+- Các báo cáo T032, T050, T057, T062 và những nhiệm vụ liên quan vẫn giữ kết quả lịch sử theo thời điểm thực hiện.
+
+### 9.6. File chính hiện hành
+
+- `data/raw/companies/companies.csv`
+- `data/processed/companies.geojson`
+- `data/processed/companies_geocode_review.csv`
+- `data/processed/wards.geojson`
+- `data/raw/companies/SOURCE.md`
+
+Các trường nguồn, tọa độ, độ chính xác và ghi chú xác minh được bảo toàn theo từng hồ sơ trong bộ dữ liệu.

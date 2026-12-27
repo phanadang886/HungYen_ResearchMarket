@@ -75,8 +75,8 @@ do đó cần cải thiện chất lượng thông tin ngành nghề.
 
 #### Hạn chế dữ liệu
 
-- Roads: 82.281 đối tượng thiếu tên, dung lượng 19,9 MB.
-- PoI: 1.476 đối tượng thiếu tên.
+- Roads: 82.285 đối tượng thiếu tên, dung lượng 19,9 MB.
+- PoI: 1.481 đối tượng thiếu tên.
 - Companies: 69/120 doanh nghiệp chưa phân loại ngành.
 
 #### Minh chứng dashboard
