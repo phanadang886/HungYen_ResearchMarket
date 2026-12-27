@@ -3,7 +3,7 @@
     "code": "33",
     "name": "Hưng Yên"
   },
-  "updatedAt": "2026-12-26T07:03:30Z",
+  "updatedAt": "2026-12-27T07:41:08Z",
   "complete": true,
   "layers": [
     {
@@ -92,7 +92,7 @@
       "geometryTypes": [
         "Point"
       ],
-      "featureCount": 30,
+      "featureCount": 120,
       "fields": [
         "address",
         "address_original",

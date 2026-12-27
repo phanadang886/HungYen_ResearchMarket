@@ -124,3 +124,63 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 - [x] Tắt backend rồi F5: hiện lỗi và nút "Tải lại"
 - [x] Bật lại backend, bấm "Tải lại": hiện đủ lớp
 - [x] Console không có lỗi đỏ khi backend đang chạy
+
+## M2 – T050: Kiểm chứng bổ sung (27/12/2026)
+
+**Người thực hiện:** P5 – Tuấn Anh
+**Branch:** task/T050-m2-report-qa
+
+### 1. Kiểm tra dữ liệu và API
+
+| Hạng mục | Kết quả |
+|---|---|
+| Backend `/api/health` | OK |
+| API `/api/layers` | Đủ 5 lớp |
+| Province | 1 |
+| Wards | 104 |
+| Roads | 85.655 |
+| PoI | 3.345 |
+| Companies | 120 |
+| Check data | 0 lỗi, 83.767 cảnh báo |
+
+### 2. Kiểm tra biểu đồ
+
+| Biểu đồ | Kết quả | Minh chứng |
+|---|---|---|
+| Top 10 dân số | Đã chụp | `t050-top10-population.png` |
+| Công ty theo ngành | Đã chụp | `t050-companies-by-industry-120.png` |
+| PoI theo nhóm | Đã chụp | `t050-poi-by-category.png` |
+
+Cơ cấu 120 doanh nghiệp:
+- Sản xuất: 38 (31,7%).
+- Thương mại: 6 (5,0%).
+- Các nhóm ngành khác: 7 doanh nghiệp.
+- Chưa phân loại: 69 (57,5%).
+
+### 3. Hạn chế dữ liệu
+
+- Roads: 82.281 đối tượng thiếu tên; dung lượng 19,9 MB.
+- PoI: 1.476 đối tượng thiếu tên.
+- Doanh nghiệp: 69/120 chưa phân loại ngành.
+
+Các cảnh báo không làm dữ liệu vi phạm schema.
+
+### 4. Các lỗi P0/P1 còn mở
+
+| Bug | Ưu tiên | Người sửa | Hạn xử lý | Trạng thái |
+|---|---|---|---|---|
+| BUG-03 | P0 | P4 – Minh Quân | Chờ thống nhất | Mở |
+| BUG-05 | P1 | P4 – Minh Quân | Chờ thống nhất | Mở |
+| BUG-06 | P1 | P4 – Minh Quân | Chờ thống nhất | Mở |
+| BUG-07 | P1 | P4 – Minh Quân | Chờ thống nhất | Mở |
+
+### 5. Lưu ý về snapshot dữ liệu
+
+T048 kiểm chứng trên develop tại commit e4871eb
+với 30 doanh nghiệp.
+
+T050 kiểm chứng trên branch task/T050-m2-report-qa
+với 120 doanh nghiệp, kế thừa dữ liệu từ data/p2-dong.
+
+Hai kết quả thuộc hai snapshot khác nhau, không thay thế
+số liệu kiểm chứng lịch sử của T048.

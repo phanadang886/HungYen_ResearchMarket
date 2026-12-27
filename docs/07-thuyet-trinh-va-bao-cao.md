@@ -42,6 +42,55 @@ Gợi ý trình bày:
 
 P1 – Minh Tuấn viết mục dữ liệu nền (mục 2 phần ranh giới, xã/phường, dân số); P2 – Viết Cường viết mục đường/PoI/công ty; P3 – Phan Anh viết mục kiến trúc/cài đặt; P4 – Minh Quân viết mục giao diện/bản đồ; P5 – Tuấn Anh biên tập toàn bộ + kết quả + hạn chế.
 
+### Bổ sung kết quả M2 – snapshot T050 (27/12/2026)
+
+**Người kiểm chứng:** P5 – Tuấn Anh
+**Branch:** `task/T050-m2-report-qa`
+
+#### Kết quả kiểm tra hệ thống
+
+| Hạng mục | Kết quả |
+|---|---|
+| Backend `/api/health` | OK |
+| API `/api/layers` | 5 lớp |
+| Province | 1 |
+| Wards | 104 |
+| Roads | 85.655 |
+| PoI | 3.345 |
+| Companies | 120 |
+| Kiểm tra schema | 0 lỗi, 83.767 cảnh báo |
+
+#### Kết quả thống kê doanh nghiệp
+
+| Nhóm ngành | Số lượng | Tỷ lệ |
+|---|---:|---:|
+| Sản xuất | 38 | 31,7% |
+| Thương mại | 6 | 5,0% |
+| Nhóm ngành khác | 7 | 5,8% |
+| Chưa phân loại | 69 | 57,5% |
+| Tổng | 120 | 100% |
+
+Nhận xét: 57,5% doanh nghiệp chưa phân loại ngành,
+do đó cần cải thiện chất lượng thông tin ngành nghề.
+
+#### Hạn chế dữ liệu
+
+- Roads: 82.281 đối tượng thiếu tên, dung lượng 19,9 MB.
+- PoI: 1.476 đối tượng thiếu tên.
+- Companies: 69/120 doanh nghiệp chưa phân loại ngành.
+
+#### Minh chứng dashboard
+
+- [Top 10 dân số](screenshots/t050-top10-population.png)
+- [Công ty theo ngành](screenshots/t050-companies-by-industry-120.png)
+- [PoI theo nhóm](screenshots/t050-poi-by-category.png)
+
+**Lưu ý snapshot:** T048 kiểm chứng trên develop với
+30 doanh nghiệp. T050 kiểm chứng trên branch riêng với
+120 doanh nghiệp. Hai mốc được ghi nhận độc lập;
+không thay thế số liệu lịch sử T048.
+
+
 ## Demo M1
 
 **60 giây · P4 thao tác.** [Chạy BE và FE](../README.md#bắt-đầu-nhanh), mở [M1](http://127.0.0.1:5173/?preview=m1) trên **Nền trơn**. Mở **Chú giải** nếu đang thu gọn. Nếu cần chuyển sang demo đầy đủ, mở [trang 5 lớp](http://127.0.0.1:5173/) ở tab riêng.
@@ -68,8 +117,8 @@ Nguồn để ghi dưới ảnh: [dữ liệu xã/phường](../data/processed/w
 | 0:00–0:30 | P4 – Minh Quân | Mở [bản đầy đủ](http://127.0.0.1:5173/). Giới thiệu: Đây là dashboard nghiên cứu thị trường tỉnh Hưng Yên, tích hợp bản đồ và các nhóm dữ liệu địa giới, dân số, đường giao thông, PoI và doanh nghiệp. Dữ liệu được tổ chức qua GeoJSON và cung cấp cho giao diện thông qua FastAPI. |
 | 0:30–1:30 | P1 – Minh Tuấn | Chuyển sang tab "Lớp dữ liệu". Bật/tắt lớp ranh giới tỉnh và xã/phường. Giới thiệu 104 xã/phường, cách thể hiện mật độ dân số bằng thang màu trên bản đồ. Nêu nguồn và năm dữ liệu dân số theo chú thích trên dashboard. |
 | 1:30–2:30 | P2 – Viết Cường | Giới thiệu lớp đường giao thông và lớp PoI. Bật/tắt từng lớp để quan sát sự phân bố trên bản đồ. Nêu số lượng 85.655 đoạn đường và 3.345 điểm PoI. Giới thiệu các nhóm PoI như bán lẻ, giáo dục, giao thông, y tế và du lịch. |
-| 2:30–3:30 | P2 – Viết Cường | Giới thiệu lớp doanh nghiệp và dữ liệu phân loại theo ngành. Trình bày số liệu 30 doanh nghiệp trên phiên bản dashboard hiện tại, đồng thời giải thích đây là mẫu dữ liệu đang hiển thị. Không click vào điểm doanh nghiệp để trình diễn popup khi chức năng này chưa hoàn thiện. |
-| 3:30–4:40 | P5 – Tuấn Anh | Chuyển sang tab "Thống kê". Giới thiệu lần lượt 3 biểu đồ: Top 10 xã/phường đông dân nhất, cơ cấu công ty theo ngành và PoI theo nhóm. Nêu một số nhận xét: Phường Trần Lãm đứng đầu biểu đồ dân số với 92.136 người; nhóm "Khác" có 1.145 PoI; nhóm thương mại có 6 doanh nghiệp trong mẫu 30 doanh nghiệp. |
+| 2:30–3:30 | P2 – Viết Cường | Giới thiệu lớp doanh nghiệp và dữ liệu phân loại theo ngành. Trên snapshot T050, dashboard hiển thị 120 doanh nghiệp. Nêu rõ đây là phiên bản dữ liệu đang kiểm chứng. |
+| 3:30–4:40 | P5 – Tuấn Anh | Giới thiệu 3 biểu đồ: Top 10 dân số, công ty theo ngành và PoI theo nhóm. Nhấn mạnh sản xuất có 38 doanh nghiệp, thương mại có 6 và 69 doanh nghiệp chưa phân loại ngành trong snapshot T050. |
 | 4:40–5:30 | P3 – Phan Anh | Giới thiệu ngắn kiến trúc hệ thống: giao diện React, Backend FastAPI và dữ liệu GeoJSON. Giải thích luồng trao đổi dữ liệu giữa giao diện và API. Chỉ trình diễn tìm kiếm địa điểm hoặc chức năng chỉ đường nếu đã kiểm thử thành công trước buổi demo. |
 | 5:30–6:30 | P5 – Tuấn Anh | Tổng kết kết quả: hệ thống đã tích hợp dữ liệu địa giới, dân số, giao thông, PoI và doanh nghiệp; hỗ trợ trực quan hóa bản đồ và biểu đồ thống kê. Nêu hạn chế về độ chính xác tọa độ doanh nghiệp, dữ liệu mẫu và các chức năng popup đang tiếp tục hoàn thiện. Trình bày hướng phát triển và cảm ơn. |
 
@@ -79,7 +128,7 @@ Nguồn để ghi dưới ảnh: [dữ liệu xã/phường](../data/processed/w
 - Chuẩn bị sẵn 1 tab mở bản đồ, 1 tab mở video demo và 1 thư mục chứa ảnh chụp màn hình.
 - Không thao tác quá nhanh; mỗi thao tác cần được giới thiệu rõ ràng.
 - Không trình diễn chức năng popup khi BUG-03 chưa được xác nhận sửa.
-- Không khẳng định số liệu 30 doanh nghiệp là bộ dữ liệu cuối cùng cho đến khi P2 xác nhận thống nhất với bộ dữ liệu doanh nghiệp.
+- Phải ghi rõ snapshot khi trình bày số liệu doanh nghiệp: T048 trên develop có 30 doanh nghiệp; T050 trên branch kiểm chứng có 120 doanh nghiệp. Không tự coi 120 là bộ dữ liệu cuối cùng trước khi nhóm xác nhận tích hợp.
 - Chỉ trình diễn tìm kiếm địa điểm, WeGeocoder hoặc chỉ đường sau khi đã kiểm thử thực tế.
 - Chuẩn bị phần trình bày thay thế nếu một tính năng không hoạt động.
 - Mỗi thành viên cần tập luyện và bấm giờ ít nhất 2 lần (Ngày 15, Ngày 18).
