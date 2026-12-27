@@ -65,19 +65,25 @@ Nguồn để ghi dưới ảnh: [dữ liệu xã/phường](../data/processed/w
 
 | Thời gian | Người | Thao tác / lời nói |
 |---|---|---|
-| 0:00–0:30 | P4 – Minh Quân | Mở [bản đầy đủ](http://127.0.0.1:5173/). Giới thiệu: dashboard bản đồ tỉnh Hưng Yên, 6 nhóm dữ liệu, nguồn từ GeoJSON qua FastAPI. |
-| 0:30–1:30 | P1 – Minh Tuấn | Chỉ bật ranh giới và xã/phường. Rê chuột lên một xã để xem tên, dân số, mật độ và năm. Giải thích thang màu, nêu tổng số xã/phường và nguồn dân số. |
-| 1:30–2:30 | P2 – Viết Cường | Bật lớp đường: phân biệt đường chính với ngõ/ngách. Bật lớp PoI, lọc ví dụ "education" hoặc "health". Nêu tổng số điểm. |
-| 2:30–3:30 | P2 – Viết Cường | Bật lớp công ty; lọc theo ngành; click 1 công ty xem địa chỉ, trạng thái geocode. Nêu số công ty, tỷ lệ geocode thành công. |
-| 3:30–4:30 | P5 – Tuấn Anh | Chỉ vào panel: biểu đồ dân số theo xã (top 10), biểu đồ cơ cấu ngành; giải thích 1 nhận xét thống kê. |
-| 4:30–5:30 | P3 – Phan Anh | (Nếu kịp) dùng ô tìm kiếm WeGeocoder hoặc chỉ đường; giải thích ngắn kiến trúc + token bảo mật. |
-| 5:30–6:30 | P5 – Tuấn Anh | Tóm tắt hạn chế + hướng phát triển; cảm ơn. |
+| 0:00–0:30 | P4 – Minh Quân | Mở [bản đầy đủ](http://127.0.0.1:5173/). Giới thiệu: Đây là dashboard nghiên cứu thị trường tỉnh Hưng Yên, tích hợp bản đồ và các nhóm dữ liệu địa giới, dân số, đường giao thông, PoI và doanh nghiệp. Dữ liệu được tổ chức qua GeoJSON và cung cấp cho giao diện thông qua FastAPI. |
+| 0:30–1:30 | P1 – Minh Tuấn | Chuyển sang tab "Lớp dữ liệu". Bật/tắt lớp ranh giới tỉnh và xã/phường. Giới thiệu 104 xã/phường, cách thể hiện mật độ dân số bằng thang màu trên bản đồ. Nêu nguồn và năm dữ liệu dân số theo chú thích trên dashboard. |
+| 1:30–2:30 | P2 – Viết Cường | Giới thiệu lớp đường giao thông và lớp PoI. Bật/tắt từng lớp để quan sát sự phân bố trên bản đồ. Nêu số lượng 85.655 đoạn đường và 3.345 điểm PoI. Giới thiệu các nhóm PoI như bán lẻ, giáo dục, giao thông, y tế và du lịch. |
+| 2:30–3:30 | P2 – Viết Cường | Giới thiệu lớp doanh nghiệp và dữ liệu phân loại theo ngành. Trình bày số liệu 30 doanh nghiệp trên phiên bản dashboard hiện tại, đồng thời giải thích đây là mẫu dữ liệu đang hiển thị. Không click vào điểm doanh nghiệp để trình diễn popup khi chức năng này chưa hoàn thiện. |
+| 3:30–4:40 | P5 – Tuấn Anh | Chuyển sang tab "Thống kê". Giới thiệu lần lượt 3 biểu đồ: Top 10 xã/phường đông dân nhất, cơ cấu công ty theo ngành và PoI theo nhóm. Nêu một số nhận xét: Phường Trần Lãm đứng đầu biểu đồ dân số với 92.136 người; nhóm "Khác" có 1.145 PoI; nhóm thương mại có 6 doanh nghiệp trong mẫu 30 doanh nghiệp. |
+| 4:40–5:30 | P3 – Phan Anh | Giới thiệu ngắn kiến trúc hệ thống: giao diện React, Backend FastAPI và dữ liệu GeoJSON. Giải thích luồng trao đổi dữ liệu giữa giao diện và API. Chỉ trình diễn tìm kiếm địa điểm hoặc chức năng chỉ đường nếu đã kiểm thử thành công trước buổi demo. |
+| 5:30–6:30 | P5 – Tuấn Anh | Tổng kết kết quả: hệ thống đã tích hợp dữ liệu địa giới, dân số, giao thông, PoI và doanh nghiệp; hỗ trợ trực quan hóa bản đồ và biểu đồ thống kê. Nêu hạn chế về độ chính xác tọa độ doanh nghiệp, dữ liệu mẫu và các chức năng popup đang tiếp tục hoàn thiện. Trình bày hướng phát triển và cảm ơn. |
 
-Quy tắc demo:
-- **Luôn có thứ tự dự phòng:** nếu mạng lỗi → mở video demo đã quay; nếu máy lỗi → dùng ảnh chụp trong slide.
-- Chuẩn bị sẵn 1 tab mở sẵn bản đồ, 1 tab mở video, 1 thư mục ảnh chụp.
-- Không bấm quá nhanh; mỗi thao tác nói rõ đang làm gì.
-- Tập bấm giờ ít nhất 2 lần (Ngày 15, Ngày 18).
+### Quy tắc demo
+
+- Luôn chuẩn bị phương án dự phòng: nếu mạng lỗi thì mở video demo đã quay; nếu máy gặp sự cố thì sử dụng ảnh chụp trong slide.
+- Chuẩn bị sẵn 1 tab mở bản đồ, 1 tab mở video demo và 1 thư mục chứa ảnh chụp màn hình.
+- Không thao tác quá nhanh; mỗi thao tác cần được giới thiệu rõ ràng.
+- Không trình diễn chức năng popup khi BUG-03 chưa được xác nhận sửa.
+- Không khẳng định số liệu 30 doanh nghiệp là bộ dữ liệu cuối cùng cho đến khi P2 xác nhận thống nhất với bộ dữ liệu doanh nghiệp.
+- Chỉ trình diễn tìm kiếm địa điểm, WeGeocoder hoặc chỉ đường sau khi đã kiểm thử thực tế.
+- Chuẩn bị phần trình bày thay thế nếu một tính năng không hoạt động.
+- Mỗi thành viên cần tập luyện và bấm giờ ít nhất 2 lần (Ngày 15, Ngày 18).
+- Tổng thời lượng mục tiêu: khoảng 6 phút 30 giây, không vượt quá 7 phút.
 
 ## 4. Câu hỏi thường gặp và gợi ý trả lời
 
