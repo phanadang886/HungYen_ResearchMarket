@@ -4,6 +4,9 @@ import Icon from './components/Icon.jsx'
 import SidePanel from './components/SidePanel.jsx'
 
 const samples = import.meta.env.MODE === 'samples'
+const preview = new URLSearchParams(window.location.search).get('preview')
+const boundaries = preview === 'boundaries' || preview === 'm1'
+const previewLabel = preview === 'm1' ? 'Demo M1 · Dân số' : 'Xem trước · Địa giới'
 const base = samples ? '' : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 async function fetchJson(path, signal) {
@@ -15,6 +18,7 @@ async function fetchJson(path, signal) {
 export function useLayers() {
   const [attempt, setAttempt] = useState(0)
   const [manifest, setManifest] = useState(null)
+  const [visibleIds, setVisibleIds] = useState(null)
   const [geoData, setGeoData] = useState({})
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(true)
@@ -31,8 +35,10 @@ export function useLayers() {
         const catalog = await fetchJson('/api/layers', signal)
         if (!Array.isArray(catalog?.layers)) throw new Error('Danh mục không hợp lệ')
         if (signal.aborted) return
-        setManifest(catalog)
-        await Promise.all(catalog.layers.map(async ({ id, url, name }) => {
+        const layers = boundaries ? catalog.layers.filter(l => ['province', 'wards'].includes(l.id)) : catalog.layers
+        setManifest({ ...catalog, layers })
+        setVisibleIds(current => current ?? new Set(layers.map(layer => layer.id)))
+        await Promise.all(layers.map(async ({ id, url, name }) => {
           try {
             const data = await fetchJson(url, signal)
             if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
@@ -53,13 +59,20 @@ export function useLayers() {
     return () => controller.abort()
   }, [attempt])
 
-  return { manifest, geoData, loading, errors, retry: () => setAttempt(n => n + 1) }
+  function toggleLayer(id) {
+    setVisibleIds(current => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  return { manifest, geoData, visibleIds, toggleLayer, loading, errors, retry: () => setAttempt(n => n + 1) }
 }
 
 export default function App() {
-  const { manifest, geoData, loading, errors, retry } = useLayers()
-  const [visible, setVisible] = useState({})
-  const [metric, setMetric] = useState('density')
+  const { manifest, geoData, visibleIds, toggleLayer, loading, errors, retry } = useLayers()
+  const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
   const [filter, setFilter] = useState({})
   const [collapsed, setCollapsed] = useState(false)
   const [query, setQuery] = useState('')
@@ -87,20 +100,25 @@ export default function App() {
             {!results.length && <p>Không có kết quả</p>}
           </div>}
         </div>
-        <span className="dataset">{samples ? 'Hưng Yên · Demo' : manifest?.province?.name}</span>
+        <span className="dataset">{boundaries ? previewLabel : samples ? 'Hưng Yên · Demo' : manifest?.province?.name}</span>
         <button className="help" onClick={() => document.getElementById('help').showModal()}><Icon name="help" /> Hướng dẫn</button>
-        <dialog id="help"><h2>Hướng dẫn</h2><p>Bật hoặc tắt từng lớp ở bảng bên trái. Tìm tên địa điểm để đưa bản đồ đến vị trí đó. Dùng nút định vị để xem lại toàn tỉnh.</p><form method="dialog"><button>Đóng</button></form></dialog>
+        <dialog id="help"><h2>Hướng dẫn</h2>
+          <p>Bật hoặc tắt từng lớp ở bảng bên trái. Chọn mật độ hoặc dân số để đổi thang màu, rồi rê chuột lên xã/phường để xem số liệu.</p>
+          <p>Tìm tên địa điểm để phóng to. Bấm ⌖ để xem lại toàn tỉnh.</p>
+          <form method="dialog"><button>Đóng</button></form>
+        </dialog>
       </header>
       <main className={collapsed ? 'collapsed' : ''}>
         <SidePanel
           collapsed={collapsed}
           samples={samples}
           {...{ manifest, geoData, loading, errors, retry }}
-          {...{ visible, setVisible, metric, setMetric, filter, setFilter }}
+          {...{ visibleIds, toggleLayer, metric, setMetric, filter, setFilter }}
         />
         <div className="map-wrap">
           <button className="collapse" aria-label={collapsed ? 'Mở bảng lớp' : 'Thu gọn bảng lớp'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? '›' : '‹'}</button>
-          <MapView {...{ layers, geoData, visible, metric, filter, target }} />
+          <MapView {...{ layers, geoData, visibleIds, metric, filter, target, boundaries }}
+            onResetTarget={() => setTarget(null)} />
         </div>
       </main>
     </div>

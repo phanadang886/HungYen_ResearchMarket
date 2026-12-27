@@ -40,34 +40,33 @@ Chi tiết: [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md).
 
 ## Bắt đầu nhanh
 
-Yêu cầu: Node.js >= 20, Python >= 3.11, Git, VS Code (khuyến nghị).
+Mở **hai terminal PowerShell** tại thư mục gốc repo trên nhánh có M1. Cần Python ≥ 3.11, Node.js 20.19+ thuộc dòng 20 hoặc ≥ 22.12 và npm. Kiểm tra nhánh bằng `git branch --show-current`.
 
 ### 1. Backend
 
 ```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-uvicorn app.main:app --reload --port 8000
+Set-Location backend
+# Lần đầu hoặc khi requirements.txt thay đổi:
+if (-not (Test-Path .\.venv\Scripts\python.exe)) { python -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Mỗi lần chạy:
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Kiểm tra: mở `http://localhost:8000/api/health` thấy `{"status":"ok"}`.
+Giữ terminal này mở. [Health](http://127.0.0.1:8000/api/health) phải trả `{"status":"ok"}`. [Danh mục lớp](http://127.0.0.1:8000/api/layers) phải có `province` và `wards`. Nếu đã cấu hình dữ liệu mẫu, đặt `DATA_DIR=data/processed` trong `backend/.env` rồi khởi động lại backend.
 
 ### 2. Frontend
 
 ```powershell
-cd frontend
-npm install
-Copy-Item .env.example .env
-# Mở frontend/.env, điền VITE_WEMAP_TOKEN do P3 (Phan Anh) cấp
-npm run dev
+Set-Location frontend
+npm.cmd ci                    # Lần đầu hoặc khi package-lock.json thay đổi
+npm.cmd run build             # Kiểm tra bản build trước demo, đầu ra: dist/
+npm.cmd run dev -- --strictPort
 ```
 
-Mở `http://localhost:5173`.
+Mở **[M1 · Bản đồ dân số](http://127.0.0.1:5173/?preview=m1)**. Đợi **2/2 đang bật**, rê chuột lên một xã, chuyển **Mật độ dân số → Dân số**, sau đó thử từng công tắc. Mở **Chú giải** nếu đang thu gọn. Dừng hai terminal bằng `Ctrl+C`. Lần sau chỉ cần chạy lệnh Uvicorn và `npm.cmd run dev -- --strictPort` trong hai thư mục tương ứng.
 
-> Nếu chưa có token, bản đồ sẽ hiện hướng dẫn thay cho bản đồ. Không commit file `.env`.
+> Nếu cần nền WeMap, đặt `VITE_WEMAP_TOKEN` do P3 cấp trong `frontend/.env` và khởi động lại Vite. Nếu đã có `.env`, kiểm tra `VITE_API_BASE_URL=http://localhost:8000`. Không đưa token vào tài liệu, ảnh hoặc Git.
 
 ### 3. Kiểm tra dữ liệu, bảo mật và smoke test
 

@@ -1,41 +1,26 @@
-# QA Checklist – Bản đồ Hưng Yên (v4)
 
-- Người kiểm: P5 – Tuấn Anh
-- Ngày kiểm: 24/12/2026 (bổ sung 25/12/2026 cho T035, 26/12/2026 cho T040)
-- Bản kiểm: `develop` sau khi P4 sửa `App.jsx` (commit: 32dbfcc); các dòng ghi "25/12" kiểm trên nhánh `p5/day7-t035-company-poi-charts` (commit: e885914); các dòng ghi "26/12" kiểm trên nhánh `p5/day8-t040-responsive` (commit: [điền hash])
-- Dữ liệu: `data/processed` (104 xã/phường, 85.655 đoạn đường, 3.345 PoI, 30 công ty)
-- Trình duyệt chính: Chrome
 
-Cách dùng: `[ ]` chưa kiểm | `[x]` đạt | `[~]` đạt một phần hoặc kiểm chưa đủ | `[!]` lỗi (ghi vào Bảng bug).
+## M1 · T024 — 26/12/2026
 
-Mức bug: **P0** làm hỏng chức năng bắt buộc của đề | **P1** sai nhưng vẫn demo được | **P2** thẩm mỹ, lỗi nhỏ.
+Nhánh `feat/p4-map-ui` · [Cách chạy](../README.md#bắt-đầu-nhanh) · [Mở demo](http://127.0.0.1:5173/?preview=m1) · [Kịch bản 60 giây](07-thuyet-trinh-va-bao-cao.md#demo-m1)
+
+**Kết quả:** demo được trên **Nền trơn**. Dữ liệu thật: 1 tỉnh, 104 xã/phường, tổng 3.567.943 người năm 2025 theo GeoJSON. Chưa xác nhận khớp địa giới ở ven biển. Không dùng nền WeMap làm điều kiện để chạy M1.
+
+| Ca kiểm tra | Thao tác và kết quả quan sát | Kết quả |
+|---|---|---|
+| API và khung nhìn | Health trả `ok`. Hai tệp `/data/province.geojson`, `/data/wards.geojson` trả 200, khớp dữ liệu trong `data/processed`. Mở trang thấy trọn tỉnh; tìm Nam Cường rồi bấm ⌖ trở về toàn tỉnh. | [x] |
+| Mật độ | [5 màu xanh](screenshots/m1-density.png), ngưỡng 1.000 / 1.300 / 1.600 / 2.000 người/km². Đối chiếu dữ liệu theo thứ tự nhạt → đậm: 10 / 41 / 28 / 14 / 11 xã, phường. | [x] |
+| Dân số | [Đổi sang Dân số](screenshots/m1-population.png): ngưỡng 10.000 / 20.000 / 30.000 / 50.000 người. Số đơn vị theo từng khoảng: 0 / 11 / 35 / 49 / 9. Không có xã dưới 10.000 người trong bộ này. | [x] |
+| Popup | Rê chuột lên [xã Diên Hà](screenshots/m1-popup.png) (12619): 40.167 người, 1.471,3 người/km², năm 2025, không hiện nguồn. Ra khỏi vùng hoặc tắt lớp xã thì popup biến mất. | [x] |
+| Công tắc | Thử lần lượt cả hai → [chỉ tỉnh](screenshots/m1-province.png) → tắt hết → chỉ xã → cả hai. Bộ đếm 2/2 → 1/2 → 0/2 → 1/2 → 2/2; không tải lại GeoJSON. Trang chính kiểm riêng từng công tắc trong 5 lớp. | [x] |
+| Dữ liệu thiếu | 104 đơn vị thật đều đủ hai chỉ số. Dùng phản hồi giả lập trong trình duyệt: `population=null` cho màu xám và “Chưa có dữ liệu”, `density=0` vẫn xanh nhạt và ghi 0 người/km². Không sửa dữ liệu gốc. | [x] |
+| Trình duyệt | Chrome và Edge, 1366×768: nền trơn, popup và chú giải hoạt động. Edge 390×844: kiểm bố cục, không tràn ngang; chưa thử thao tác chạm trên máy thật. | [x] |
+| Build | Node 24.14.1, npm 11.11.0. `npm run build` thành công; thử thêm `npm ci` và build sạch không có `.env`, mở được M1 và popup. Vite cảnh báo JS > 500 kB sau minify, không chặn build. | [x] |
+
+Các mục bên dưới là checklist toàn dự án. Kết quả M1 không thay thế kiểm thử các lớp khác.
 
 ## 1. Bản đồ
 
-| Mã | Hạng mục | KQ | Ghi chú |
-|---|---|---|---|
-| MP-01 | Bản đồ WeMap hiển thị | [x] | |
-| MP-02 | Mở trang đúng khu vực Hưng Yên | [x] | Chưa rõ P4 dùng `fitBounds` hay `VITE_MAP_CENTER` |
-| MP-03 | Nút định vị ("Về toàn tỉnh") đưa bản đồ về toàn tỉnh | [x] | Zoom vào một xã rồi bấm nút để thử |
-| MP-04 | Đổi bản đồ nền, các lớp dữ liệu vẫn còn | [~] | Đạt trên dữ liệu mẫu; chưa thử trên dữ liệu thật |
-
-## 2. Lớp dữ liệu và chú giải
-
-| Mã | Hạng mục | KQ | Ghi chú |
-|---|---|---|---|
-| LY-01 | Bật/tắt từng lớp độc lập | [x] | |
-| LY-02 | Bộ đếm "x/5 đang bật" đổi đúng | [x] | |
-| LY-03 | Lớp ranh giới tỉnh hiển thị đúng | [!] | BUG-04: tô xám, chú giải vẽ ô rỗng |
-| LG-01 | Chú giải đúng từng lớp | [x] | |
-| LG-02 | Xã thiếu dân số có màu xám riêng | [ ] | Dữ liệu thật đủ 104/104 xã nên không test được |
-| LG-03 | Tắt lớp thì mục chú giải của lớp đó ẩn theo | [x] | |
-| LG-04 | Thu gọn / mở chú giải | [x] | |
-| LG-05 | Chú giải có đủ mọi màu đang hiện trên bản đồ | [!] | BUG-06: chấm đỏ ở lớp PoI không có trong chú giải |
-| MT-01 | Đổi "Mật độ dân số" ↔ "Dân số", chú giải đổi theo | [x] | |
-| MT-02 | Dải màu phù hợp dữ liệu thật | [x] | Ngưỡng cố định (1.000–2.000 người/km²; 10.000–50.000 người) nhưng vẫn ra nhiều mức màu; ghi cách chọn ngưỡng vào báo cáo |
-| MT-03 | Bật cả 5 lớp ở mức zoom toàn tỉnh vẫn đọc được | [!] | BUG-05: đường và PoI phủ kín, che màu xã |
-
-## 3. Popup
 
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
@@ -130,24 +115,7 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 
 ## Vấn đề dữ liệu (gửi P1/P2, không phải lỗi giao diện)
 
-| ID | Nội dung | Người nhận |
-|---|---|---|
-| D-01 | Công ty: 30 điểm, 100% `approximate`, 15 điểm trống ngành; qua ảnh bản đồ chưa thấy điểm nào ở phía đông nam (khu Thái Bình cũ) | P2 – Viết Cường |
-| D-02 | Ngõ/ngách chiếm 91,7% số đoạn: xác nhận cách tính, nói rõ trong báo cáo | P2 – Viết Cường |
-| D-03 | Dân số đủ 104/104 xã/phường (năm 2025): ghi rõ nguồn và ngày hiệu lực vào `SOURCE.md`.  Biểu đồ top 10 đang ghi nguồn "sapnhap.bando.com.vn (Nghị quyết số 1666/NQ-UBTVQH15), năm 2025": xác nhận tên nguồn | P1 – Minh Tuấn |
-| D-04 | Đề án 36 phường: chưa thấy nghị quyết thông qua; xác nhận lại trước khi nộp | P1 – Minh Tuấn |
-| D-05 | Ngành công ty: 15/30 trống; tên ngành lẫn "Dịch vụ", "Dịch vụ lưu trú", "Dịch vụ bảo vệ", "Môi trường". Thống nhất theo gợi ý `docs/03` (Thương mại, Sản xuất, Xây dựng, CNTT, Vận tải, Khác)? | P2 – Viết Cường |
-| D-06 | PoI nhóm "Khác" = 1.145 điểm (34,2%). 8 loại đứng đầu cộng 826 điểm (~72%): sân thể thao 254, nơi thờ tự 222, công viên 117, nhà văn hóa 76, ghế đá 52, bể bơi 38, sân chơi 35, nhà vệ sinh 32. Đề xuất giữ schema, ghi vào mục Hạn chế của báo cáo | P2 – Viết Cường |
-| D-07 | Nguồn công ty gồm "Thư viện Pháp luật – Tra cứu mã số thuế (nguồn tham khảo, 21/12/2026)": xác nhận cách ghi nguồn trong báo cáo | P2 – Viết Cường |
 
-## Lịch sử
-
-- v1 (22/12): kiểm khung giao diện và SidePanel khi `develop` chưa gắn bản đồ.
-- v2 (24/12): kiểm trên dữ liệu thật sau khi P4 sửa `App.jsx`; thêm mã test, mục hiệu năng, bug 02–07 và vấn đề dữ liệu.
-- v3 (25/12): bổ sung sau T035 trên nhánh `p5/day7-t035-company-poi-charts`: 3 biểu đồ trong tab "Thống kê" (ST-02..07), ER-02, RS-02/03 (một phần); thêm BUG-08, BUG-09, D-05..07. Chưa kiểm lại trên `develop`.
-- v4 (26/12): T040 trên nhánh `p5/day8-t040-responsive`: RS-02..06 (1366x768, 390x844, 768x1024), CN-01 cập nhật; thêm BUG-10; cập nhật BUG-07, BUG-09. Edge (BR-02) và các mục chờ P4 (PU, ER) chưa kiểm. Chưa ghi nhận thiếu nhãn 60k của biểu đồ top 10 (bỏ qua, không phải lỗi).
-
-### v0.1 – SidePanel (T010), kiểm trên bản cũ; kiểm lại khi SidePanel được gắn lại
 
 - [x] Hiện đủ 5 lớp từ /api/layers
 - [x] Tổng số bằng tổng featureCount trong manifest

@@ -10,10 +10,36 @@ export const sourceId = id => `src-${id}`
 export const layerId = id => `layer-${id}`
 
 const colors = ['#bfdbfe', '#93c5fd', '#60a5fa', '#357dea', '#1d4eb7']
+const noDataColor = '#969da7'
+const noData = 'Chưa có dữ liệu'
 const breaks = { density: [1000, 1300, 1600, 2000], population: [10000, 20000, 30000, 50000] }
 
 function wardColor(metric) {
-  return ['step', ['get', metric], colors[0], ...breaks[metric].flatMap((n, i) => [n, colors[i + 1]])]
+  if (metric === 'basic') return '#57bdb4'
+  const value = ['get', metric]
+  return ['case', ['==', ['typeof', value], 'number'],
+    ['step', ['number', value], colors[0], ...breaks[metric].flatMap((n, i) => [n, colors[i + 1]])],
+    noDataColor]
+}
+
+function wardDetails({ name, population, density, population_year }) {
+  const content = document.createElement('div')
+  const format = (value, unit) => Number.isFinite(value) ? value.toLocaleString('vi-VN') + ' ' + unit : noData
+  const title = document.createElement('strong')
+  title.textContent = name
+  content.append(title)
+  for (const [label, value] of [
+    ['Dân số', format(population, 'người')],
+    ['Mật độ', format(density, 'người/km²')],
+    ['Năm', population_year ?? noData],
+  ]) {
+    const row = document.createElement('div')
+    const number = document.createElement('b')
+    number.textContent = value
+    row.append(label, number)
+    content.append(row)
+  }
+  return content
 }
 
 function paintFor(id, metric) {
@@ -28,8 +54,9 @@ function paintFor(id, metric) {
 }
 
 // Duyệt ngược để giữ thứ tự vẽ trong manifest dù các file tải xong khác lúc.
-export function syncLayers(map, layers, geoData, visible, metric, filter) {
-  let before
+export function syncLayers(map, layers, geoData, visibleIds, metric, filter) {
+  const outline = 'province-outline'
+  let before = map.getLayer(outline) ? outline : undefined
   for (const { id, mapLayerType } of [...layers].reverse()) {
     if (!geoData[id]) continue
     const source = sourceId(id)
@@ -38,8 +65,16 @@ export function syncLayers(map, layers, geoData, visible, metric, filter) {
     if (!map.getLayer(layer)) {
       map.addLayer({ id: layer, source, type: mapLayerType, paint: paintFor(id, metric) }, before)
     }
-    map.setLayoutProperty(layer, 'visibility', visible[id] === false ? 'none' : 'visible')
+    const visibility = visibleIds.has(id) ? 'visible' : 'none'
+    map.setLayoutProperty(layer, 'visibility', visibility)
     if (id === 'wards') map.setPaintProperty(layer, 'fill-color', wardColor(metric))
+    if (id === 'province') {
+      if (!map.getLayer(outline)) {
+        map.addLayer({ id: outline, source, type: 'line', layout: { 'line-join': 'round' },
+          paint: { 'line-color': '#193c74', 'line-width': 2.5 } })
+      }
+      map.setLayoutProperty(outline, 'visibility', visibility)
+    }
     const key = { pois: 'category', companies: 'sector' }[id]
     if (key) map.setFilter(layer, filter[id] ? ['==', ['get', key], filter[id]] : null)
     before = layer
@@ -47,6 +82,7 @@ export function syncLayers(map, layers, geoData, visible, metric, filter) {
 }
 
 export function removeLayer(map, id) {
+  if (id === 'province' && map.getLayer('province-outline')) map.removeLayer('province-outline')
   if (map.getLayer(layerId(id))) map.removeLayer(layerId(id))
   if (map.getSource(sourceId(id))) map.removeSource(sourceId(id))
 }
@@ -64,12 +100,12 @@ function fit(map, features) {
   if (!bounds.isEmpty()) map.fitBounds(bounds, { padding, maxZoom: 16, duration: 0 })
 }
 
-export default function MapView({ layers, geoData, visible, metric, filter, target }) {
+export default function MapView({ layers, geoData, visibleIds, metric, filter, target, boundaries, onResetTarget }) {
   const container = useRef(null)
   const [legendOpen, setLegendOpen] = useState(() => window.matchMedia('(min-width: 1100px) and (min-height: 650px)').matches)
   const managed = useRef([])
   const [map, setMap] = useState(null)
-  const [plain, setPlain] = useState(!TOKEN)
+  const [plain, setPlain] = useState(boundaries || !TOKEN)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -85,7 +121,9 @@ export default function MapView({ layers, geoData, visible, metric, filter, targ
       setError('Không thể khởi tạo bản đồ. Kiểm tra WebGL trên trình duyệt.')
       return
     }
-    instance.once('load', () => setMap(instance))
+    const ready = () => setMap(instance)
+    instance.once('style.load', ready)
+    instance.once('load', ready)
     instance.on('error', () => setError('Không tải được một phần bản đồ.'))
     const observer = new ResizeObserver(() => instance.resize())
     observer.observe(container.current)
@@ -95,7 +133,7 @@ export default function MapView({ layers, geoData, visible, metric, filter, targ
       instance.remove()
       setMap(null)
     }
-  }, [plain])
+  }, [plain, boundaries])
 
   useEffect(() => {
     if (!map) return
@@ -103,8 +141,45 @@ export default function MapView({ layers, geoData, visible, metric, filter, targ
       if (!geoData[id]) removeLayer(map, id)
     }
     managed.current = Object.keys(geoData)
-    syncLayers(map, layers, geoData, visible, metric, filter)
-  }, [map, layers, geoData, visible, metric, filter])
+    const sync = () => syncLayers(map, layers, geoData, visibleIds, metric, filter)
+    sync()
+    map.on('style.load', sync)
+    return () => { map.off('style.load', sync) }
+  }, [map, layers, geoData, visibleIds, metric, filter])
+
+  const showWards = !!geoData.wards && visibleIds.has('wards')
+  useEffect(() => {
+    if (!map || !showWards) return
+    const layer = layerId('wards')
+    const popup = new wemapgl.Popup({
+      offset: 12, className: 'ward-popup', closeButton: false, closeOnClick: false,
+    })
+    let currentWard
+    function hideWard() {
+      currentWard = undefined
+      popup.remove()
+    }
+    function showWard(event) {
+      const ward = event.features[0]?.properties
+      if (!ward?.name || map.isMoving()) return hideWard()
+      const id = ward.ward_code ?? ward.name
+      popup.setLngLat(event.lngLat)
+      if (id !== currentWard) {
+        popup.setDOMContent(wardDetails(ward))
+        if (currentWard === undefined) popup.addTo(map)
+        currentWard = id
+      }
+    }
+    map.on('mousemove', layer, showWard)
+    map.on('mouseleave', layer, hideWard)
+    map.on('movestart', hideWard)
+    return () => {
+      map.off('mousemove', layer, showWard)
+      map.off('mouseleave', layer, hideWard)
+      map.off('movestart', hideWard)
+      hideWard()
+    }
+  }, [map, showWards])
 
   useEffect(() => { fit(map, geoData.province?.features) }, [map, geoData.province])
   useEffect(() => { if (target) fit(map, [target.feature]) }, [map, target])
@@ -120,16 +195,22 @@ export default function MapView({ layers, geoData, visible, metric, filter, targ
     <div className="controls">
       <button aria-label="Phóng to" onClick={() => map?.zoomIn()}>+</button>
       <button aria-label="Thu nhỏ" onClick={() => map?.zoomOut()}>−</button>
-      <button aria-label="Về toàn tỉnh" onClick={() => fit(map, geoData.province?.features)}>⌖</button>
+      <button aria-label="Về toàn tỉnh" onClick={() => {
+        onResetTarget()
+        fit(map, geoData.province?.features)
+      }}>⌖</button>
     </div>
     <details className="legend" open={legendOpen} onToggle={event => setLegendOpen(event.currentTarget.open)}>
       <summary>Chú giải</summary>
-      {geoData.wards && visible.wards !== false && <>
+      {visibleIds?.size === 0 && <small>Chưa bật lớp bản đồ nào.</small>}
+      {showWards && (metric === 'basic' ?
+        <div className="key"><i style={{ background: wardColor(metric), borderRadius: 2 }} />{geoData.wards.features.length} xã, phường</div> : <>
         <div className="scale-title">{metric === 'density' ? 'Mật độ dân số' : 'Dân số'}<small>{metric === 'density' ? 'người/km²' : 'người'}</small></div>
         <div className="scale">{colors.map(color => <i key={color} style={{ background: color }} />)}</div>
         <div className="ticks">{breaks[metric].map(n => <span key={n}>{n.toLocaleString('vi-VN')}</span>)}</div>
-      </>}
-      {layers.filter(l => l.id !== 'wards' && visible[l.id] !== false && geoData[l.id]).map(l =>
+        <div className="key"><i style={{ background: noDataColor, borderRadius: 2 }} />{noData}</div>
+      </>)}
+      {layers.filter(l => l.id !== 'wards' && visibleIds.has(l.id) && geoData[l.id]).map(l =>
         <div className="key" key={l.id}><i className={l.id} />{l.name}</div>)}
     </details>
   </>
