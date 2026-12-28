@@ -66,8 +66,12 @@ export default function SidePanel({
 
   const sizeTierCounts = geoData.companies
     ? geoData.companies.features.reduce((acc, f) => {
-        const key = f.properties?.size_tier || 'unclassified'
+        const p = f.properties || {}
+        const key = p.size_tier || 'unclassified'
         acc[key] = (acc[key] || 0) + 1
+        if (p.public_employees || p.public_revenue_or_capital) {
+          acc.has_public_scale = (acc.has_public_scale || 0) + 1
+        }
         return acc
       }, {})
     : {}
@@ -230,6 +234,9 @@ export default function SidePanel({
                     onChange={(e) => setFilter({ ...filter, companySize: e.target.value })}
                   >
                     <option value="">Tất cả quy mô DN</option>
+                    <option value="has_public_scale">
+                      Có nhân sự / doanh thu công khai ({(sizeTierCounts.has_public_scale || 0).toLocaleString('vi-VN')})
+                    </option>
                     {Object.entries(SIZE_TIER_LABELS).map(([key, label]) => (
                       <option key={key} value={key}>
                         {label} ({(sizeTierCounts[key] || 0).toLocaleString('vi-VN')})
