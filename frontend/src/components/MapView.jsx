@@ -220,6 +220,15 @@ function ensureRadiusLayers(map, radiusAnalysis) {
   }
 }
 
+function setMapCursor(mapInst, cursor) {
+  try {
+    const canvas = mapInst?.getCanvas?.()
+    if (canvas?.style) canvas.style.cursor = cursor
+  } catch {
+    // Map already torn down during unmount
+  }
+}
+
 export default function MapView({
   layers,
   geoData,
@@ -307,6 +316,7 @@ export default function MapView({
 
   useEffect(() => {
     let instance
+    let removed = false
     try {
       instance = new wemapgl.Map({
         container: container.current,
@@ -325,20 +335,26 @@ export default function MapView({
       setError('Không thể khởi tạo bản đồ. Kiểm tra WebGL trên trình duyệt.')
       return
     }
-    const ready = () => setMap(instance)
+    const ready = () => { if (!removed) setMap(instance) }
     instance.once('style.load', ready)
     instance.once('load', ready)
-    instance.on('error', () => setError('Không tải được một phần bản đồ.'))
-    const observer = new ResizeObserver(() => instance.resize())
+    instance.on('error', () => { if (!removed) setError('Không tải được một phần bản đồ.') })
+    const observer = new ResizeObserver(() => {
+      if (!removed) {
+        try { instance.resize() } catch { /* ignore after teardown */ }
+      }
+    })
     observer.observe(container.current)
     return () => {
+      removed = true
       observer.disconnect()
       if (clickPopupRef.current) {
-        clickPopupRef.current.remove()
+        try { clickPopupRef.current.remove() } catch { /* ignore */ }
         clickPopupRef.current = null
+        activePopupLayerRef.current = null
       }
       managed.current = []
-      instance.remove()
+      try { instance.remove() } catch { /* ignore */ }
       setMap(null)
     }
   }, [plain, boundaries])
@@ -356,7 +372,9 @@ export default function MapView({
     }
     sync()
     map.on('style.load', sync)
-    return () => { map.off('style.load', sync) }
+    return () => {
+      try { map.off('style.load', sync) } catch { /* ignore after teardown */ }
+    }
   }, [map, layers, geoData, visibleIds, metric, filter, opportunityScores, selectedFeature, radiusAnalysis])
 
   useEffect(() => {
@@ -398,10 +416,14 @@ export default function MapView({
     map.on('mouseleave', layer, hideWard)
     map.on('movestart', hideWard)
     return () => {
-      map.off('mousemove', layer, showWard)
-      map.off('mouseleave', layer, hideWard)
-      map.off('movestart', hideWard)
-      hideWard()
+      try {
+        map.off('mousemove', layer, showWard)
+        map.off('mouseleave', layer, hideWard)
+        map.off('movestart', hideWard)
+      } catch {
+        // ignore after teardown
+      }
+      try { hideWard() } catch { /* ignore after teardown */ }
     }
   }, [map, showWards, pickMode])
 
@@ -411,7 +433,7 @@ export default function MapView({
       .filter(([id, lid]) => visibleIds?.has(id) && geoData[id] && map.getLayer(lid))
 
     if (pickMode) {
-      map.getCanvas().style.cursor = 'crosshair'
+      setMapCursor(map, 'crosshair')
     }
 
     function onMapClick(event) {
@@ -448,24 +470,28 @@ export default function MapView({
 
     function onPointerMove(event) {
       if (pickMode) {
-        map.getCanvas().style.cursor = 'crosshair'
+        setMapCursor(map, 'crosshair')
         return
       }
       const layerIds = visibleQueryLayers.map(([, lid]) => lid).filter((lid) => map.getLayer(lid))
       if (!layerIds.length) {
-        map.getCanvas().style.cursor = ''
+        setMapCursor(map, '')
         return
       }
       const hits = map.queryRenderedFeatures(event.point, { layers: layerIds })
-      map.getCanvas().style.cursor = hits.length ? 'pointer' : ''
+      setMapCursor(map, hits.length ? 'pointer' : '')
     }
 
     map.on('click', onMapClick)
     map.on('mousemove', onPointerMove)
     return () => {
-      map.off('click', onMapClick)
-      map.off('mousemove', onPointerMove)
-      map.getCanvas().style.cursor = ''
+      try {
+        map.off('click', onMapClick)
+        map.off('mousemove', onPointerMove)
+      } catch {
+        // ignore after teardown
+      }
+      setMapCursor(map, '')
     }
   }, [map, geoData, visibleIds, pickMode])
 
