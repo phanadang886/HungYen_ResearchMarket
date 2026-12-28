@@ -442,7 +442,7 @@ export default function LandingPage({ manifest, geoData, onOpenMap, onOpenCultur
                 ]}
               />
               <RevealBlock as="p" delay={220} className="lp-section-lead">
-                Mở rộng ra không gian biển sau sáp nhập cùng 18 dấu ấn văn hóa – xã hội: Nhãn lồng Phố Hiến,
+                Mở rộng ra không gian biển sau sáp nhập cùng 19 dấu ấn văn hóa – xã hội: Nhãn lồng (Tân Hưng), Bún thang lươn (Phố Hiến),
                 Gà Đông Tảo (Hoàn Long), Tương Bần (Mỹ Hào), Bánh cáy (Đông Hưng), Canh cá (Quỳnh Phụ),
                 Chạm bạc Đồng Xâm (Trà Giang) và Dệt đũi Nam Cao (Lê Lợi).
               </RevealBlock>
