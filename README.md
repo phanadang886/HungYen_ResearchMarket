@@ -17,14 +17,16 @@ Tài liệu bàn giao kèm theo: slide thuyết trình, báo cáo, demo chạy �
 
 ## Trạng thái hiện tại
 
-Dự án đang ở **giai đoạn hoàn thiện MVP / M2–M3** (`develop` sau khi merge PR #23 & #24):
+Dự án đang ở **giai đoạn hoàn thiện MVP / M2–M3**:
 
+- **[Demo M1](http://127.0.0.1:5173/?preview=m1):** ranh giới tỉnh và 104 xã/phường, tô màu theo mật độ hoặc dân số năm 2025 (dùng nền trơn + dữ liệu thật từ FastAPI, không cần token WeMap). **[Bản đầy đủ](http://127.0.0.1:5173/)** có thêm đường, PoI và doanh nghiệp.
 - **Dữ liệu thật tỉnh Hưng Yên (sau sáp nhập 01/7/2025, mã 33):** đủ 5 file GeoJSON trong `data/processed/` (`province`: 1, `wards`: 104 xã/phường + dân số 3.567.943, `roads`: 85.655 đoạn, `pois`: 3.345 điểm, `companies`: 30 mẫu đang mở rộng) kèm `data/processed/layers.json` (`check_data.py` 0 lỗi).
-- **Backend FastAPI (`backend/`):** `/api/health`, `/api/layers`, `/data/*` có nén `GZipMiddleware` (giảm ~91% băng thông), `Cache-Control`, CORS, unit tests (`backend/tests/test_api.py`) và smoke test (`scripts/smoke_test_backend.ps1`).
+- **Backend FastAPI (`backend/`):** `/api/health`, `/api/layers`, `/data/*` có nén `GZipMiddleware` (giảm ~91% băng thông), `Cache-Control`, CORS (cả `5173` và `4173`), unit tests (`backend/tests/test_api.py`) và smoke test (`scripts/smoke_test_backend.ps1`).
 - **Frontend React + Vite + WeMap GL JS + ECharts (`frontend/`):** bản đồ 5 lớp, choropleth mật độ/dân số, bộ lọc, tìm kiếm, chuyển nền **"Nền trơn"** offline và 3 biểu đồ thống kê (top 10 dân số, cơ cấu công ty, PoI theo nhóm).
-- **Bảo mật & vận hành:** `scripts/check_security.py`, `scripts/backup_local.ps1`.
+- **Bảo mật & vận hành:** `scripts/check_security.py`, `scripts/backup_local.ps1`, `scripts/verify_deploy_ready.ps1`.
 - **Triển khai:** chốt phương án **demo local (P0)** mặc định; đã có sẵn cấu hình **Render (`render.yaml`) + Vercel (`frontend/vercel.json`)** nếu nhóm triển khai link công khai (P1).
-- Tỉnh đã chốt và cách ghi dữ liệu: xem [`docs/01-de-bai-va-pham-vi.md`](docs/01-de-bai-va-pham-vi.md) mục 3.
+
+[Cách chạy](#bắt-đầu-nhanh) · [Kịch bản và ảnh demo](docs/07-thuyet-trinh-va-bao-cao.md#demo-m1) · [Kết quả QA và lỗi cần sửa](docs/qa-checklist.md) · [Phạm vi đề bài](docs/01-de-bai-va-pham-vi.md)
 
 ## Thành viên và vai trò
 
@@ -40,34 +42,33 @@ Chi tiết: [`docs/04-phan-cong-5-nguoi.md`](docs/04-phan-cong-5-nguoi.md).
 
 ## Bắt đầu nhanh
 
-Yêu cầu: Node.js >= 20, Python >= 3.11, Git, VS Code (khuyến nghị).
+Mở **hai terminal PowerShell** tại thư mục gốc repo trên nhánh có M1. Cần Python ≥ 3.11, Node.js 20.19+ thuộc dòng 20 hoặc ≥ 22.12 và npm. Kiểm tra nhánh bằng `git branch --show-current`.
 
 ### 1. Backend
 
 ```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-uvicorn app.main:app --reload --port 8000
+Set-Location backend
+# Lần đầu hoặc khi requirements.txt thay đổi:
+if (-not (Test-Path .\.venv\Scripts\python.exe)) { python -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Mỗi lần chạy:
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Kiểm tra: mở `http://localhost:8000/api/health` thấy `{"status":"ok"}`.
+Giữ terminal này mở. [Health](http://127.0.0.1:8000/api/health) phải trả `{"status":"ok"}`. [Danh mục lớp](http://127.0.0.1:8000/api/layers) phải có `province` và `wards`. Nếu đã cấu hình dữ liệu mẫu, đặt `DATA_DIR=data/processed` trong `backend/.env` rồi khởi động lại backend.
 
 ### 2. Frontend
 
 ```powershell
-cd frontend
-npm install
-Copy-Item .env.example .env
-# Mở frontend/.env, điền VITE_WEMAP_TOKEN do P3 (Phan Anh) cấp
-npm run dev
+Set-Location frontend
+npm.cmd ci                    # Lần đầu hoặc khi package-lock.json thay đổi
+npm.cmd run build             # Kiểm tra bản build trước demo, đầu ra: dist/
+npm.cmd run dev -- --strictPort
 ```
 
-Mở `http://localhost:5173`.
+Mở **[M1 · Bản đồ dân số](http://127.0.0.1:5173/?preview=m1)**. Đợi **2/2 đang bật**, rê chuột lên một xã, chuyển **Mật độ dân số → Dân số**, sau đó thử từng công tắc. Mở **Chú giải** nếu đang thu gọn. Dừng hai terminal bằng `Ctrl+C`. Lần sau chỉ cần chạy lệnh Uvicorn và `npm.cmd run dev -- --strictPort` trong hai thư mục tương ứng.
 
-> Nếu chưa có token, bản đồ sẽ hiện hướng dẫn thay cho bản đồ. Không commit file `.env`.
+> Nếu cần nền WeMap, đặt `VITE_WEMAP_TOKEN` do P3 cấp trong `frontend/.env` và khởi động lại Vite. Nếu đã có `.env`, kiểm tra `VITE_API_BASE_URL=http://localhost:8000`. Không đưa token vào tài liệu, ảnh hoặc Git.
 
 ### 3. Kiểm tra dữ liệu, bảo mật và smoke test
 
@@ -91,7 +92,7 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke_test_backend.ps1 -BaseUrl
 
 - **Lỗi CORS khi frontend (`localhost:5173` hoặc `127.0.0.1:5173`) gọi `/api/layers` hoặc `/data/*`:** kiểm tra `CORS_ORIGINS` trong `backend/.env` đã có đúng origin (mặc định `http://localhost:5173,http://127.0.0.1:5173`, không có dấu `/` cuối), sau đó khởi động lại `uvicorn`.
 - **Cổng `8000` hoặc `5173` đang bị chiếm:** kiểm tra tiến trình bằng `Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue`, dừng cửa sổ terminal cũ hoặc đổi cổng backend (`uvicorn app.main:app --reload --port 8001` kèm cập nhật `VITE_API_BASE_URL`).
-- **PowerShell chặn `Activate.ps1`:** chạy `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi kích hoạt lại `.venv`.
+- **PowerShell chặn script:** dùng trực tiếp `.\.venv\Scripts\python.exe` và `npm.cmd` như trên, không cần kích hoạt môi trường hoặc đổi chính sách.
 - **Thiếu thư viện khi chạy script dữ liệu (P1/P2):** chạy `pip install -r scripts/requirements.txt` (bao gồm `geopandas`, `shapely`, `pyproj`, `pandas`, `requests`, `python-dotenv`). Riêng `check_data.py` và `build_manifest.py` chỉ cần Python chuẩn.
 
 Hướng dẫn đầy đủ: [`docs/06-van-hanh-va-trien-khai.md`](docs/06-van-hanh-va-trien-khai.md).

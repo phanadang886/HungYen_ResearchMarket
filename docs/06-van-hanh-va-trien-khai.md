@@ -127,7 +127,7 @@ Sau khi sửa `.env`, phải tắt và chạy lại `npm run dev`.
 | Biến | Ý nghĩa | Mặc định |
 |---|---|---|
 | `WEMAP_API_KEY` | API key cho script gọi WeMap Geocoder/Routing | (trống) |
-| `CORS_ORIGINS` | Các domain được phép gọi API, cách nhau dấu phẩy | `http://localhost:5173,http://127.0.0.1:5173` |
+| `CORS_ORIGINS` | Các domain được phép gọi API, cách nhau dấu phẩy | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` |
 | `DATA_DIR` | Thư mục dữ liệu backend đọc (tương đối từ gốc repo hoặc tuyệt đối) | `data/processed` |
 
 ## 7. Các endpoint hiện có
@@ -175,7 +175,10 @@ Sau khi sửa `.env`, phải tắt và chạy lại `npm run dev`.
 | Đổi map style xong mất lớp riêng | Style mới xóa các layer ứng dụng | Thêm lại source/layer trong hàm xử lý `style.load` |
 | File GeoJSON quá nặng, bản đồ lag | Nhiều đường/PoI, chưa simplify | Simplify, bỏ trường thừa, lọc đối tượng; bật gzip; xem lại mục 6 `docs/03` |
 | Cổng 8000/5173 đang bị chiếm | Có tiến trình cũ còn chạy | Tìm PID bằng `Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue \| Select-Object OwningProcess`, dừng cửa sổ cũ (`Stop-Process -Id <PID>`) hoặc đổi cổng (`--port 8001`, Vite tự đổi) |
-| Lỗi CORS khi gọi `/api/layers` hoặc `/data/*` | Origin frontend (`http://localhost:5173` khác `http://127.0.0.1:5173`) chưa khớp `CORS_ORIGINS` hoặc có dấu `/` cuối | Sửa `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173` trong `backend/.env` (không có `/` cuối), khởi động lại `uvicorn` |
+| Lỗi CORS khi gọi `/api/layers` hoặc `/data/*` | Origin frontend (`http://localhost:5173` khác `http://127.0.0.1:5173`) chưa khớp `CORS_ORIGINS` hoặc có dấu `/` cuối | Sửa `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` trong `backend/.env` (không có `/` cuối), khởi động lại `uvicorn` |
+| Lỗi CORS khi chạy bản build `npm run preview` | Vite preview mặc định chạy ở cổng `4173` thay vì `5173` | Cập nhật code backend mới nhất (đã hỗ trợ sẵn cổng `4173`) hoặc thêm `http://localhost:4173,http://127.0.0.1:4173` vào `CORS_ORIGINS` |
+| Frontend báo thiếu package `echarts` sau khi `git pull develop` | `node_modules` cục bộ chưa cập nhật sau PR #23/#24 | Chạy `cd frontend; npm install` (hoặc `npm ci`) rồi chạy lại `npm run dev` / `npm run build` |
+| Muốn kiểm tra nhanh GZip, CORS và tốc độ tải `/data/*` | Nghi ngờ file nặng hoặc backend chưa nén gzip | Chạy `powershell -ExecutionPolicy Bypass -File scripts/smoke_test_backend.ps1 -BaseUrl "http://127.0.0.1:8000"` |
 | `ModuleNotFoundError: No module named 'pyproj'` / `'geopandas'` | Chưa cài đủ gói trong `scripts/requirements.txt` hoặc đang dùng sai Python/venv | Kích hoạt đúng `.venv`, chạy `pip install --upgrade pip` và `pip install -r scripts/requirements.txt` |
 | PowerShell không chạy `.venv\Scripts\Activate.ps1` | Chính sách thực thi | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` rồi chạy lại |
 | `npm install` lỗi | Node quá cũ / mất mạng | Kiểm tra `node -v >= 20`, kiểm tra mạng, xóa `node_modules` cài lại |
