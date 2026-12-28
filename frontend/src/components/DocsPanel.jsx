@@ -324,6 +324,13 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
               Bộ dữ liệu bản đồ hiện định vị mẫu tương tác gồm <strong>{fmt(companiesCount)} doanh nghiệp đa lĩnh vực</strong> và <strong>{fmt(poisCount)} PoI</strong> đã gán tọa độ kiểm chứng,
               dùng để phân tích phân bố không gian tương đối — không thay thế sổ đăng ký doanh nghiệp chính thức.
             </div>
+            <div className="docs-callout subtle">
+              <strong>Về quy mô nhân sự &amp; doanh thu doanh nghiệp:</strong> CSDL đăng ký doanh nghiệp công khai tại Việt Nam
+              không công bố doanh thu và số lao động của từng doanh nghiệp tư nhân (chỉ công ty niêm yết hoặc thông cáo báo chí FDI mới công bố).
+              Trên bản đồ, nhóm <strong>240 doanh nghiệp cốt lõi</strong> đã được phân tầng 3 mức quy mô
+              (<strong>89</strong> Lớn/FDI &amp; nhà máy trọng điểm, <strong>78</strong> Vừa trong KCN, <strong>73</strong> SME ngoài KCN);
+              mức bình quân toàn tỉnh theo TĐTKT 2026 là khoảng <strong>29,4 lao động/DN</strong> (519.396 / 17.650).
+            </div>
           </section>
         </article>
       </div>

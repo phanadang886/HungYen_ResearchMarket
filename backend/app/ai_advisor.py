@@ -40,6 +40,13 @@ POI_LABELS_VI = {
     "other": "Khác",
 }
 
+SIZE_TIER_LABELS_VI = {
+    "1_large_fdi_or_major_plant": "Lớn / FDI & Nhà máy trọng điểm",
+    "2_medium_industrial_park": "Vừa / Doanh nghiệp trong KCN",
+    "3_sme_outside_ip": "Vừa & nhỏ (SME) ngoài KCN",
+    "unclassified": "Chưa công khai quy mô",
+}
+
 POST_MERGER_NOTE = (
     "Tỉnh Hưng Yên mới (sau sáp nhập tỉnh Thái Bình từ 01/7/2025 theo NQ 202/2025/QH15 & "
     "NQ 1666/NQ-UBTVQH15) gồm 104 xã/phường, bao gồm cả các phường/xã thuộc Thái Bình cũ "
@@ -150,6 +157,7 @@ class MarketAdvisor:
         self.total_area_km2 = 0.0
         self.sector_counts: Counter[str] = Counter()
         self.primary_sector_counts: Counter[str] = Counter()
+        self.size_tier_counts: Counter[str] = Counter()
         self.poi_category_counts: Counter[str] = Counter()
         self._ensure_loaded()
 
@@ -176,6 +184,7 @@ class MarketAdvisor:
         self.total_area_km2 = 0.0
         self.sector_counts = Counter()
         self.primary_sector_counts = Counter()
+        self.size_tier_counts = Counter()
         self.poi_category_counts = Counter()
 
         wards_path = self.data_dir / "wards.geojson"
@@ -227,6 +236,8 @@ class MarketAdvisor:
                 if len(secs) > 1:
                     self.multi_sector_count += 1
                 self.primary_sector_counts[secs[0]] += 1
+                size_key = str(p.get("size_tier") or "unclassified").strip() or "unclassified"
+                self.size_tier_counts[size_key] += 1
                 for s in secs:
                     self.sector_counts[s] += 1
                 w = self.ward_by_code.get(code)
@@ -631,6 +642,7 @@ class MarketAdvisor:
         r"y te|phong kham|benh vien|nha thuoc|ngan hang|sieu thi|khach san|du lich|"
         r"giao duc|truong|dai hoc|cao dang|hoc vien|dh/cd|dh|cd|day nghe|"
         r"sinh vien|nhan luc|lao dong|tuyen dung|thpt|thcs|tieu hoc|mam non|"
+        r"quy mo|doanh thu|nhan su|fdi|von dieu le|"
         r"poi|tien ich|ban kinh|so sanh|xep hang|co hoi|chien luoc|"
         r"mo cua hang|mo quan|nha xuong|nha may|kcn|khu cong nghiep|"
         r"mat bang|thi truong|kinh doanh|dau tu|canh tranh|"
@@ -654,6 +666,10 @@ class MarketAdvisor:
 
     _POI_OVERVIEW_RE = re.compile(
         r"\b(?:loai poi nao|nhom poi nao|tien ich nao nhieu|phan bo poi|co cau poi|nhieu tien ich loai nao|thong ke poi)\b"
+    )
+
+    _SCALE_INTENT_RE = re.compile(
+        r"\b(?:quy mo|nhan su|doanh thu|von dieu le|bao nhieu lao dong|so luong lao dong|doanh nghiep lon|fdi)\b"
     )
 
     def _sorted_sector_breakdown(self) -> list[dict[str, Any]]:
@@ -699,6 +715,12 @@ class MarketAdvisor:
             {"name": w["name"], "ward_code": w["ward_code"], "higherEdCount": w["higherEdCount"], "schoolCount": w["schoolCount"]}
             for w in sorted(self.wards, key=lambda x: (-x["higherEdCount"], -x["schoolCount"], -x["population"]))[:5]
         ]
+        tier_order = ("1_large_fdi_or_major_plant", "2_medium_industrial_park", "3_sme_outside_ip", "unclassified")
+        size_tiers = [
+            {"tier": k, "label": SIZE_TIER_LABELS_VI[k], "count": self.size_tier_counts.get(k, 0)}
+            for k in tier_order
+        ]
+        avg_workers = round(MACRO_2026["total_workers"] / MACRO_2026["total_enterprises"], 1)
         return {
             "totalWards": len(self.wards),
             "totalPopulation": self.total_population,
@@ -709,6 +731,12 @@ class MarketAdvisor:
             "totalSchools": self.total_schools,
             "totalHigherEd": self.total_higher_ed,
             "sectorBreakdown": sectors,
+            "sizeTierBreakdown": size_tiers,
+            "macroAvgWorkersPerEnterprise": avg_workers,
+            "companyScaleNote": (
+                "CSDL công khai tại Việt Nam không công bố doanh thu và nhân sự từng DN tư nhân; "
+                f"hệ thống đã phân tầng quy mô cho các DN cốt lõi và bình quân lao động toàn tỉnh là {avg_workers} lao động/DN theo TĐTKT 2026."
+            ),
             "poiBreakdown": pois,
             "topByPopulation": top_pop,
             "topByDensity": top_dens,
@@ -917,6 +945,7 @@ class MarketAdvisor:
         is_clinic_intent = any(k in norm for k in ("phong kham", "benh vien", "nha thuoc", "y te"))
         is_sector_overview = len(mentioned_codes) == 0 and bool(self._SECTOR_OVERVIEW_RE.search(norm))
         is_poi_overview = len(mentioned_codes) == 0 and bool(self._POI_OVERVIEW_RE.search(norm))
+        is_scale_intent = len(mentioned_codes) == 0 and not is_sector_overview and not is_poi_overview and bool(self._SCALE_INTENT_RE.search(norm))
         is_pop_rank = len(mentioned_codes) == 0 and any(k in norm for k in ("dong dan nhat", "dan so cao nhat", "nhieu dan nhat", "top dan so"))
         is_dens_rank = len(mentioned_codes) == 0 and any(k in norm for k in ("mat do cao nhat", "mat do dan so cao nhat", "top mat do"))
         is_area_rank = len(mentioned_codes) == 0 and any(k in norm for k in ("dien tich lon nhat", "rong nhat", "top dien tich"))
@@ -966,6 +995,18 @@ class MarketAdvisor:
             reply = (
                 f"Trong {_fmt_int(self.sample_pois)} tiện ích PoI tại Hưng Yên (OSM), "
                 f"các nhóm lớn nhất gồm: {detail_str}."
+            )
+        elif is_scale_intent:
+            st = {x["tier"]: x["count"] for x in province_stats["sizeTierBreakdown"]}
+            avg_w = str(province_stats["macroAvgWorkersPerEnterprise"]).replace(".", ",")
+            reply = (
+                f"Về quy mô doanh nghiệp: trong {_fmt_int(self.sample_companies)} DN mẫu, có "
+                f"{_fmt_int(st.get('1_large_fdi_or_major_plant', 0))} DN Lớn/FDI & nhà máy trọng điểm, "
+                f"{_fmt_int(st.get('2_medium_industrial_park', 0))} DN Vừa trong KCN, "
+                f"{_fmt_int(st.get('3_sme_outside_ip', 0))} SME ngoài KCN và "
+                f"{_fmt_int(st.get('unclassified', 0))} DN chưa công khai quy mô. "
+                "CSDL đăng ký DN công khai tại Việt Nam không công bố doanh thu và số nhân sự từng DN tư nhân; "
+                f"tham chiếu TĐTKT 2026 toàn tỉnh có {_fmt_int(MACRO_2026['total_workers'])} lao động / {_fmt_int(MACRO_2026['total_enterprises'])} DN (bình quân ~{avg_w} lao động/DN)."
             )
         elif is_pop_rank or is_dens_rank or is_area_rank or is_comp_rank or is_poi_rank:
             if is_pop_rank:

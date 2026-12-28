@@ -265,6 +265,12 @@ class BackendApiTestCase(unittest.TestCase):
             self.assertTrue(poi.json()["inDomain"])
             self.assertIn("Giáo dục", poi.json()["reply"])
 
+            scale = client.post("/api/ai/chat", json={"message": "quy mô nhân sự và doanh thu doanh nghiệp Hưng Yên thế nào?"})
+            self.assertEqual(scale.status_code, 200)
+            self.assertTrue(scale.json()["inDomain"])
+            self.assertIn("29,4", scale.json()["reply"])
+            self.assertIn("không công bố doanh thu", scale.json()["reply"])
+
 
 if __name__ == "__main__":
     unittest.main()
