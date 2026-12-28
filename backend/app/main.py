@@ -73,13 +73,13 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     gzip_min_size = parse_int_env("GZIP_MIN_SIZE", 1024, minimum=0)
     cache_max_age = parse_int_env("CACHE_MAX_AGE", 300, minimum=0)
 
-    origins = [
-        origin.strip()
-        for origin in os.getenv(
-            "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
-        ).split(",")
-        if origin.strip()
-    ]
+    raw_cors = os.getenv("CORS_ORIGINS", "").strip()
+    if not raw_cors:
+        raw_cors = (
+            "http://localhost:5173,http://127.0.0.1:5173,"
+            "http://localhost:4173,http://127.0.0.1:4173"
+        )
+    origins = [origin.strip() for origin in raw_cors.split(",") if origin.strip()]
 
     application = FastAPI(title="Market Research API", version="0.2.0")
 
