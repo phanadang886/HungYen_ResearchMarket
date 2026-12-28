@@ -36,7 +36,10 @@ dialog { border: none; border-radius: 14px; max-width: min(90vw, 400px); padding
 dialog::backdrop { background: #13223a60 }
 dialog button, p button { color: var(--blue) }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--panel) 1fr }
+main.wide { --panel: clamp(390px, 34vw, 490px) }
 main.collapsed { grid-template-columns: 1fr }
+.heading-actions { display: flex; align-items: center; gap: 6px }
+.panel-width-btn { padding: 4px 8px; font-size: 14px; border: 1px solid var(--line); color: #47566c }
 aside { background: white; overflow: auto; padding: 20px; border-right: 1px solid var(--line) }
 nav { background: #f1f4f9; padding: 4px; border-radius: 10px; gap: 0 }
 nav button { flex: 1; color: #47566c; background: transparent; white-space: nowrap }
@@ -72,6 +75,17 @@ label { display: block; margin-top: 17px }
 .ward-popup strong { display: block; margin-bottom: 7px; color: #193c74; font-size: 15px }
 .ward-popup .mapboxgl-popup-content > div > div { display: flex; justify-content: space-between; margin-top: 3px }
 .ward-popup b { color: #1d304e; font-weight: 600 }
+.ward-popup small { display: block; margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line); font-size: 11px; color: #64748b }
+.feature-popup { z-index: 4 }
+.feature-popup .mapboxgl-popup-content { width: 280px; max-width: 85vw; padding: 14px 16px; border-radius: 12px; box-shadow: var(--shadow); color: #334155; font: 13px/1.45 system-ui, sans-serif }
+.feature-popup .mapboxgl-popup-close-button { font-size: 18px; padding: 4px 8px; color: #64748b }
+.popup-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 6px }
+.popup-title { display: block; font-size: 15px; color: #13223a; margin-bottom: 8px; padding-right: 18px }
+.popup-rows { display: flex; flex-direction: column; gap: 4px }
+.popup-rows > div { display: flex; justify-content: space-between; gap: 10px }
+.popup-rows span { color: #64748b; flex: none }
+.popup-rows b { color: #1e293b; font-weight: 600; text-align: right; word-break: break-word }
+.popup-source { margin-top: 9px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 11px; color: #64748b }
 .map-wrap > button, .base, .controls, .legend, .warning { position: absolute; box-shadow: var(--shadow); border: none; background: white; border-radius: 10px }
 .map-wrap .collapse { top: 22px; left: 0; width: 26px; height: 42px; border-radius: 0 7px 7px 0; z-index: 1; font-size: 22px }
 .base { top: 20px; right: 20px; margin: 0; width: auto }
@@ -92,7 +106,13 @@ details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 11p
 .ticks span { flex: 1; text-align: center }
 .key { margin-top: 9px; font-size: 13px }
 .key i { width: 11px; height: 11px; border-radius: 50%; background: #009b7a }
-.key .province { width: 20px; border-radius: 2px; background: #193c742e; border: 2px solid #193c74 }
+.legend-group { margin-top: 10px; padding-top: 8px; border-top: 1px solid #eef2f6 }
+.legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 4px }
+.legend-grid .key { margin-top: 2px; font-size: 12px; gap: 6px }
+.legend-source { display: block; margin-top: 10px; padding-top: 6px; border-top: 1px solid #eef2f6; font-size: 10px; line-height: 1.35; color: #64748b }
+.key .road-line { width: 20px; height: 3px; border-radius: 2px }
+.key .road-line.alley { height: 2px }
+.key .province { width: 20px; border-radius: 2px; background: #193c740f; border: 2px solid #193c74 }
 .key .roads { width: 20px; height: 3px; background: #ee9c28 }
 .key .companies { background: #753ad9 }
 @media (max-height: 650px) and (min-width: 681px) {
@@ -107,6 +127,7 @@ details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 11p
   .brand { width: auto }
   .search { margin-left: auto }
   .legend { width: 220px; left: 10px; bottom: 20px }
+  .panel-width-btn { display: none }
 }
 @media (max-width: 680px) {
   header { flex-wrap: wrap; padding: 8px 12px }
@@ -115,8 +136,9 @@ details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 11p
   main:not(.collapsed) { grid-template-columns: 1fr; grid-template-rows: minmax(0, 40%) 1fr }
   aside { padding: 12px 16px }
   .heading { margin: 12px 0 4px }
-  .collapse { transform: rotate(90deg) }
+  .map-wrap .collapse { top: 8px; left: 8px; width: 44px; height: 44px; border-radius: 10px; font-size: 24px; transform: none }
   .base, .controls { right: 10px }
-  .legend { padding: 10px; max-height: 52% }
+  .legend { padding: 10px; max-height: 45% }
+  .legend-grid { grid-template-columns: 1fr }
   .warning { top: 70px; max-width: 65% }
 }
