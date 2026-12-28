@@ -245,7 +245,7 @@ export default function MapView({
   const container = useRef(null)
   const clickPopupRef = useRef(null)
   const activePopupLayerRef = useRef(null)
-  const [legendOpen, setLegendOpen] = useState(() => window.matchMedia('(min-width: 1100px) and (min-height: 650px)').matches)
+  const [legendOpen, setLegendOpen] = useState(() => window.matchMedia('(min-width: 1440px) and (min-height: 760px)').matches)
   const managed = useRef([])
   const [map, setMap] = useState(null)
   const [plain, setPlain] = useState(boundaries || !TOKEN)

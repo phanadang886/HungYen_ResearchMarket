@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Icon from './Icon.jsx'
 import DecisionPanel from './DecisionPanel.jsx'
 import DocsPanel from './DocsPanel.jsx'
@@ -11,14 +12,23 @@ const TABS = [
   ['docs', 'docs', 'Docs'],
 ]
 
-const FILTERS = [
-  ['pois', 'category', 'Loại tiện ích', 'Tất cả tiện ích'],
-  ['companies', 'sector', 'Ngành nghề', 'Tất cả ngành nghề'],
+const METRIC_OPTIONS = [
+  ['density', 'Mật độ'],
+  ['population', 'Dân số'],
+  ['opportunity', 'Cơ hội'],
+  ['basic', 'Cơ bản'],
+]
+
+const STAT_TABS = [
+  ['pop', 'Dân số'],
+  ['company', 'Doanh nghiệp'],
+  ['poi', 'PoI'],
 ]
 
 export default function SidePanel({
   collapsed, wide, onToggleWide,
   activeTab, setActiveTab,
+  decisionSubTab, setDecisionSubTab,
   samples, manifest, geoData, loading, errors, retry,
   visibleIds, toggleLayer, metric, setMetric, filter, setFilter,
   opportunityPreset, setOpportunityPreset, opportunityData,
@@ -26,74 +36,73 @@ export default function SidePanel({
   pickMode, setPickMode, radiusKm, setRadiusKm, radiusAnalysis, onClearRadius,
   onSelectSectorChart, onSelectCategoryChart,
 }) {
+  const [statTab, setStatTab] = useState('pop')
   const layers = manifest?.layers ?? []
   const isActive = (id) => visibleIds?.has(id) && !!geoData[id]
-  const activeLayers = layers.filter(({ id }) => isActive(id))
   const activeFilterCount = Object.values(filter || {}).filter(Boolean).length
+
   const sortedWards = (geoData.wards?.features ?? [])
     .map((f) => ({ code: String(f.properties?.ward_code || ''), name: f.properties?.name || '' }))
     .filter((w) => w.code && w.name)
     .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
 
+  const poiOptions = geoData.pois
+    ? [...new Set(geoData.pois.features.map((f) => f.properties?.category).filter(Boolean))]
+      .sort((a, b) => (POI_LABELS[a] || a).localeCompare(POI_LABELS[b] || b, 'vi'))
+    : []
+
+  const sectorOptions = geoData.companies
+    ? [...new Set(geoData.companies.features.map((f) => f.properties?.sector).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'vi'))
+    : []
+
   return (
     <aside aria-label="Bảng điều khiển Market Research" hidden={collapsed}>
-      <nav className="tab-nav" role="tablist" aria-label="Chức năng chính">
-        {TABS.map(([id, icon, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === id}
-            aria-pressed={activeTab === id}
-            onClick={() => setActiveTab(id)}
-          >
-            <Icon name={icon} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-
-      <div className="heading">
-        <h2>
-          {activeTab === 'map' && 'Lớp dữ liệu'}
-          {activeTab === 'decision' && 'Hỗ trợ quyết định'}
-          {activeTab === 'stats' && 'Thống kê tương tác'}
-          {activeTab === 'docs' && 'Hướng dẫn nhanh'}
-        </h2>
-        <div className="heading-actions">
-          {activeTab === 'map' && !!layers.length && (
-            <small>{activeLayers.length}/{layers.length} bật</small>
-          )}
-          {onToggleWide && (
+      <div className="panel-top">
+        <nav className="tab-nav" role="tablist" aria-label="Chức năng chính">
+          {TABS.map(([id, icon, label]) => (
             <button
+              key={id}
               type="button"
-              className="panel-width-btn"
-              aria-label={wide ? 'Thu hẹp bảng' : 'Mở rộng bảng'}
-              aria-pressed={wide}
-              title={wide ? 'Thu hẹp bảng điều khiển' : 'Mở rộng bảng điều khiển'}
-              onClick={onToggleWide}
+              role="tab"
+              aria-selected={activeTab === id}
+              aria-pressed={activeTab === id}
+              onClick={() => setActiveTab(id)}
             >
-              {wide ? '⤡' : '⤢'}
+              <Icon name={icon} />
+              <span>{label}</span>
             </button>
-          )}
-        </div>
+          ))}
+        </nav>
+        {onToggleWide && (
+          <button
+            type="button"
+            className="panel-width-btn"
+            aria-label={wide ? 'Thu hẹp bảng' : 'Mở rộng bảng'}
+            aria-pressed={wide}
+            title={wide ? 'Thu hẹp bảng điều khiển' : 'Mở rộng bảng điều khiển'}
+            onClick={onToggleWide}
+          >
+            {wide ? '⤡' : '⤢'}
+          </button>
+        )}
       </div>
 
-      {loading && <p role="status">Đang tải {manifest ? 'dữ liệu bản đồ' : 'danh mục lớp'}…</p>}
+      {loading && <p className="status-msg" role="status">Đang tải {manifest ? 'dữ liệu…' : 'danh mục…'}</p>}
       {!!Object.keys(errors).length && (
-        <p role="alert">Không tải được {Object.values(errors).join(', ')}. <button type="button" onClick={retry}>Thử lại</button></p>
+        <p className="status-msg" role="alert">Không tải được {Object.values(errors).join(', ')}. <button type="button" onClick={retry}>Thử lại</button></p>
       )}
       {manifest && !layers.length && (
-        <p>Danh mục chưa có lớp dữ liệu. <button type="button" onClick={retry}>Tải lại</button></p>
+        <p className="status-msg">Chưa có lớp dữ liệu. <button type="button" onClick={retry}>Tải lại</button></p>
       )}
 
       {/* TAB 1: BẢN ĐỒ */}
       {activeTab === 'map' && (
-        <>
+        <div className="map-tab">
           {layers.map(({ id, name, featureCount }) => (
-            <div className="layer" key={id}>
+            <div className="layer compact" key={id}>
               <div className="row">
-                <span className={'icon ' + id}><Icon name={id} /></span>
+                <span className={'icon sm ' + id}><Icon name={id} /></span>
                 <span className="layer-name">
                   {name}
                   <small className="count-pill">{featureCount?.toLocaleString('vi-VN') ?? '–'}</small>
@@ -110,85 +119,92 @@ export default function SidePanel({
                 />
               </div>
               {id === 'wards' && (
-                <select
-                  id="wards-metric-select"
-                  name="wards-metric"
-                  aria-label="Tô màu theo"
-                  value={metric}
-                  onChange={(e) => setMetric(e.target.value)}
-                >
-                  <option value="density">Tô màu: Mật độ dân số</option>
-                  <option value="population">Tô màu: Dân số</option>
-                  <option value="opportunity">Tô màu: Điểm cơ hội</option>
-                  <option value="basic">Tô màu: Cơ bản</option>
-                </select>
+                <div className="metric-pills" role="group" aria-label="Tô màu theo">
+                  {METRIC_OPTIONS.map(([val, lbl]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      className={`pill xs ${metric === val ? 'active' : ''}`}
+                      aria-pressed={metric === val}
+                      onClick={() => setMetric(val)}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
           ))}
 
-          {(FILTERS.some(([id]) => geoData[id]) || sortedWards.length > 0) && (
-            <section>
+          {(geoData.pois || geoData.companies || sortedWards.length > 0) && (
+            <section className="compact-section">
               <div className="dp-title-row">
                 <h3><Icon name="filter" />Bộ lọc</h3>
-                {activeFilterCount > 0 && <span className="active-pill">{activeFilterCount} đang lọc</span>}
+                {activeFilterCount > 0 && (
+                  <button type="button" className="clear-chip" onClick={() => setFilter({})}>
+                    Đặt lại ({activeFilterCount}) ×
+                  </button>
+                )}
               </div>
 
-              {FILTERS.map(([id, key, title, all]) => geoData[id] && (
-                <label key={id} htmlFor={`filter-${id}`}>{title}
+              <div className="filter-grid">
+                {geoData.pois && (
                   <select
-                    id={`filter-${id}`}
-                    name={`filter-${id}`}
-                    value={filter[id] || ''}
-                    onChange={(e) => setFilter({ ...filter, [id]: e.target.value })}
+                    id="filter-pois"
+                    name="filter-pois"
+                    aria-label="Loại tiện ích PoI"
+                    value={filter.pois || ''}
+                    onChange={(e) => setFilter({ ...filter, pois: e.target.value })}
                   >
-                    <option value="">{all}</option>
-                    {[...new Set(geoData[id].features.map((f) => f.properties?.[key]).filter(Boolean))]
-                      .sort((a, b) =>
-                        (id === 'pois' ? (POI_LABELS[a] || a) : a).localeCompare(
-                          id === 'pois' ? (POI_LABELS[b] || b) : b,
-                          'vi'
-                        )
-                      )
-                      .map((value) => (
-                        <option key={value} value={value}>
-                          {id === 'pois' ? (POI_LABELS[value] || value) : value}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              ))}
-
-              {sortedWards.length > 0 && (
-                <label htmlFor="filter-ward">Xã / Phường
-                  <select
-                    id="filter-ward"
-                    name="filter-ward"
-                    value={filter.ward_code || ''}
-                    onChange={(e) => setFilter({ ...filter, ward_code: e.target.value })}
-                  >
-                    <option value="">Toàn tỉnh ({sortedWards.length} xã/phường)</option>
-                    {sortedWards.map((w) => (
-                      <option key={w.code} value={w.code}>{w.name}</option>
+                    <option value="">Tất cả PoI</option>
+                    {poiOptions.map((value) => (
+                      <option key={value} value={value}>{POI_LABELS[value] || value}</option>
                     ))}
                   </select>
-                </label>
-              )}
+                )}
+                {geoData.companies && (
+                  <select
+                    id="filter-companies"
+                    name="filter-companies"
+                    aria-label="Ngành nghề doanh nghiệp"
+                    value={filter.companies || ''}
+                    onChange={(e) => setFilter({ ...filter, companies: e.target.value })}
+                  >
+                    <option value="">Tất cả ngành</option>
+                    {sectorOptions.map((value) => (
+                      <option key={value} value={value}>{value}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
 
-              {activeFilterCount > 0 && (
-                <button type="button" className="reset" onClick={() => setFilter({})}>
-                  <Icon name="reset" />Đặt lại bộ lọc
-                </button>
+              {sortedWards.length > 0 && (
+                <select
+                  id="filter-ward"
+                  name="filter-ward"
+                  aria-label="Lọc theo Xã / Phường"
+                  className="filter-ward-select"
+                  value={filter.ward_code || ''}
+                  onChange={(e) => setFilter({ ...filter, ward_code: e.target.value })}
+                >
+                  <option value="">Toàn tỉnh ({sortedWards.length} xã/phường)</option>
+                  {sortedWards.map((w) => (
+                    <option key={w.code} value={w.code}>{w.name}</option>
+                  ))}
+                </select>
               )}
             </section>
           )}
-          {samples && <p className="hint-line" style={{ marginTop: 12 }}>Dữ liệu minh họa (chế độ demo).</p>}
-        </>
+          {samples && <p className="hint-line">Chế độ dữ liệu minh họa.</p>}
+        </div>
       )}
 
       {/* TAB 2: KHÁM PHÁ (DECISION SUPPORT) */}
       {activeTab === 'decision' && (
         <DecisionPanel
           wardsGeo={geoData.wards}
+          subTab={decisionSubTab}
+          setSubTab={setDecisionSubTab}
           opportunityPreset={opportunityPreset}
           setOpportunityPreset={setOpportunityPreset}
           opportunityData={opportunityData}
@@ -206,22 +222,47 @@ export default function SidePanel({
         />
       )}
 
-      {/* TAB 3: THỐNG KÊ TƯƠNG TÁC */}
+      {/* TAB 3: THỐNG KÊ (1 BIỂU ĐỒ / MÀN HÌNH) */}
       {activeTab === 'stats' && (
         <div className="stats-tab">
           <SummaryKpis wardsGeo={geoData.wards} companiesGeo={geoData.companies} poisGeo={geoData.pois} />
-          <p className="interactive-badge">Bấm vào cột để lọc lớp / định vị xã</p>
-          <TopPopulationChart wardsGeojson={geoData.wards} onSelectWard={onSelectWard} />
-          <CompanySectorChart
-            companiesGeo={geoData.companies}
-            activeSector={filter.companies || ''}
-            onSelectSector={onSelectSectorChart}
-          />
-          <PoiCategoryChart
-            poisGeo={geoData.pois}
-            activeCategory={filter.pois || ''}
-            onSelectCategory={onSelectCategoryChart}
-          />
+
+          <div className="sub-tabs" role="tablist" aria-label="Chọn biểu đồ">
+            {STAT_TABS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={statTab === id}
+                className={statTab === id ? 'active' : ''}
+                onClick={() => setStatTab(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <p className="interactive-badge">Bấm cột để lọc / định vị</p>
+
+          {statTab === 'pop' && (
+            <TopPopulationChart wardsGeojson={geoData.wards} height={280} onSelectWard={onSelectWard} />
+          )}
+          {statTab === 'company' && (
+            <CompanySectorChart
+              companiesGeo={geoData.companies}
+              activeSector={filter.companies || ''}
+              onSelectSector={onSelectSectorChart}
+              height={280}
+            />
+          )}
+          {statTab === 'poi' && (
+            <PoiCategoryChart
+              poisGeo={geoData.pois}
+              activeCategory={filter.pois || ''}
+              onSelectCategory={onSelectCategoryChart}
+              height={260}
+            />
+          )}
         </div>
       )}
 

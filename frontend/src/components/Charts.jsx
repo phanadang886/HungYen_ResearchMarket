@@ -28,20 +28,20 @@ export function SummaryKpis({ wardsGeo, companiesGeo, poisGeo }) {
   }, [wardsGeo, companiesGeo, poisGeo])
 
   return (
-    <div className="kpi-grid" aria-label="Chỉ số tổng quan">
-      <div className="kpi-card">
+    <div className="compact-kpi-grid" aria-label="Chỉ số tổng quan">
+      <div className="kpi-card compact">
         <span>Dân số 2025</span>
         <strong>{stats.popLabel}</strong>
       </div>
-      <div className="kpi-card">
+      <div className="kpi-card compact">
         <span>Xã / Phường</span>
         <strong>{fmt(stats.wardsCount)}</strong>
       </div>
-      <div className="kpi-card">
+      <div className="kpi-card compact">
         <span>Doanh nghiệp</span>
         <strong>{fmt(stats.companiesCount)}</strong>
       </div>
-      <div className="kpi-card">
+      <div className="kpi-card compact">
         <span>Điểm PoI</span>
         <strong>{fmt(stats.poisCount)}</strong>
       </div>
@@ -49,7 +49,7 @@ export function SummaryKpis({ wardsGeo, companiesGeo, poisGeo }) {
   )
 }
 
-export function TopPopulationChart({ wardsGeojson, topN = 10, height = 300, onSelectWard }) {
+export function TopPopulationChart({ wardsGeojson, topN = 10, height = 280, onSelectWard }) {
   const elRef = useRef(null)
   const { top, total, missing, year, source } = useMemo(
     () => getTopPopulation(wardsGeojson, topN),
@@ -61,7 +61,7 @@ export function TopPopulationChart({ wardsGeojson, topN = 10, height = 300, onSe
     const chart = echarts.init(elRef.current)
     const rows = [...top].reverse()
     chart.setOption({
-      grid: { left: 6, right: 56, top: 6, bottom: 6, containLabel: true },
+      grid: { left: 4, right: 54, top: 4, bottom: 4, containLabel: true },
       tooltip: {
         trigger: 'axis',
         confine: true,
@@ -94,22 +94,24 @@ export function TopPopulationChart({ wardsGeojson, topN = 10, height = 300, onSe
   }, [top, onSelectWard])
 
   if (!wardsGeojson) return <p className="chart-note">Đang tải dữ liệu dân số…</p>
-  if (top.length === 0) return <p className="chart-note">Chưa có số liệu dân số để vẽ biểu đồ.</p>
+  if (top.length === 0) return <p className="chart-note">Chưa có số liệu dân số.</p>
 
   return (
-    <section>
-      <h3>Top {top.length} xã/phường đông dân</h3>
+    <div className="chart-block">
+      <div className="chart-head">
+        <h3>Top {top.length} xã đông dân</h3>
+      </div>
       <div ref={elRef} style={{ width: '100%', height }} />
       <p className="chart-note">
-        Nguồn: {source ?? 'chưa rõ'}{year ? `, năm ${year}` : ''}.
+        Nguồn: {source ?? 'chưa rõ'}{year ? ` (${year})` : ''}.
         {missing > 0 && ` ${missing}/${total} xã thiếu số liệu.`}
       </p>
-    </section>
+    </div>
   )
 }
 
 function HorizontalBarSection({
-  title, data, color, activeColor, activeKey, onSelectKey, emptyText, loadingText, geojson, height,
+  title, data, color, activeColor, activeKey, onSelectKey, emptyText, loadingText, geojson, height = 280,
 }) {
   const elRef = useRef(null)
   const { rows, total, sources } = data
@@ -119,7 +121,7 @@ function HorizontalBarSection({
     const chart = echarts.init(elRef.current)
     const reversed = [...rows].reverse()
     chart.setOption({
-      grid: { left: 6, right: 46, top: 6, bottom: 6, containLabel: true },
+      grid: { left: 4, right: 44, top: 4, bottom: 4, containLabel: true },
       tooltip: {
         trigger: 'axis',
         confine: true,
@@ -127,7 +129,7 @@ function HorizontalBarSection({
         formatter: (items) => {
           const r = reversed[items[0].dataIndex]
           const pct = total > 0 ? ((r.count / total) * 100).toFixed(1) : '0.0'
-          return `<b>${r.label}</b><br/>Số lượng: ${fmt(r.count)} (${pct}%)`
+          return `<b>${r.label}</b><br/>SL: ${fmt(r.count)} (${pct}%)`
         },
       },
       xAxis: { type: 'value', splitNumber: 3, axisLabel: { formatter: (v) => fmt(v), hideOverlap: true } },
@@ -163,22 +165,21 @@ function HorizontalBarSection({
   if (!geojson) return <p className="chart-note">{loadingText}</p>
   if (rows.length === 0) return <p className="chart-note">{emptyText}</p>
 
-  const chartHeight = height ?? Math.max(150, rows.length * 26 + 24)
   const sourceText = sources.length <= 2
     ? (sources.length ? sources.join('; ') : 'chưa rõ')
-    : `${sources.slice(0, 2).join('; ')}; +${sources.length - 2} nguồn công khai`
+    : `${sources.slice(0, 2).join('; ')}; +${sources.length - 2} nguồn`
 
   return (
-    <section>
+    <div className="chart-block">
       <div className="chart-head">
         <h3>{title}</h3>
         {activeKey && onSelectKey && (
           <button type="button" className="clear-chip" onClick={() => onSelectKey('')}>Bỏ lọc ×</button>
         )}
       </div>
-      <div ref={elRef} style={{ width: '100%', height: chartHeight }} />
+      <div ref={elRef} style={{ width: '100%', height }} />
       <details className="table-toggle">
-        <summary>Xem bảng chi tiết</summary>
+        <summary>Bảng chi tiết</summary>
         <table className="doc-table">
           <thead>
             <tr>
@@ -196,21 +197,14 @@ function HorizontalBarSection({
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            <tr>
-              <td><strong>Tổng</strong></td>
-              <td style={{ textAlign: 'right' }}><strong>{fmt(total)}</strong></td>
-              <td style={{ textAlign: 'right' }}><strong>100,0</strong></td>
-            </tr>
-          </tfoot>
         </table>
       </details>
       <p className="chart-note">Nguồn: {sourceText}.</p>
-    </section>
+    </div>
   )
 }
 
-export function CompanySectorChart({ companiesGeo, activeSector, onSelectSector, height }) {
+export function CompanySectorChart({ companiesGeo, activeSector, onSelectSector, height = 280 }) {
   const data = useMemo(() => getCompanyBySector(companiesGeo), [companiesGeo])
   return (
     <HorizontalBarSection
@@ -221,14 +215,14 @@ export function CompanySectorChart({ companiesGeo, activeSector, onSelectSector,
       activeKey={activeSector}
       onSelectKey={onSelectSector}
       loadingText="Đang tải dữ liệu công ty…"
-      emptyText="Chưa có số liệu công ty để vẽ biểu đồ."
+      emptyText="Chưa có số liệu công ty."
       geojson={companiesGeo}
       height={height}
     />
   )
 }
 
-export function PoiCategoryChart({ poisGeo, activeCategory, onSelectCategory, height }) {
+export function PoiCategoryChart({ poisGeo, activeCategory, onSelectCategory, height = 260 }) {
   const data = useMemo(() => getPoiByCategory(poisGeo), [poisGeo])
   return (
     <HorizontalBarSection
@@ -239,7 +233,7 @@ export function PoiCategoryChart({ poisGeo, activeCategory, onSelectCategory, he
       activeKey={activeCategory}
       onSelectKey={onSelectCategory}
       loadingText="Đang tải dữ liệu điểm tiện ích…"
-      emptyText="Chưa có số liệu điểm tiện ích để vẽ biểu đồ."
+      emptyText="Chưa có số liệu điểm tiện ích."
       geojson={poisGeo}
       height={height}
     />

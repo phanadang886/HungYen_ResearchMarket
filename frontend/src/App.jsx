@@ -102,6 +102,7 @@ export default function App() {
   } = useLayers()
 
   const [activeTab, setActiveTab] = useState('map')
+  const [decisionSubTab, setDecisionSubTab] = useState('rank')
   const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
   const [filter, setFilter] = useState({})
   const [collapsed, setCollapsed] = useState(false)
@@ -169,6 +170,7 @@ export default function App() {
     setPickMode(false)
     setRadiusCenter(center)
     setActiveTab('decision')
+    setDecisionSubTab('radius')
     setCollapsed(false)
   }
 
@@ -208,7 +210,7 @@ export default function App() {
             name="map-search"
             type="search"
             aria-label="Tìm trên bản đồ"
-            placeholder="Tìm xã, DN, MST, PoI hoặc đường (không dấu OK)…"
+            placeholder="Tìm xã, công ty, PoI, đường…"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
@@ -284,6 +286,8 @@ export default function App() {
           onToggleWide={() => setWide((v) => !v)}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
+          decisionSubTab={decisionSubTab}
+          setDecisionSubTab={setDecisionSubTab}
           samples={samples}
           manifest={manifest}
           geoData={geoData}
