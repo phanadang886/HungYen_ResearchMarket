@@ -249,14 +249,34 @@ def build_query_variants(row: dict[str, str]) -> list[tuple[str, str]]:
 
 
 def expected_localities(row: dict[str, str]) -> list[str]:
+    """Return informative address tokens, excluding broad admin-only labels.
+
+    A ward/province match alone is not enough to identify a business or project
+    location. Keep company name, street, hamlet, industrial-park and lot-area
+    labels so a generic ward centroid or unrelated POI is not accepted.
+    """
     values: list[str] = []
     seen_folded: set[str] = set()
     skip = {"hung yen", "viet nam", "vietnam"}
-    for key in ("ward_name", "address_current_admin", "address_original", "address"):
+    admin_prefix = re.compile(
+        r"^(xã|phường|thị trấn|thị xã|huyện|quận|tỉnh|thành phố)\s+",
+        flags=re.I,
+    )
+
+    company_name = (row.get("name") or "").strip()
+    if company_name:
+        values.append(company_name)
+        seen_folded.add(fold_vi(company_name))
+
+    for key in ("address_current_admin", "address_original", "address"):
         raw = row.get(key, "")
         for chunk in raw.split(","):
             chunk = chunk.strip()
             if not chunk or _is_detail_only(chunk):
+                continue
+            # Skip components that only name an administrative unit. They are
+            # used for polygon validation, not as evidence of a specific place.
+            if admin_prefix.match(chunk):
                 continue
             clean = _strip_admin_prefix(chunk)
             folded = fold_vi(clean)
@@ -453,8 +473,14 @@ def resolve_from_api(
             label_folded = fold_vi(label_text)
             matched_locality = next((x for x in localities if fold_vi(x) in label_folded), None)
 
-            # Accept if locality matches OR coordinate falls directly inside the target ward polygon.
-            if localities and matched_locality is None and not in_ward:
+            # Strict acceptance: when a target ward is known, the candidate
+            # MUST fall inside that ward. It must ALSO match an informative
+            # place token (company name, street, hamlet, industrial park, etc.).
+            # Being somewhere in the province/ward is not proof of a business site.
+            if ward_geom is not None and not in_ward:
+                rejected_outside += 1
+                continue
+            if not localities or matched_locality is None:
                 rejected_locality += 1
                 continue
 
@@ -501,6 +527,34 @@ def resolve_from_api(
     }, False, True
 
 
+def cached_result_matches_row(
+    result: dict[str, Any],
+    row: dict[str, str],
+    province,
+    ward_geoms: dict[str, Any],
+) -> bool:
+    """Do not reuse a cached point unless it still matches this row and ward."""
+    if result.get("status") not in VALID_EXPORT_STATUSES:
+        return False
+    try:
+        lon = float(result.get("longitude"))
+        lat = float(result.get("latitude"))
+    except (TypeError, ValueError):
+        return False
+    point = Point(lon, lat)
+    if not province.covers(point):
+        return False
+
+    ward_code = str(row.get("ward_code") or "").strip()
+    ward_geom = ward_geoms.get(ward_code)
+    if ward_geom is not None and not ward_geom.covers(point):
+        return False
+
+    matched_address = fold_vi(str(result.get("matched_address") or ""))
+    localities = expected_localities(row)
+    return bool(localities and any(fold_vi(token) in matched_address for token in localities))
+
+
 def build_feature_and_review(
     row: dict[str, str],
     result: dict[str, Any],
@@ -523,6 +577,16 @@ def build_feature_and_review(
         wards[ward_code]["properties"].get("name", "") if ward_code in wards else ""
     )
     in_ward = bool(ward_geoms[ward_code].covers(point)) if ward_code in ward_geoms else False
+    # Never export a point that falls outside the assigned ward polygon.
+    if ward_code in ward_geoms and not in_ward:
+        return None, None
+    # Also reject legacy/fallback Wemap cache points that do not match an
+    # informative token from this company's address or company name.
+    if result.get("provider") == "wemap_v2":
+        matched_address = fold_vi(str(result.get("matched_address") or ""))
+        localities = expected_localities(row)
+        if not localities or not any(fold_vi(token) in matched_address for token in localities):
+            return None, None
     current_address = row.get("address_current_admin") or row["address"]
     original_address = row.get("address_original") or row["address"]
     precision = result.get("geocode_precision") or (
@@ -669,8 +733,19 @@ def main() -> int:
             cached_live = cache["results"].get(live_key)
             fallback = cache["results"].get(legacy_fallback_key(endpoint, row))
 
-            if cached_live and cached_live.get("status") in VALID_EXPORT_STATUSES:
-                print(f"[{cid}] Dùng cache WeMap ({cached_live.get('status')})")
+            if (
+                cached_live
+                and cached_live.get("status") in VALID_EXPORT_STATUSES
+                and not cached_result_matches_row(cached_live, row, province, ward_geoms)
+            ):
+                print(f"[{cid}] Bỏ cache cũ: không khớp địa chỉ hoặc sai polygon xã/phường; sẽ truy vấn lại")
+
+            if (
+                cached_live
+                and cached_live.get("status") in VALID_EXPORT_STATUSES
+                and cached_result_matches_row(cached_live, row, province, ward_geoms)
+            ):
+                print(f"[{cid}] Dùng cache đã qua kiểm tra địa danh/xã ({cached_live.get('status')})")
                 result = dict(cached_live)
             elif args.cached_only:
                 if fallback and fallback.get("status") in VALID_EXPORT_STATUSES:

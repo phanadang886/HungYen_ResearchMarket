@@ -45,7 +45,7 @@ Các mục bên dưới là checklist toàn dự án. Kết quả M1 không thay
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
 | ST-01 | Tab "Thống kê" hiện số đối tượng khớp manifest | [x] | 1 / 104 / 85.655 / 3.345 / 30 |
-| ST-02 | Có ≥ 2 biểu đồ dùng dữ liệu thật | [~] | 25/12: tab "Thống kê" hiện 3 biểu đồ (top 10 dân số, công ty theo ngành, PoI theo nhóm) trên nhánh `p5/day7-t035-company-poi-charts`. Kiểm lại sau khi merge T030/T035 vào `develop` (BUG-01) |
+| ST-02 | Có ≥ 2 biểu đồ dùng dữ liệu thật | [x] | 27/12: xác nhận trực tiếp trên develop, tab "Thống kê" hiển thị đủ 3 biểu đồ: top 10 dân số, công ty theo ngành, PoI theo nhóm. Đã kiểm tra dữ liệu và tooltip. |
 | ST-03 | Số liệu biểu đồ khớp file GeoJSON | [x] | 25/12, đối chiếu Python: top 10 (92.136 → 49.134), công ty 30, PoI 3.345; từng nhóm khớp |
 | ST-04 | Xã `population = null` không làm lỗi biểu đồ | [~] | Dữ liệu thật có 0/104 xã null nên chưa thử được đường null. Thử bằng bản sao dữ liệu có 1 xã null |
 | ST-05 | Biểu đồ "Công ty theo ngành (mẫu 30 công ty)" đúng | [x] | 30 công ty; 15 "Chưa phân loại" xếp cuối; bảng tổng 30 và 100,0% (các dòng cộng 99,8% do làm tròn 6 dòng 3,3%) |
@@ -102,7 +102,7 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 
 | ID | Mô tả | Bước tái hiện | Ảnh | Ưu tiên | Người sửa | Trạng thái |
 |---|---|---|---|---|---|---|
-| BUG-01 | SidePanel/biểu đồ chưa được gắn; tab "Thống kê" của P4 mới chỉ hiện số đối tượng. 25/12: SidePanel đã gắn trong `App.jsx` (hash: 32dbfcc), tab "Thống kê" hiện 3 biểu đồ trên nhánh `p5/day7-t035-company-poi-charts`; kiểm lại trên `develop` sau khi merge | Mở web từ `develop`, bấm tab "Thống kê" | screenshots/bug-01.webp | P0 | P4 | Chờ xác nhận trên develop |
+| BUG-01 | SidePanel/biểu đồ chưa được gắn; tab "Thống kê" của P4 mới chỉ hiện số đối tượng. 25/12: SidePanel đã gắn trong `App.jsx` (hash: 32dbfcc), tab "Thống kê" hiện 3 biểu đồ trên nhánh `p5/day7-t035-company-poi-charts`; kiểm lại trên `develop` sau khi merge | Mở web từ `develop`, bấm tab "Thống kê" | screenshots/bug-01.webp | P0 | P4 | Đã xác nhận trên develop (27/12): SidePanel hoạt động, tab Thống kê hiển thị đủ 3 biểu đồ. Console không còn lỗi đỏ sau khi khởi động Backend. |
 | BUG-02 | Trang trắng do giải xung đột `App.jsx` sai (dùng `samples`, `error`, `base` chưa khai báo). Nguyên nhân: P5 giải xung đột sai khi merge `p5/day3-qa` | Pull `develop` lỗi, chạy `npm run dev` | Console: `ReferenceError` (chưa có ảnh) | P0 | P4 | Đã sửa (hash: 32dbfcc) |
 | BUG-03 | Popup chưa triển khai, click lớp nào cũng không hiện thông tin | Click vào xã, PoI, công ty | Không có (chưa có tính năng) | P0 | P4 | Mở |
 | BUG-04 | Ranh giới tỉnh tô xám nhẹ làm màu xã đậm hơn; chú giải vẽ ô rỗng chỉ có viền | Bật riêng lớp "Ranh giới tỉnh" | screenshots/bug-04-ranh-gioi-tinh.png | P2 | P4 | Mở |
@@ -124,3 +124,63 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 - [x] Tắt backend rồi F5: hiện lỗi và nút "Tải lại"
 - [x] Bật lại backend, bấm "Tải lại": hiện đủ lớp
 - [x] Console không có lỗi đỏ khi backend đang chạy
+
+## M2 – T050: Kiểm chứng bổ sung (27/12/2026)
+
+**Người thực hiện:** P5 – Tuấn Anh
+**Branch:** task/T050-m2-report-qa
+
+### 1. Kiểm tra dữ liệu và API
+
+| Hạng mục | Kết quả |
+|---|---|
+| Backend `/api/health` | OK |
+| API `/api/layers` | Đủ 5 lớp |
+| Province | 1 |
+| Wards | 104 |
+| Roads | 85.655 |
+| PoI | 3.345 |
+| Companies | 120 |
+| Check data | 0 lỗi, 83.767 cảnh báo |
+
+### 2. Kiểm tra biểu đồ
+
+| Biểu đồ | Kết quả | Minh chứng |
+|---|---|---|
+| Top 10 dân số | Đã chụp | `t050-top10-population.png` |
+| Công ty theo ngành | Đã chụp | `t050-companies-by-industry-120.png` |
+| PoI theo nhóm | Đã chụp | `t050-poi-by-category.png` |
+
+Cơ cấu 120 doanh nghiệp:
+- Sản xuất: 38 (31,7%).
+- Thương mại: 6 (5,0%).
+- Các nhóm ngành khác: 7 doanh nghiệp.
+- Chưa phân loại: 69 (57,5%).
+
+### 3. Hạn chế dữ liệu
+
+- Roads: 82.285 đối tượng thiếu tên; dung lượng 19,9 MB.
+- PoI: 1.481 đối tượng thiếu tên.
+- Doanh nghiệp: 69/120 chưa phân loại ngành.
+
+Các cảnh báo không làm dữ liệu vi phạm schema.
+
+### 4. Các lỗi P0/P1 còn mở
+
+| Bug | Ưu tiên | Người sửa | Hạn xử lý | Trạng thái |
+|---|---|---|---|---|
+| BUG-03 | P0 | P4 – Minh Quân | Chờ thống nhất | Mở |
+| BUG-05 | P1 | P4 – Minh Quân | Chờ thống nhất | Mở |
+| BUG-06 | P1 | P4 – Minh Quân | Chờ thống nhất | Mở |
+| BUG-07 | P1 | P4 – Minh Quân | Chờ thống nhất | Mở |
+
+### 5. Lưu ý về snapshot dữ liệu
+
+T048 kiểm chứng trên develop tại commit e4871eb
+với 30 doanh nghiệp.
+
+T050 kiểm chứng trên branch task/T050-m2-report-qa
+với 120 doanh nghiệp, kế thừa dữ liệu từ data/p2-dong.
+
+Hai kết quả thuộc hai snapshot khác nhau, không thay thế
+số liệu kiểm chứng lịch sử của T048.
