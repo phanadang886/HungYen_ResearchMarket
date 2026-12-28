@@ -3,6 +3,7 @@ import MapView from './components/MapView.jsx'
 import Icon from './components/Icon.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import LandingPage from './components/LandingPage.jsx'
+import CulturePanel from './components/CulturePanel.jsx'
 import DocsPanel from './components/DocsPanel.jsx'
 import SidePanel from './components/SidePanel.jsx'
 import {
@@ -108,7 +109,7 @@ export function useLayers() {
 function resolveInitialView() {
   if (boundaries) return 'map'
   const v = new URLSearchParams(window.location.search).get('view')
-  if (v === 'map' || v === 'docs') return v
+  if (v === 'map' || v === 'docs' || v === 'culture') return v
   return 'home'
 }
 
@@ -271,13 +272,34 @@ export default function App() {
       setCollapsed(false)
       setExpanded(false)
     }
-    if (nextView === 'home' || nextView === 'docs') {
+    if (nextView === 'home' || nextView === 'docs' || nextView === 'culture') {
       window.scrollTo({ top: 0, behavior: 'auto' })
     }
     const url = new URL(window.location.href)
     if (nextView === 'home') url.searchParams.delete('view')
     else url.searchParams.set('view', nextView)
     window.history.pushState({ view: nextView }, '', url.pathname + url.search + url.hash)
+  }
+
+  function handleLocateCulture(item) {
+    if (!item?.coords) return
+    const feature = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: item.coords },
+      properties: { ...item },
+    }
+    setView('map')
+    setExpanded(false)
+    if (typeof window !== 'undefined' && window.innerWidth <= 680) {
+      setCollapsed(true)
+    } else {
+      setCollapsed(false)
+    }
+    setSelectedFeature({ type: 'culture', feature })
+    setTarget({ type: 'culture', feature, ts: Date.now() })
+    const url = new URL(window.location.href)
+    url.searchParams.set('view', 'map')
+    window.history.pushState({ view: 'map' }, '', url.pathname + url.search + url.hash)
   }
 
   const mainClass = [collapsed && !expanded ? 'collapsed' : '', expanded ? 'expanded' : ''].filter(Boolean).join(' ')
@@ -298,6 +320,16 @@ export default function App() {
               <span className="brand-title">Hưng Yên như thế mới là Hưng Yên</span>
               <small>MARKET RESEARCH</small>
             </div>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-docs-btn ${view === 'culture' ? 'active' : ''}`}
+            aria-current={view === 'culture' ? 'page' : undefined}
+            onClick={() => navigateView('culture')}
+          >
+            <Icon name="landmark" />
+            <span>Văn hóa</span>
           </button>
 
           <button
@@ -381,6 +413,8 @@ export default function App() {
             <button
               type="button"
               className="header-cta-map"
+              aria-label="Mở bản đồ"
+              title="Mở bản đồ"
               onClick={() => navigateView('map')}
             >
               <Icon name="map" />
@@ -397,7 +431,15 @@ export default function App() {
           manifest={manifest}
           geoData={geoData}
           onOpenMap={(tab = 'map') => navigateView('map', tab)}
+          onOpenCulture={() => navigateView('culture')}
           onOpenDocs={() => navigateView('docs')}
+        />
+      )}
+
+      {view === 'culture' && (
+        <CulturePanel
+          onLocateOnMap={handleLocateCulture}
+          onOpenMap={(tab = 'map') => navigateView('map', tab)}
         />
       )}
 

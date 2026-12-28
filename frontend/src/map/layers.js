@@ -235,6 +235,8 @@ export function buildFeaturePopupData(type, props = {}) {
       const rows = [['Ngành chính', sector]]
       if (sectors.length > 1) rows.push(['Đa lĩnh vực', sectors.join(', ')])
       rows.push(['Quy mô', SIZE_TIER_LABELS[p.size_tier] || 'Chưa công khai'])
+      if (p.public_employees) rows.push(['Nhân sự công khai', p.public_employees])
+      if (p.public_revenue_or_capital) rows.push(['Doanh thu / Vốn', p.public_revenue_or_capital])
       if (p.vsic_primary) rows.push(['Mã ngành VSIC', p.vsic_primary])
       else if (p.sector_detail) rows.push(['Chi tiết ngành', p.sector_detail])
       rows.push(['Mã số thuế', p.tax_code || NO_DATA_LABEL])
@@ -245,6 +247,20 @@ export function buildFeaturePopupData(type, props = {}) {
         badge: 'Doanh nghiệp',
         badgeColor: COMPANY_COLOR,
         title: p.name || NO_DATA_LABEL,
+        rows,
+        source: p.public_scale_source ? `${formatSource(p.source)} · Quy mô: ${p.public_scale_source}` : formatSource(p.source),
+      }
+    }
+    case 'culture': {
+      const rows = [['Xã / Phường', p.wardName || NO_DATA_LABEL]]
+      if (p.season) rows.push(['Mùa vụ', p.season])
+      if (p.summary) rows.push(['Giới thiệu', p.summary])
+      if (p.marketInsight) rows.push(['Market Research', p.marketInsight])
+      return {
+        badge: p.categoryLabel || 'Văn hóa – Xã hội',
+        badgeColor: '#b9311e',
+        image: p.image || null,
+        title: p.title || p.name || NO_DATA_LABEL,
         rows,
         source: formatSource(p.source),
       }
@@ -300,8 +316,9 @@ export function syncLayers(map, layers, geoData, visibleIds, metric, filter = {}
               features: geoData[id].features.filter((f) => {
                 const p = f.properties || {}
                 if (wantWard && String(p.ward_code) !== String(wantWard)) return false
+                if (wantSize === 'has_public_scale' && !p.public_employees && !p.public_revenue_or_capital) return false
                 if (wantSize === 'unclassified' && p.size_tier) return false
-                if (wantSize && wantSize !== 'unclassified' && p.size_tier !== wantSize) return false
+                if (wantSize && wantSize !== 'unclassified' && wantSize !== 'has_public_scale' && p.size_tier !== wantSize) return false
                 if (wantSector) {
                   if (Array.isArray(p.sectors) && p.sectors.includes(wantSector)) return true
                   return p.sector === wantSector

@@ -62,6 +62,14 @@ function renderPopupDOM(data, actions = []) {
   const wrap = document.createElement('div')
   wrap.className = 'popup-card'
 
+  if (data.image) {
+    const img = document.createElement('img')
+    img.src = data.image
+    img.alt = data.title || ''
+    img.className = 'popup-thumb'
+    wrap.append(img)
+  }
+
   const badge = document.createElement('span')
   badge.className = 'popup-badge'
   badge.style.background = data.badgeColor
@@ -160,11 +168,25 @@ function ensureHighlightLayers(map, feature) {
       type: 'circle',
       filter: ['==', ['geometry-type'], 'Point'],
       paint: {
-        'circle-radius': 11,
-        'circle-color': '#245de9',
-        'circle-opacity': 0.28,
-        'circle-stroke-width': 3,
-        'circle-stroke-color': '#1d4ed8',
+        'circle-radius': 13,
+        'circle-color': '#b9311e',
+        'circle-opacity': 0.22,
+        'circle-stroke-width': 2.5,
+        'circle-stroke-color': '#b9311e',
+      },
+    })
+  }
+  if (!map.getLayer('layer-highlight-point-core')) {
+    map.addLayer({
+      id: 'layer-highlight-point-core',
+      source: 'src-highlight',
+      type: 'circle',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: {
+        'circle-radius': 6,
+        'circle-color': '#b9311e',
+        'circle-stroke-width': 2,
+        'circle-stroke-color': '#ffffff',
       },
     })
   }
@@ -499,7 +521,15 @@ export default function MapView({
 
   useEffect(() => {
     if (!map || !target?.feature) return
-    fit(map, [target.feature])
+    if (target.type === 'culture' && Array.isArray(target.feature.geometry?.coordinates)) {
+      try {
+        map.flyTo({ center: target.feature.geometry.coordinates, zoom: 13.5, duration: 750 })
+      } catch {
+        fit(map, [target.feature])
+      }
+    } else {
+      fit(map, [target.feature])
+    }
     if (target.type) {
       openFeaturePopup(map, target.type, target.feature, null)
     }

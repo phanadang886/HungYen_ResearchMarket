@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { CULTURE_ITEMS } from '../src/data/cultureData.js'
 
 import {
   POI_LABELS,
@@ -99,6 +100,8 @@ test('buildFeaturePopupData handles null population, unnamed roads, pois, and co
     name: 'Công ty ABC',
     sector: '',
     size_tier: '1_large_fdi_or_major_plant',
+    public_employees: '~5.000 lao động',
+    public_revenue_or_capital: 'Vốn đầu tư: 1 tỷ USD',
     tax_code: '0900000001',
     geocode_status: 'manual',
     ward_name: 'Phường Phố Hiến',
@@ -106,7 +109,28 @@ test('buildFeaturePopupData handles null population, unnamed roads, pois, and co
   })
   assert.equal(comp.rows.find(([k]) => k === 'Ngành chính')[1], 'Chưa xác định')
   assert.equal(comp.rows.find(([k]) => k === 'Quy mô')[1], SIZE_TIER_LABELS['1_large_fdi_or_major_plant'])
+  assert.equal(comp.rows.find(([k]) => k === 'Nhân sự công khai')[1], '~5.000 lao động')
+  assert.equal(comp.rows.find(([k]) => k === 'Doanh thu / Vốn')[1], 'Vốn đầu tư: 1 tỷ USD')
   assert.equal(comp.rows.find(([k]) => k === 'Định vị')[1], 'Chỉnh tay')
+
+  const cult = buildFeaturePopupData('culture', CULTURE_ITEMS[0])
+  assert.equal(cult.badge, 'Danh lam thắng cảnh')
+  assert.ok(cult.image.startsWith('/culture/'))
+})
+
+test('cultureData items have valid local images and valid coordinates', () => {
+  assert.ok(CULTURE_ITEMS.length >= 12)
+  const publicRoot = resolve(import.meta.dirname, '../public')
+  for (const item of CULTURE_ITEMS) {
+    assert.ok(item.title && item.summary && item.marketInsight)
+    const imgPath = resolve(publicRoot, item.image.replace(/^\//, ''))
+    assert.ok(existsSync(imgPath), `Missing image asset: ${imgPath}`)
+    if (item.coords) {
+      assert.equal(item.coords.length, 2)
+      assert.ok(item.coords[0] > 105 && item.coords[0] < 107)
+      assert.ok(item.coords[1] > 20 && item.coords[1] < 21.5)
+    }
+  }
 })
 
 test('stats helpers match real data/processed GeoJSON files and handle null population', () => {
