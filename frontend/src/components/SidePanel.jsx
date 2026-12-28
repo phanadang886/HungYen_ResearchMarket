@@ -3,7 +3,7 @@ import Icon from './Icon.jsx'
 import DecisionPanel from './DecisionPanel.jsx'
 import AiPanel from './AiPanel.jsx'
 import { SummaryKpis, TopPopulationChart, CompanySectorChart, PoiCategoryChart } from './Charts.jsx'
-import { POI_LABELS } from '../map/layers.js'
+import { POI_LABELS, SIZE_TIER_LABELS } from '../map/layers.js'
 
 const TABS = [
   ['map', 'layers', 'Bản đồ'],
@@ -63,6 +63,14 @@ export default function SidePanel({
         ),
       ].sort((a, b) => a.localeCompare(b, 'vi'))
     : []
+
+  const sizeTierCounts = geoData.companies
+    ? geoData.companies.features.reduce((acc, f) => {
+        const key = f.properties?.size_tier || 'unclassified'
+        acc[key] = (acc[key] || 0) + 1
+        return acc
+      }, {})
+    : {}
 
   return (
     <aside aria-label="Bảng điều khiển Market Research" hidden={collapsed}>
@@ -211,6 +219,27 @@ export default function SidePanel({
                     ))}
                   </select>
                 )}
+
+                {geoData.companies && (
+                  <select
+                    id="filter-company-size"
+                    name="filter-company-size"
+                    aria-label="Quy mô doanh nghiệp"
+                    className="filter-ward-select"
+                    value={filter.companySize || ''}
+                    onChange={(e) => setFilter({ ...filter, companySize: e.target.value })}
+                  >
+                    <option value="">Tất cả quy mô DN</option>
+                    {Object.entries(SIZE_TIER_LABELS).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label} ({(sizeTierCounts[key] || 0).toLocaleString('vi-VN')})
+                      </option>
+                    ))}
+                    <option value="unclassified">
+                      Chưa công khai quy mô ({(sizeTierCounts.unclassified || 0).toLocaleString('vi-VN')})
+                    </option>
+                  </select>
+                )}
               </section>
             )}
             {samples && <p className="hint-line">Chế độ dữ liệu minh họa.</p>}
@@ -322,6 +351,14 @@ export default function SidePanel({
                 )}
               </>
             )}
+          </div>
+        )}
+        {expanded && (
+          <div className="mobile-back-map-bar">
+            <button type="button" className="mobile-back-map-btn" onClick={onToggleExpanded}>
+              <Icon name="map" />
+              <span>Mở bản đồ</span>
+            </button>
           </div>
         )}
       </div>
