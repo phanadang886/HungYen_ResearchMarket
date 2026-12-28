@@ -2,13 +2,6 @@ import { useMemo, useState } from 'react'
 import Icon from './Icon.jsx'
 import { CULTURE_CATEGORIES, CULTURE_ITEMS } from '../data/cultureData.js'
 
-const PESTEL_NOTES = [
-  ['Du lịch & Mùa vụ', 'Xác định đỉnh lưu lượng khách theo lịch lễ hội & mùa thu hoạch'],
-  ['Ẩm thực & OCOP', 'Gợi ý ngách F&B, chế biến sâu, quà biếu & TMĐT nông sản'],
-  ['Tâm lý cộng đồng', 'Hiểu thói quen mua sắm chợ phiên, giỗ Tết & niềm tin làng xã'],
-  ['Nhân lực & Làng nghề', 'Gắn kết truyền thống hiếu học và tay nghề thủ công bản địa'],
-]
-
 export default function CulturePanel({ onLocateOnMap, onOpenMap }) {
   const [activeCat, setActiveCat] = useState('all')
 
@@ -36,15 +29,6 @@ export default function CulturePanel({ onLocateOnMap, onOpenMap }) {
             hiểu lịch mùa vụ lễ hội, luồng khách du lịch, khẩu vị đặc sản địa phương và thói quen tiêu dùng cộng đồng.
             Bấm <strong>Vị trí</strong> trên bất kỳ địa điểm nào để mở bản đồ, đánh dấu và quét bán kính ngay.
           </p>
-
-          <div className="culture-pestel-bar">
-            {PESTEL_NOTES.map(([title, desc]) => (
-              <div className="culture-pestel-item" key={title}>
-                <strong>{title}</strong>
-                <span>{desc}</span>
-              </div>
-            ))}
-          </div>
         </div>
 
         <div className="culture-filter-bar" role="tablist" aria-label="Nhóm văn hóa xã hội">
