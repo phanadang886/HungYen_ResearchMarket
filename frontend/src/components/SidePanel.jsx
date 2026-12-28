@@ -282,7 +282,6 @@ export default function SidePanel({
           <AiPanel
             apiBase={apiBase}
             expanded={expanded}
-            onToggleExpanded={onToggleExpanded}
             opportunityPreset={opportunityPreset}
             sectorOptions={sectorOptions}
             compareWardCodes={compareWardCodes}
