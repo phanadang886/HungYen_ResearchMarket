@@ -259,6 +259,8 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      setTarget(null)
+      setSelectedFeature(null)
       setView(resolveInitialView())
     }
     window.addEventListener('popstate', onPopState)
@@ -266,6 +268,8 @@ export default function App() {
   }, [])
 
   function navigateView(nextView, targetTab) {
+    setTarget(null)
+    setSelectedFeature(null)
     setView(nextView)
     if (targetTab) {
       setActiveTab(targetTab)
@@ -524,6 +528,7 @@ export default function App() {
               activePoiFilter={filter.pois || ''}
               onQuickFilterPoi={handleSelectCategoryChart}
               boundaries={boundaries}
+              onConsumeTarget={() => setTarget(null)}
               onResetTarget={() => {
                 setTarget(null)
                 setSelectedFeature(null)
