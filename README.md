@@ -21,8 +21,9 @@ Dự án đang ở **giai đoạn hoàn thiện MVP / M2–M3**:
 
 - **[Demo M1](http://127.0.0.1:5173/?preview=m1):** ranh giới tỉnh và 104 xã/phường, tô màu theo mật độ hoặc dân số năm 2025 (dùng nền trơn + dữ liệu thật từ FastAPI, không cần token WeMap). **[Bản đầy đủ](http://127.0.0.1:5173/)** có thêm đường, PoI và doanh nghiệp.
 - **Dữ liệu thật tỉnh Hưng Yên (sau sáp nhập 01/7/2025, mã 33):** đủ 5 file GeoJSON trong `data/processed/` (`province`: 1, `wards`: 104 xã/phường + dân số 3.567.943, `roads`: 85.655 đoạn, `pois`: 3.345 điểm, `companies`: **240 doanh nghiệp** snapshot 27/12/2026) kèm `data/processed/layers.json` (`check_data.py` 0 lỗi).
-- **Backend FastAPI (`backend/`):** `/api/health`, `/api/layers`, `/data/*` có nén `GZipMiddleware` (giảm ~91% băng thông), `Cache-Control`, CORS (cả `5173` và `4173`), unit tests (`backend/tests/test_api.py`) và smoke test (`scripts/smoke_test_backend.ps1`).
-- **Frontend React + Vite + WeMap GL JS + ECharts (`frontend/`):** bản đồ 5 lớp, choropleth mật độ/dân số, bộ lọc, tìm kiếm, chuyển nền **"Nền trơn"** offline và 3 biểu đồ thống kê (top 10 dân số, cơ cấu công ty, PoI theo nhóm).
+- **Backend FastAPI (`backend/`):** `/api/health`, `/api/layers`, `/data/*` có nén `GZipMiddleware` (giảm ~91% băng thông), `Cache-Control`, CORS (cả `5173` và `4173`), unit tests (`7/7` pass tại `backend/tests/test_api.py`) và smoke test (`scripts/smoke_test_backend.ps1`).
+- **Frontend React + Vite + WeMap GL JS + ECharts (`frontend/`):** bản đồ 5 lớp, choropleth mật độ/dân số, **popup click chi tiết cả 5 lớp**, tối ưu zoom roads/PoI/companies, chú giải 8 nhóm PoI tiếng Việt, bộ lọc, tìm kiếm, chuyển nền **"Nền trơn"** offline, 3 biểu đồ thống kê, và `5/5` unit test (`node --test frontend/tests/frontend.test.mjs`).
+- **Tài liệu nộp bài (`deliverables/`):** [`report.pdf`](deliverables/report.pdf) · [`report.md`](deliverables/report.md) · [`demo-script.md`](deliverables/demo-script.md) · [`phan-cong.md`](deliverables/phan-cong.md).
 - **Bảo mật & vận hành:** `scripts/check_security.py`, `scripts/backup_local.ps1`, `scripts/verify_deploy_ready.ps1`.
 - **Triển khai:** chốt phương án **demo local (P0)** mặc định; đã có sẵn cấu hình **Render (`render.yaml`) + Vercel (`frontend/vercel.json`)** nếu nhóm triển khai link công khai (P1).
 
