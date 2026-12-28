@@ -95,15 +95,29 @@ Giá trị `raw_type` được giữ lại để truy xuất loại đối tư�
 
 Trong quá trình thu thập, một truy vấn gặp lỗi HTTP 502 do máy chủ Overpass quá tải. Script đã tự động chia nhỏ ô truy vấn để tiếp tục thu thập dữ liệu.
 
-### 7.3. Kết quả dữ liệu đầu ra
+### 7.3. Kết quả dữ liệu đầu ra ban đầu (T007)
 
 - File: `data/processed/pois.geojson`.
-- Tổng số đối tượng: 3.345 features.
+- Tổng số đối tượng: 3.345 features (1.864 có tên, `other`: 1.145).
 - Geometry: Point.
-- Các trường dữ liệu được chuẩn hóa theo schema PoI của dự án.
-- Category được phân thành 8 nhóm theo quy tắc phân loại đã thống nhất.
 
-**Trạng thái:** Đã hoàn thành thu thập dữ liệu PoI OSM trên phạm vi toàn tỉnh và xuất dữ liệu GeoJSON phục vụ các bước xử lý, chuẩn hóa tiếp theo.
+### 7.4. Thu thập mở rộng, lọc nhiễu & gắn xã/phường (28/12/2026)
+
+- Công cụ: `scripts/crawl_enrich_pois.py` (thuần thư viện chuẩn Python 3, cache tại `data/raw/_overpass_cache/pois_v2_*.json`).
+- Mở rộng truy vấn Overpass trên 9 ô (`tile_size = 0.25°`), xoay vòng `overpass-api.de` và `overpass.kumi.systems`: bổ sung `historic`, `craft`, `highway=bus_stop`, `public_transport`, `railway=station|halt`, `landuse=industrial|commercial|retail[name]`, `building[name]` (trường học, bệnh viện, siêu thị, khách sạn, cơ quan, đền/chùa…).
+- Tổng OSM elements duy nhất: **6.502**; loại bỏ **2.866** ngoài ranh tỉnh và **225** nhiễu không tên (ghế đá, thùng rác, nhà vệ sinh, vòi nước…).
+- Làm giàu 100% đối tượng bằng gán tọa độ điểm-trong-đa-giác (`ward_code`, `ward_name`), địa chỉ chuẩn hóa (`address`), nhãn loại tiếng Việt (`subtype_vi`), và giữ metadata thật từ OSM (`phone`: 347, `website`: 56, `opening_hours`: 60).
+- **Kết quả cuối (`data/processed/pois.geojson`):** **3.411** features (`1,19 MiB`), phủ **95/104** xã/phường, **2.136** có tên (1.275 chưa có tên):
+  - `retail`: 974
+  - `tourism`: 928
+  - `transport`: 475
+  - `government`: 269
+  - `education`: 259
+  - `food`: 244
+  - `health`: 184
+  - `other`: 78 (giảm từ 1.145)
+
+**Trạng thái:** Đã hoàn thành crawl mở rộng, làm sạch và làm giàu dữ liệu PoI toàn tỉnh Hưng Yên.
 
 ## 8. Hạn chế
 

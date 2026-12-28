@@ -1,13 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import MapView from './components/MapView.jsx'
 import Icon from './components/Icon.jsx'
 import SidePanel from './components/SidePanel.jsx'
+import {
+  searchFeatures,
+  computeWardMetrics,
+  scoreWardOpportunities,
+  analyzeRadius,
+} from './map/analysis.js'
 
 const samples = import.meta.env.MODE === 'samples'
 const preview = new URLSearchParams(window.location.search).get('preview')
 const boundaries = preview === 'boundaries' || preview === 'm1'
 const previewLabel = preview === 'm1' ? 'Demo M1 · Dân số' : 'Xem trước · Địa giới'
 const base = samples ? '' : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
+
+const SEARCH_TYPES = [
+  ['all', 'Tất cả'],
+  ['wards', 'Xã'],
+  ['companies', 'DN'],
+  ['pois', 'PoI'],
+  ['roads', 'Đường'],
+]
 
 async function fetchJson(path, signal) {
   const response = await fetch(base + path, { signal })
@@ -35,18 +49,18 @@ export function useLayers() {
         const catalog = await fetchJson('/api/layers', signal)
         if (!Array.isArray(catalog?.layers)) throw new Error('Danh mục không hợp lệ')
         if (signal.aborted) return
-        const layers = boundaries ? catalog.layers.filter(l => ['province', 'wards'].includes(l.id)) : catalog.layers
+        const layers = boundaries ? catalog.layers.filter((l) => ['province', 'wards'].includes(l.id)) : catalog.layers
         setManifest({ ...catalog, layers })
-        setVisibleIds(current => current ?? new Set(layers.map(layer => layer.id)))
+        setVisibleIds((current) => current ?? new Set(layers.map((layer) => layer.id)))
         await Promise.all(layers.map(async ({ id, url, name }) => {
           try {
             const data = await fetchJson(url, signal)
             if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
               throw new Error('GeoJSON không hợp lệ')
             }
-            if (!signal.aborted) setGeoData(prev => ({ ...prev, [id]: data }))
+            if (!signal.aborted) setGeoData((prev) => ({ ...prev, [id]: data }))
           } catch {
-            if (!signal.aborted) setErrors(prev => ({ ...prev, [id]: name }))
+            if (!signal.aborted) setErrors((prev) => ({ ...prev, [id]: name }))
           }
         }))
       } catch {
@@ -60,34 +74,133 @@ export function useLayers() {
   }, [attempt])
 
   function toggleLayer(id) {
-    setVisibleIds(current => {
+    setVisibleIds((current) => {
       const next = new Set(current)
       if (next.has(id)) next.delete(id)
       else next.add(id)
       return next
     })
   }
-  return { manifest, geoData, visibleIds, toggleLayer, loading, errors, retry: () => setAttempt(n => n + 1) }
+
+  function ensureLayerVisible(id) {
+    setVisibleIds((current) => {
+      const next = new Set(current)
+      next.add(id)
+      return next
+    })
+  }
+
+  return {
+    manifest, geoData, visibleIds, toggleLayer, ensureLayerVisible,
+    loading, errors, retry: () => setAttempt((n) => n + 1),
+  }
 }
 
 export default function App() {
-  const { manifest, geoData, visibleIds, toggleLayer, loading, errors, retry } = useLayers()
+  const {
+    manifest, geoData, visibleIds, toggleLayer, ensureLayerVisible, loading, errors, retry,
+  } = useLayers()
+
+  const [activeTab, setActiveTab] = useState('map')
   const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
   const [filter, setFilter] = useState({})
   const [collapsed, setCollapsed] = useState(false)
   const [wide, setWide] = useState(false)
   const [query, setQuery] = useState('')
+  const [searchType, setSearchType] = useState('all')
+  const [searchIdx, setSearchIdx] = useState(0)
   const [target, setTarget] = useState(null)
+  const [selectedFeature, setSelectedFeature] = useState(null)
+
+  const [opportunityPreset, setOpportunityPreset] = useState('retail')
+  const [compareWardCodes, setCompareWardCodes] = useState([])
+  const [pickMode, setPickMode] = useState(false)
+  const [radiusCenter, setRadiusCenter] = useState(null)
+  const [radiusKm, setRadiusKm] = useState(3)
+
   const layers = manifest?.layers ?? []
-  const results = query.trim() ? Object.values(geoData).flatMap(data => data.features)
-    .filter(f => f.properties?.name?.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8) : []
+
+  const wardMetrics = useMemo(
+    () => computeWardMetrics(geoData.wards, geoData.companies, geoData.pois),
+    [geoData.wards, geoData.companies, geoData.pois]
+  )
+
+  const opportunityData = useMemo(
+    () => scoreWardOpportunities(wardMetrics, opportunityPreset),
+    [wardMetrics, opportunityPreset]
+  )
+
+  const radiusAnalysis = useMemo(
+    () => (radiusCenter ? analyzeRadius(radiusCenter, radiusKm, geoData) : null),
+    [radiusCenter, radiusKm, geoData]
+  )
+
+  const searchResults = useMemo(
+    () => searchFeatures(geoData, query, searchType, 10),
+    [geoData, query, searchType]
+  )
+
+  function selectResult(item) {
+    setQuery('')
+    setSearchIdx(0)
+    ensureLayerVisible(item.type)
+    setSelectedFeature({ type: item.type, feature: item.feature })
+    setTarget({ type: item.type, feature: item.feature, ts: Date.now() })
+  }
+
+  function handleSelectWard(wardCode) {
+    const f = geoData.wards?.features?.find((feat) => String(feat.properties?.ward_code) === String(wardCode))
+    if (!f) return
+    ensureLayerVisible('wards')
+    setSelectedFeature({ type: 'wards', feature: f })
+    setTarget({ type: 'wards', feature: f, ts: Date.now() })
+  }
+
+  function handleToggleCompareWard(wardCode) {
+    const code = String(wardCode)
+    setCompareWardCodes((prev) => {
+      if (prev.includes(code)) return prev.filter((c) => c !== code)
+      if (prev.length >= 3) return prev
+      return [...prev, code]
+    })
+  }
+
+  function handleStartRadiusAt(center) {
+    setPickMode(false)
+    setRadiusCenter(center)
+    setActiveTab('decision')
+    setCollapsed(false)
+  }
+
+  function handlePickPoint(center) {
+    setPickMode(false)
+    setRadiusCenter(center)
+  }
+
+  function handleSelectSectorChart(sector) {
+    if (sector) ensureLayerVisible('companies')
+    setFilter((prev) => ({
+      ...prev,
+      companies: !sector || prev.companies === sector ? '' : sector,
+    }))
+  }
+
+  function handleSelectCategoryChart(cat) {
+    if (cat) ensureLayerVisible('pois')
+    setFilter((prev) => ({
+      ...prev,
+      pois: !cat || prev.pois === cat ? '' : cat,
+    }))
+  }
 
   return (
     <div className="app">
       <header>
-        <div className="brand"><span><Icon name="province" /></span>
+        <div className="brand">
+          <span><Icon name="province" /></span>
           <div><h1>Hưng Yên</h1><small>MARKET RESEARCH</small></div>
         </div>
+
         <div className="search">
           <Icon name="search" />
           <input
@@ -95,40 +208,143 @@ export default function App() {
             name="map-search"
             type="search"
             aria-label="Tìm trên bản đồ"
-            placeholder="Tìm xã, phường hoặc địa điểm…"
+            placeholder="Tìm xã, DN, MST, PoI hoặc đường (không dấu OK)…"
             value={query}
-            onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Escape') setQuery('') }}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setSearchIdx(0)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setQuery('')
+                setSearchIdx(0)
+              } else if (event.key === 'ArrowDown' && searchResults.length) {
+                event.preventDefault()
+                setSearchIdx((i) => (i + 1) % searchResults.length)
+              } else if (event.key === 'ArrowUp' && searchResults.length) {
+                event.preventDefault()
+                setSearchIdx((i) => (i - 1 + searchResults.length) % searchResults.length)
+              } else if (event.key === 'Enter' && searchResults.length) {
+                event.preventDefault()
+                selectResult(searchResults[Math.min(searchIdx, searchResults.length - 1)])
+              }
+            }}
           />
-          {query.trim() && <div className="results">
-            {results.map((f, index) => <button key={index} onClick={() => {
-              setQuery('')
-              setTarget({ feature: f })
-            }}>{f.properties.name}</button>)}
-            {!results.length && <p>Không có kết quả</p>}
-          </div>}
+          {query.trim() && (
+            <div className="results" role="listbox" aria-label="Kết quả tìm kiếm">
+              <div className="search-pills">
+                {SEARCH_TYPES.map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`pill sm ${searchType === id ? 'active' : ''}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => { setSearchType(id); setSearchIdx(0) }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {searchResults.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={index === searchIdx}
+                  className={`result-item ${index === searchIdx ? 'active' : ''}`}
+                  onMouseEnter={() => setSearchIdx(index)}
+                  onClick={() => selectResult(item)}
+                >
+                  <strong>{item.name}</strong>
+                  <small>{item.subtitle}</small>
+                </button>
+              ))}
+              {!searchResults.length && <p className="empty-result">Không có kết quả phù hợp</p>}
+            </div>
+          )}
         </div>
+
         <span className="dataset">{boundaries ? previewLabel : samples ? 'Hưng Yên · Demo' : manifest?.province?.name}</span>
-        <button className="help" onClick={() => document.getElementById('help').showModal()}><Icon name="help" /> Hướng dẫn</button>
-        <dialog id="help"><h2>Hướng dẫn</h2>
-          <p>Bật hoặc tắt từng lớp ở bảng bên trái. Chọn mật độ hoặc dân số để đổi thang màu; bấm vào xã/phường, đường, PoI hoặc doanh nghiệp để xem chi tiết.</p>
-          <p>Tìm tên địa điểm để phóng to. Bấm ⌖ để xem lại toàn tỉnh. Dùng nút ⤢ để mở rộng bảng thống kê trên máy tính.</p>
-          <form method="dialog"><button>Đóng</button></form>
-        </dialog>
+        <button
+          type="button"
+          className="help"
+          onClick={() => {
+            setActiveTab('docs')
+            setCollapsed(false)
+          }}
+        >
+          <Icon name="docs" /> Docs
+        </button>
       </header>
+
       <main className={`${collapsed ? 'collapsed' : ''} ${wide ? 'wide' : ''}`.trim()}>
         <SidePanel
           collapsed={collapsed}
           wide={wide}
-          onToggleWide={() => setWide(v => !v)}
+          onToggleWide={() => setWide((v) => !v)}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
           samples={samples}
-          {...{ manifest, geoData, loading, errors, retry }}
-          {...{ visibleIds, toggleLayer, metric, setMetric, filter, setFilter }}
+          manifest={manifest}
+          geoData={geoData}
+          loading={loading}
+          errors={errors}
+          retry={retry}
+          visibleIds={visibleIds}
+          toggleLayer={toggleLayer}
+          metric={metric}
+          setMetric={setMetric}
+          filter={filter}
+          setFilter={setFilter}
+          opportunityPreset={opportunityPreset}
+          setOpportunityPreset={setOpportunityPreset}
+          opportunityData={opportunityData}
+          compareWardCodes={compareWardCodes}
+          onToggleCompareWard={handleToggleCompareWard}
+          onSelectWard={handleSelectWard}
+          pickMode={pickMode}
+          setPickMode={setPickMode}
+          radiusKm={radiusKm}
+          setRadiusKm={setRadiusKm}
+          radiusAnalysis={radiusAnalysis}
+          onClearRadius={() => setRadiusCenter(null)}
+          onSelectSectorChart={handleSelectSectorChart}
+          onSelectCategoryChart={handleSelectCategoryChart}
         />
         <div className="map-wrap">
-          <button className="collapse" aria-label={collapsed ? 'Mở bảng lớp' : 'Thu gọn bảng lớp'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? '›' : '‹'}</button>
-          <MapView {...{ layers, geoData, visibleIds, metric, filter, target, boundaries }}
-            onResetTarget={() => setTarget(null)} />
+          <button
+            type="button"
+            className="collapse"
+            aria-label={collapsed ? 'Mở bảng điều khiển' : 'Thu gọn bảng điều khiển'}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? '›' : '‹'}
+          </button>
+          <MapView
+            layers={layers}
+            geoData={geoData}
+            visibleIds={visibleIds}
+            metric={metric}
+            filter={filter}
+            opportunityScores={opportunityData.byCode}
+            target={target}
+            selectedFeature={selectedFeature}
+            radiusAnalysis={radiusAnalysis}
+            pickMode={pickMode}
+            onCancelPick={() => setPickMode(false)}
+            onPickPoint={handlePickPoint}
+            onSelectFeature={setSelectedFeature}
+            onStartRadiusAt={handleStartRadiusAt}
+            onToggleCompareWard={handleToggleCompareWard}
+            compareWardCodes={compareWardCodes}
+            activePoiFilter={filter.pois || ''}
+            onQuickFilterPoi={handleSelectCategoryChart}
+            boundaries={boundaries}
+            onResetTarget={() => {
+              setTarget(null)
+              setSelectedFeature(null)
+            }}
+          />
         </div>
       </main>
     </div>

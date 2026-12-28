@@ -16,6 +16,15 @@ import {
   getCompanyBySector,
   getPoiByCategory,
 } from '../src/map/stats.js'
+import {
+  normalizeVi,
+  haversineKm,
+  makeCircleGeoJson,
+  searchFeatures,
+  computeWardMetrics,
+  scoreWardOpportunities,
+  analyzeRadius,
+} from '../src/map/analysis.js'
 
 const REQUIRED_POI_CATS = [
   'education',
@@ -117,12 +126,55 @@ test('stats helpers match real data/processed GeoJSON files and handle null popu
   assert.equal(popStats.top[0].name, 'Phường Trần Lãm')
 
   const poiStats = getPoiByCategory(pois)
-  assert.equal(poiStats.total, 3345)
+  assert.ok(poiStats.total >= 3345, `Expected enriched PoIs >= 3345, got ${poiStats.total}`)
   assert.equal(poiStats.rows.length, 8)
-  assert.equal(poiStats.rows.reduce((s, r) => s + r.count, 0), 3345)
+  assert.equal(poiStats.rows.reduce((s, r) => s + r.count, 0), poiStats.total)
+  for (const f of pois.features) {
+    assert.ok(f.properties.ward_code, `Missing ward_code on ${f.properties.osm_id}`)
+    assert.ok(f.properties.ward_name, `Missing ward_name on ${f.properties.osm_id}`)
+    assert.ok(f.properties.address, `Missing address on ${f.properties.osm_id}`)
+    assert.ok(f.properties.subtype_vi, `Missing subtype_vi on ${f.properties.osm_id}`)
+  }
 
   const compStats = getCompanyBySector(companies)
   assert.equal(compStats.total, 240)
   assert.equal(compStats.rows.reduce((s, r) => s + r.count, 0), 240)
   assert.equal(compStats.rows.at(-1).label, 'Chưa xác định')
+})
+
+test('analysis helpers: normalizeVi, search, radius, and opportunity scoring', () => {
+  assert.equal(normalizeVi('Phường Trần Lãm'), 'phuong tran lam')
+  assert.equal(normalizeVi('Đông Hưng · ĐB'), 'dong hung · db')
+
+  const dist = haversineKm(106.0511, 20.6464, 106.0511, 20.6554)
+  assert.ok(dist > 0.9 && dist < 1.1, `Expected ~1 km, got ${dist}`)
+
+  const circle = makeCircleGeoJson([106.0511, 20.6464], 3)
+  assert.equal(circle.geometry.type, 'Polygon')
+  const ring = circle.geometry.coordinates[0]
+  assert.deepEqual(ring[0], ring.at(-1))
+
+  const dataRoot = resolve(import.meta.dirname, '../../data/processed')
+  const wards = JSON.parse(readFileSync(resolve(dataRoot, 'wards.geojson'), 'utf8'))
+  const pois = JSON.parse(readFileSync(resolve(dataRoot, 'pois.geojson'), 'utf8'))
+  const companies = JSON.parse(readFileSync(resolve(dataRoot, 'companies.geojson'), 'utf8'))
+  const geoData = { wards, pois, companies }
+
+  const wardHits = searchFeatures(geoData, 'tran lam', 'wards', 5)
+  assert.ok(wardHits.length >= 1)
+  assert.equal(wardHits[0].name, 'Phường Trần Lãm')
+
+  const metrics = computeWardMetrics(wards, companies, pois)
+  assert.equal(metrics.length, 104)
+  for (const preset of ['retail', 'industrial', 'service']) {
+    const scored = scoreWardOpportunities(metrics, preset)
+    assert.equal(scored.rows.length, 104)
+    assert.ok(scored.rows[0].score >= scored.rows.at(-1).score)
+    assert.ok(scored.rows[0].score <= 100 && scored.rows.at(-1).score >= 0)
+  }
+
+  const radius = analyzeRadius([106.0511, 20.6464], 5, geoData)
+  assert.ok(radius.poisCount > 0)
+  assert.ok(radius.nearbyWards.length >= 1)
+  assert.equal(radius.circleFeature.geometry.type, 'Polygon')
 })

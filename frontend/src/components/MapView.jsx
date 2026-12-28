@@ -3,6 +3,7 @@ import wemapgl from 'wemap-gl-js'
 import 'wemap-gl-js/dist/wemap-gl.css'
 import {
   WARD_COLORS,
+  OPPORTUNITY_COLORS,
   NO_DATA_COLOR,
   NO_DATA_LABEL,
   WARD_BREAKS,
@@ -17,6 +18,7 @@ import {
   syncLayers,
   removeLayer,
 } from '../map/layers.js'
+import { getFeatureCenter } from '../map/analysis.js'
 
 const TOKEN = import.meta.env.VITE_WEMAP_TOKEN
 const CENTER = (import.meta.env.VITE_MAP_CENTER || '106.0511,20.6464').split(',').map(Number)
@@ -33,7 +35,7 @@ const CLICK_PRIORITY = [
 
 function wardDetails({ name, population, density, population_year, source_population }) {
   const content = document.createElement('div')
-  const format = (value, unit) => Number.isFinite(value) ? value.toLocaleString('vi-VN') + ' ' + unit : NO_DATA_LABEL
+  const format = (value, unit) => (Number.isFinite(value) ? `${value.toLocaleString('vi-VN')} ${unit}` : NO_DATA_LABEL)
   const title = document.createElement('strong')
   title.textContent = name
   content.append(title)
@@ -56,7 +58,7 @@ function wardDetails({ name, population, density, population_year, source_popula
   return content
 }
 
-function renderPopupDOM(data) {
+function renderPopupDOM(data, actions = []) {
   const wrap = document.createElement('div')
   wrap.className = 'popup-card'
 
@@ -86,6 +88,24 @@ function renderPopupDOM(data) {
     wrap.append(list)
   }
 
+  if (actions.length) {
+    const actRow = document.createElement('div')
+    actRow.className = 'popup-actions'
+    for (const act of actions) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = `popup-action-btn ${act.active ? 'active' : ''}`
+      btn.disabled = !!act.disabled
+      btn.textContent = act.label
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        act.onClick()
+      })
+      actRow.append(btn)
+    }
+    wrap.append(actRow)
+  }
+
   const src = document.createElement('div')
   src.className = 'popup-source'
   src.textContent = `Nguồn: ${data.source}`
@@ -101,13 +121,127 @@ function fit(map, features) {
     if (typeof coords[0] === 'number') bounds.extend(coords)
     else coords.forEach(extend)
   }
-  features.forEach(f => extend(f.geometry.coordinates))
+  features.forEach((f) => { if (f?.geometry?.coordinates) extend(f.geometry.coordinates) })
   const { clientWidth, clientHeight } = map.getContainer()
-  const padding = Math.min(70, Math.floor(Math.min(clientWidth, clientHeight) * 0.16))
-  if (!bounds.isEmpty()) map.fitBounds(bounds, { padding, maxZoom: 16, duration: 0 })
+  const padding = Math.min(72, Math.floor(Math.min(clientWidth, clientHeight) * 0.16))
+  if (!bounds.isEmpty()) map.fitBounds(bounds, { padding, maxZoom: 16, duration: 350 })
 }
 
-export default function MapView({ layers, geoData, visibleIds, metric, filter, target, boundaries, onResetTarget }) {
+function ensureHighlightLayers(map, feature) {
+  const empty = { type: 'FeatureCollection', features: [] }
+  const data = feature?.geometry ? { type: 'FeatureCollection', features: [feature] } : empty
+  if (!map.getSource('src-highlight')) {
+    map.addSource('src-highlight', { type: 'geojson', data })
+  } else {
+    map.getSource('src-highlight').setData(data)
+  }
+  if (!map.getLayer('layer-highlight-fill')) {
+    map.addLayer({
+      id: 'layer-highlight-fill',
+      source: 'src-highlight',
+      type: 'fill',
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': '#245de9', 'fill-opacity': 0.14 },
+    })
+  }
+  if (!map.getLayer('layer-highlight-line')) {
+    map.addLayer({
+      id: 'layer-highlight-line',
+      source: 'src-highlight',
+      type: 'line',
+      filter: ['in', ['geometry-type'], ['literal', ['Polygon', 'LineString']]],
+      paint: { 'line-color': '#1d4ed8', 'line-width': 3.5 },
+    })
+  }
+  if (!map.getLayer('layer-highlight-point')) {
+    map.addLayer({
+      id: 'layer-highlight-point',
+      source: 'src-highlight',
+      type: 'circle',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: {
+        'circle-radius': 11,
+        'circle-color': '#245de9',
+        'circle-opacity': 0.28,
+        'circle-stroke-width': 3,
+        'circle-stroke-color': '#1d4ed8',
+      },
+    })
+  }
+}
+
+function ensureRadiusLayers(map, radiusAnalysis) {
+  const empty = { type: 'FeatureCollection', features: [] }
+  const data = radiusAnalysis?.circleFeature
+    ? {
+        type: 'FeatureCollection',
+        features: [
+          radiusAnalysis.circleFeature,
+          { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: radiusAnalysis.center } },
+        ],
+      }
+    : empty
+  if (!map.getSource('src-radius')) {
+    map.addSource('src-radius', { type: 'geojson', data })
+  } else {
+    map.getSource('src-radius').setData(data)
+  }
+  if (!map.getLayer('layer-radius-fill')) {
+    map.addLayer({
+      id: 'layer-radius-fill',
+      source: 'src-radius',
+      type: 'fill',
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': '#0ea5e9', 'fill-opacity': 0.14 },
+    })
+  }
+  if (!map.getLayer('layer-radius-line')) {
+    map.addLayer({
+      id: 'layer-radius-line',
+      source: 'src-radius',
+      type: 'line',
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'line-color': '#0284c7', 'line-width': 2.5, 'line-dasharray': [3, 2] },
+    })
+  }
+  if (!map.getLayer('layer-radius-center')) {
+    map.addLayer({
+      id: 'layer-radius-center',
+      source: 'src-radius',
+      type: 'circle',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: {
+        'circle-radius': 6,
+        'circle-color': '#0284c7',
+        'circle-stroke-width': 2.5,
+        'circle-stroke-color': '#ffffff',
+      },
+    })
+  }
+}
+
+export default function MapView({
+  layers,
+  geoData,
+  visibleIds,
+  metric,
+  filter,
+  opportunityScores,
+  target,
+  selectedFeature,
+  radiusAnalysis,
+  pickMode,
+  onCancelPick,
+  onPickPoint,
+  onSelectFeature,
+  onStartRadiusAt,
+  onToggleCompareWard,
+  compareWardCodes = [],
+  activePoiFilter = '',
+  onQuickFilterPoi,
+  boundaries,
+  onResetTarget,
+}) {
   const container = useRef(null)
   const clickPopupRef = useRef(null)
   const activePopupLayerRef = useRef(null)
@@ -116,6 +250,60 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
   const [map, setMap] = useState(null)
   const [plain, setPlain] = useState(boundaries || !TOKEN)
   const [error, setError] = useState('')
+
+  const callbacksRef = useRef({ onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature })
+  callbacksRef.current = { onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature }
+
+  function buildActions(type, feature, lngLat) {
+    const acts = []
+    const center = lngLat ? [lngLat.lng, lngLat.lat] : getFeatureCenter(feature)
+    if (center && callbacksRef.current.onStartRadiusAt) {
+      acts.push({
+        label: 'Phân tích bán kính',
+        onClick: () => callbacksRef.current.onStartRadiusAt(center),
+      })
+    }
+    if (type === 'wards' && feature?.properties?.ward_code && callbacksRef.current.onToggleCompareWard) {
+      const code = String(feature.properties.ward_code)
+      const inList = callbacksRef.current.compareWardCodes.includes(code)
+      acts.push({
+        label: inList ? '✓ Đang so sánh' : '+ So sánh',
+        active: inList,
+        disabled: !inList && callbacksRef.current.compareWardCodes.length >= 3,
+        onClick: () => callbacksRef.current.onToggleCompareWard(code),
+      })
+    }
+    return acts
+  }
+
+  function openFeaturePopup(mapInst, type, feature, lngLat) {
+    const coords = lngLat ?? (() => {
+      const c = getFeatureCenter(feature)
+      return c ? { lng: c[0], lat: c[1] } : null
+    })()
+    if (!coords) return
+    const popupData = buildFeaturePopupData(type, feature.properties)
+    const actions = buildActions(type, feature, coords)
+    if (clickPopupRef.current) clickPopupRef.current.remove()
+    const popup = new wemapgl.Popup({
+      offset: 12,
+      className: 'feature-popup',
+      closeButton: true,
+      closeOnClick: true,
+      maxWidth: '330px',
+    })
+      .setLngLat(coords)
+      .setDOMContent(renderPopupDOM(popupData, actions))
+      .addTo(mapInst)
+    popup.on('close', () => {
+      if (clickPopupRef.current === popup) {
+        clickPopupRef.current = null
+        activePopupLayerRef.current = null
+      }
+    })
+    clickPopupRef.current = popup
+    activePopupLayerRef.current = type
+  }
 
   useEffect(() => {
     let instance
@@ -161,13 +349,16 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
       if (!geoData[id]) removeLayer(map, id)
     }
     managed.current = Object.keys(geoData)
-    const sync = () => syncLayers(map, layers, geoData, visibleIds, metric, filter)
+    const sync = () => {
+      syncLayers(map, layers, geoData, visibleIds, metric, filter, opportunityScores)
+      ensureHighlightLayers(map, selectedFeature?.feature ?? null)
+      ensureRadiusLayers(map, radiusAnalysis)
+    }
     sync()
     map.on('style.load', sync)
     return () => { map.off('style.load', sync) }
-  }, [map, layers, geoData, visibleIds, metric, filter])
+  }, [map, layers, geoData, visibleIds, metric, filter, opportunityScores, selectedFeature, radiusAnalysis])
 
-  // Đóng popup click nếu lớp đang mở bị tắt
   useEffect(() => {
     if (clickPopupRef.current && activePopupLayerRef.current && !visibleIds?.has(activePopupLayerRef.current)) {
       clickPopupRef.current.remove()
@@ -178,7 +369,7 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
 
   const showWards = !!geoData.wards && visibleIds?.has('wards')
   useEffect(() => {
-    if (!map || !showWards) return
+    if (!map || !showWards || pickMode) return
     const layer = layerId('wards')
     const popup = new wemapgl.Popup({
       offset: 12,
@@ -212,16 +403,23 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
       map.off('movestart', hideWard)
       hideWard()
     }
-  }, [map, showWards])
+  }, [map, showWards, pickMode])
 
-  // Popup chi tiết khi click đối tượng của mọi lớp đang bật (ưu tiên: companies > pois > roads > wards)
   useEffect(() => {
     if (!map) return
     const visibleQueryLayers = CLICK_PRIORITY
       .filter(([id, lid]) => visibleIds?.has(id) && geoData[id] && map.getLayer(lid))
 
+    if (pickMode) {
+      map.getCanvas().style.cursor = 'crosshair'
+    }
+
     function onMapClick(event) {
-      const layerIds = visibleQueryLayers.map(([, lid]) => lid).filter(lid => map.getLayer(lid))
+      if (pickMode && callbacksRef.current.onPickPoint) {
+        callbacksRef.current.onPickPoint([event.lngLat.lng, event.lngLat.lat])
+        return
+      }
+      const layerIds = visibleQueryLayers.map(([, lid]) => lid).filter((lid) => map.getLayer(lid))
       if (!layerIds.length) return
       const hits = map.queryRenderedFeatures(event.point, { layers: layerIds })
       if (!hits.length) {
@@ -230,12 +428,13 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
           clickPopupRef.current = null
           activePopupLayerRef.current = null
         }
+        callbacksRef.current.onSelectFeature?.(null)
         return
       }
       let chosenType = null
       let chosenFeature = null
       for (const [type, lid] of visibleQueryLayers) {
-        const found = hits.find(f => f.layer?.id === lid)
+        const found = hits.find((f) => f.layer?.id === lid)
         if (found) {
           chosenType = type
           chosenFeature = found
@@ -243,30 +442,16 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
         }
       }
       if (!chosenFeature) return
-      const popupData = buildFeaturePopupData(chosenType, chosenFeature.properties)
-      if (clickPopupRef.current) clickPopupRef.current.remove()
-      const popup = new wemapgl.Popup({
-        offset: 12,
-        className: 'feature-popup',
-        closeButton: true,
-        closeOnClick: true,
-        maxWidth: '320px',
-      })
-        .setLngLat(event.lngLat)
-        .setDOMContent(renderPopupDOM(popupData))
-        .addTo(map)
-      popup.on('close', () => {
-        if (clickPopupRef.current === popup) {
-          clickPopupRef.current = null
-          activePopupLayerRef.current = null
-        }
-      })
-      clickPopupRef.current = popup
-      activePopupLayerRef.current = chosenType
+      callbacksRef.current.onSelectFeature?.({ type: chosenType, feature: chosenFeature })
+      openFeaturePopup(map, chosenType, chosenFeature, event.lngLat)
     }
 
     function onPointerMove(event) {
-      const layerIds = visibleQueryLayers.map(([, lid]) => lid).filter(lid => map.getLayer(lid))
+      if (pickMode) {
+        map.getCanvas().style.cursor = 'crosshair'
+        return
+      }
+      const layerIds = visibleQueryLayers.map(([, lid]) => lid).filter((lid) => map.getLayer(lid))
       if (!layerIds.length) {
         map.getCanvas().style.cursor = ''
         return
@@ -282,36 +467,62 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
       map.off('mousemove', onPointerMove)
       map.getCanvas().style.cursor = ''
     }
-  }, [map, geoData, visibleIds])
+  }, [map, geoData, visibleIds, pickMode])
 
   useEffect(() => { fit(map, geoData.province?.features) }, [map, geoData.province])
-  useEffect(() => { if (target) fit(map, [target.feature]) }, [map, target])
 
-  const showLayer = id => visibleIds?.has(id) && !!geoData[id]
+  useEffect(() => {
+    if (!map || !target?.feature) return
+    fit(map, [target.feature])
+    if (target.type) {
+      openFeaturePopup(map, target.type, target.feature, null)
+    }
+  }, [map, target])
+
+  useEffect(() => {
+    if (!map || !radiusAnalysis?.circleFeature) return
+    fit(map, [radiusAnalysis.circleFeature])
+  }, [map, radiusAnalysis?.circleFeature])
+
+  const showLayer = (id) => visibleIds?.has(id) && !!geoData[id]
+  const scaleColors = metric === 'opportunity' ? OPPORTUNITY_COLORS : WARD_COLORS
+  const scaleBreaks = WARD_BREAKS[metric] ?? WARD_BREAKS.density
+  const scaleTitle = metric === 'opportunity' ? 'Điểm cơ hội' : metric === 'density' ? 'Mật độ dân số' : 'Dân số'
+  const scaleUnit = metric === 'opportunity' ? '0–100' : metric === 'density' ? 'người/km²' : 'người'
 
   return <>
     <div ref={container} className="map-container" />
+    {pickMode && (
+      <div className="pick-banner" role="status">
+        <span>Bấm vào bản đồ để phân tích bán kính</span>
+        <button type="button" onClick={onCancelPick}>Hủy</button>
+      </div>
+    )}
     <select
       id="basemap-select"
       name="basemap"
       className="base"
       aria-label="Bản đồ nền"
       value={plain ? 'plain' : 'wemap'}
-      onChange={e => { setError(''); setPlain(e.target.value === 'plain') }}
+      onChange={(e) => { setError(''); setPlain(e.target.value === 'plain') }}
     >
       <option disabled={!TOKEN} value="wemap">Bản đồ nền · WeMap</option>
       <option value="plain">Nền trơn</option>
     </select>
-    {error && <div className="warning" role="alert">{error} {!plain && <button onClick={() => { setError(''); setPlain(true) }}>Dùng nền trơn</button>}</div>}
+    {error && (
+      <div className="warning" role="alert">
+        {error} {!plain && <button type="button" onClick={() => { setError(''); setPlain(true) }}>Dùng nền trơn</button>}
+      </div>
+    )}
     <div className="controls">
-      <button aria-label="Phóng to" onClick={() => map?.zoomIn()}>+</button>
-      <button aria-label="Thu nhỏ" onClick={() => map?.zoomOut()}>−</button>
-      <button aria-label="Về toàn tỉnh" title="Về toàn tỉnh" onClick={() => {
+      <button type="button" aria-label="Phóng to" onClick={() => map?.zoomIn()}>+</button>
+      <button type="button" aria-label="Thu nhỏ" onClick={() => map?.zoomOut()}>−</button>
+      <button type="button" aria-label="Về toàn tỉnh" title="Về toàn tỉnh" onClick={() => {
         onResetTarget()
         fit(map, geoData.province?.features)
       }}>⌖</button>
     </div>
-    <details className="legend" open={legendOpen} onToggle={event => setLegendOpen(event.currentTarget.open)}>
+    <details className="legend" open={legendOpen} onToggle={(event) => setLegendOpen(event.currentTarget.open)}>
       <summary>Chú giải</summary>
       {visibleIds?.size === 0 && <small>Chưa bật lớp bản đồ nào.</small>}
       {showLayer('province') && (
@@ -321,9 +532,9 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
         <div className="key"><i style={{ background: wardColor(metric), borderRadius: 2 }} />{geoData.wards.features.length} xã, phường</div>
       ) : (
         <div className="legend-group">
-          <div className="scale-title">{metric === 'density' ? 'Mật độ dân số' : 'Dân số'}<small>{metric === 'density' ? 'người/km²' : 'người'}</small></div>
-          <div className="scale">{WARD_COLORS.map(color => <i key={color} style={{ background: color }} />)}</div>
-          <div className="ticks">{WARD_BREAKS[metric].map(n => <span key={n}>{n.toLocaleString('vi-VN')}</span>)}</div>
+          <div className="scale-title">{scaleTitle}<small>{scaleUnit}</small></div>
+          <div className="scale">{scaleColors.map((color) => <i key={color} style={{ background: color }} />)}</div>
+          <div className="ticks">{scaleBreaks.map((n) => <span key={n}>{n.toLocaleString('vi-VN')}</span>)}</div>
           <div className="key"><i style={{ background: NO_DATA_COLOR, borderRadius: 2 }} />{NO_DATA_LABEL}</div>
         </div>
       ))}
@@ -336,18 +547,30 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
       )}
       {showLayer('pois') && (
         <div className="legend-group">
-          <div className="scale-title">Điểm tiện ích (PoI)</div>
+          <div className="scale-title">PoI <small>(bấm để lọc)</small></div>
           <div className="legend-grid">
-            {Object.entries(POI_LABELS).map(([cat, label]) => (
-              <div className="key" key={cat}><i style={{ background: POI_COLORS[cat] }} />{label}</div>
-            ))}
+            {Object.entries(POI_LABELS).map(([cat, label]) => {
+              const isAct = activePoiFilter === cat
+              return (
+                <button
+                  type="button"
+                  key={cat}
+                  className={`legend-poi-btn ${isAct ? 'active' : ''}`}
+                  aria-pressed={isAct}
+                  onClick={() => onQuickFilterPoi?.(isAct ? '' : cat)}
+                >
+                  <i style={{ background: POI_COLORS[cat] }} />
+                  <span>{label}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
       )}
       {showLayer('companies') && (
         <div className="key"><i style={{ background: COMPANY_COLOR }} />Doanh nghiệp ({geoData.companies.features.length})</div>
       )}
-      <small className="legend-source">Nguồn: NQ 1666/NQ-UBTVQH15, © OpenStreetMap contributors (ODbL 1.0), CSDL doanh nghiệp.</small>
+      <small className="legend-source">Nguồn: NQ 1666/NQ-UBTVQH15, © OpenStreetMap contributors (ODbL 1.0), CSDL DN.</small>
     </details>
   </>
 }
