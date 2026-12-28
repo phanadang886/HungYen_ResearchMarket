@@ -50,7 +50,7 @@ body { margin: 0; font-family: inherit; background: var(--bg); color: var(--ink)
 h1, h2, h3, p, dl, dd { margin: 0; font-family: inherit }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit }
 button, select, input[type=checkbox], summary { cursor: pointer }
-button, .row, .brand, nav, header, h3, .search, .scale-title, .key {
+button, .row, .brand, nav, .site-header, h3, .search, .scale-title, .key {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -678,7 +678,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed }
 .docs-sidebar-cta p { font-size: 12px; line-height: 1.5; color: var(--ink-2) }
 
 .docs-content { max-width: 780px; display: flex; flex-direction: column; gap: 18px }
-.docs-hero-head { padding-bottom: 28px; border-bottom: 1px solid var(--line-strong) }
+.docs-hero-head { display: block; padding-bottom: 28px; border-bottom: 1px solid var(--line-strong) }
 .docs-hero-head h1 {
   font-size: clamp(2rem, 3.6vw, 2.8rem);
   font-weight: 800;
@@ -699,7 +699,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed }
 .docs-sec-head { display: flex; align-items: baseline; gap: 12px }
 .docs-sec-num { font-size: 13px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums }
 .docs-sec-head h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink) }
-.docs-subhead { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-top: 6px }
+.docs-subhead { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); margin-top: 6px }
 .docs-section p, .docs-steps, .docs-bullets { font-size: 13.5px; line-height: 1.68; color: var(--ink-2) }
 .docs-section code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1162,6 +1162,8 @@ main.expanded .compact-kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12
   .search input, select, .ai-form input { font-size: 16px }
 
   .lp-shell, .docs-shell { padding: 0 18px }
+  .docs-page { padding: 22px 0 calc(56px + env(safe-area-inset-bottom, 0px)) }
+  .docs-hero-head h1 { font-size: 1.85rem }
   .lp-hero { padding-top: 34px }
   .lp-hero-title { font-size: 2.35rem }
   .lp-section, .lp-band-dark { padding: 56px 0 }
