@@ -14,6 +14,7 @@ import math
 import os
 import re
 import sys
+import time
 import unicodedata
 import urllib.error
 import urllib.request
@@ -27,6 +28,13 @@ MACRO_2026 = {
     "households_and_units": 197064,
     "source": "Tổng điều tra kinh tế 2026 – Cổng TTĐT tỉnh Hưng Yên",
 }
+
+POST_MERGER_NOTE = (
+    "Tỉnh Hưng Yên mới (sau sáp nhập tỉnh Thái Bình từ 01/7/2025 theo NQ 202/2025/QH15 & "
+    "NQ 1666/NQ-UBTVQH15) gồm 104 xã/phường, bao gồm cả các phường/xã thuộc Thái Bình cũ "
+    "như Phường Trần Lãm, Phường Thái Bình, Phường Trà Lý, Xã Đông Hưng... "
+    "Mọi xã/phường trong JSON DỮ LIỆU đều thuộc tỉnh Hưng Yên."
+)
 
 EARTH_RADIUS_KM = 6371.0088
 
@@ -559,37 +567,74 @@ class MarketAdvisor:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            text = data["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = json.loads(text)
-            return parsed if isinstance(parsed, dict) else None
-        except urllib.error.HTTPError as exc:
-            print(f"[AI] Gemini HTTP {exc.code} (model={model})", file=sys.stderr, flush=True)
-            return None
-        except (urllib.error.URLError, KeyError, IndexError, ValueError, TimeoutError, OSError) as exc:
-            print(f"[AI] Gemini error {type(exc).__name__} (model={model})", file=sys.stderr, flush=True)
-            return None
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
+                parsed = json.loads(text)
+                return parsed if isinstance(parsed, dict) else None
+            except urllib.error.HTTPError as exc:
+                print(f"[AI] Gemini HTTP {exc.code} (model={model}, attempt={attempt + 1})", file=sys.stderr, flush=True)
+                if exc.code in (429, 503) and attempt == 0:
+                    time.sleep(0.8)
+                    continue
+                return None
+            except (urllib.error.URLError, KeyError, IndexError, ValueError, TimeoutError, OSError) as exc:
+                print(f"[AI] Gemini error {type(exc).__name__} (model={model}, attempt={attempt + 1})", file=sys.stderr, flush=True)
+                return None
+        return None
 
-    _DOMAIN_RE = re.compile(
+    _OFFTOPIC_RE = re.compile(
         r"\b(?:"
-        r"hung yen|thai binh|phuong|dan so|mat do|doanh nghiep|cong ty|nganh nghe|linh vuc|"
-        r"san xuat|thuong mai|ban le|f&b|cafe|ca phe|tra sua|nha hang|dich vu|xay dung|"
-        r"bat dong san|bds|logistics|kho bai|van tai|cong nghe|cntt|nong nghiep|nang luong|"
-        r"moi truong|y te|phong kham|benh vien|giao duc|truong hoc|dai hoc|cao dang|"
-        r"sinh vien|nhan luc|lao dong|day nghe|thpt|thcs|tieu hoc|mam non|poi|tien ich|"
-        r"ban kinh|so sanh|xep hang|co hoi|chien luoc|mo cua hang|mo quan|nha xuong|"
-        r"nha may|kcn|khu cong nghiep|mat bang|thi truong|kinh doanh|ban do|wemap|"
-        r"thong ke|vung chon|nen mo|lap cong ty|khoi nghiep|xin chao|hello"
+        r"hoang sa|truong sa|nau pho|nau an|cong thuc nau|bong da|world cup|"
+        r"thoi tiet|xo so|bitcoin|crypto|code python|viet code|giai toan|"
+        r"tu vi|boi toan|ca si|phim|game"
         r")\b"
     )
 
-    def _is_in_domain(self, message: str, mentioned_codes: list[str]) -> bool:
+    _DOMAIN_RE = re.compile(
+        r"\b(?:"
+        r"hung yen|thai binh|phuong|dvhc|dan so|mat do|dien tich|"
+        r"doanh nghiep|cong ty|cty|dn|mst|nganh|linh vuc|"
+        r"san xuat|thuong mai|ban le|f&b|cafe|ca phe|tra sua|nha hang|tiem banh|"
+        r"dich vu|xay dung|bat dong san|bds|logistics|kho bai|van tai|"
+        r"cong nghe|cntt|nong nghiep|nang luong|moi truong|"
+        r"y te|phong kham|benh vien|nha thuoc|ngan hang|sieu thi|khach san|du lich|"
+        r"giao duc|truong|dai hoc|cao dang|hoc vien|dh/cd|dh|cd|day nghe|"
+        r"sinh vien|nhan luc|lao dong|tuyen dung|thpt|thcs|tieu hoc|mam non|"
+        r"poi|tien ich|ban kinh|so sanh|xep hang|co hoi|chien luoc|"
+        r"mo cua hang|mo quan|nha xuong|nha may|kcn|khu cong nghiep|"
+        r"mat bang|thi truong|kinh doanh|dau tu|canh tranh|"
+        r"ban do|wemap|thong ke|vung chon|nen mo|lap cong ty|khoi nghiep|"
+        r"xin chao|hello"
+        r")\b"
+    )
+
+    _FOLLOWUP_RE = re.compile(
+        r"\b(?:con xa nao|chi tiet hon|tai sao|vi sao|rui ro|phan tich them|nhieu nhat|it nhat|cu the hon)\b"
+    )
+
+    _EDU_INTENT_RE = re.compile(
+        r"\b(?:dai hoc|cao dang|dh/cd|dh|cd|hoc vien|nhieu truong|truong dh|truong cd|nguon nhan luc|nhan luc tot|dao tao|day nghe)\b"
+    )
+
+    def _is_in_domain(
+        self,
+        message: str,
+        mentioned_codes: list[str],
+        has_valid_history: bool = False,
+    ) -> bool:
+        norm = normalize_vi(message)
+        if self._OFFTOPIC_RE.search(norm):
+            return False
         if mentioned_codes:
             return True
-        norm = normalize_vi(message)
-        return bool(self._DOMAIN_RE.search(norm))
+        if self._DOMAIN_RE.search(norm):
+            return True
+        if has_valid_history and self._FOLLOWUP_RE.search(norm):
+            return True
+        return False
 
     def strategy(
         self,
@@ -696,7 +741,9 @@ class MarketAdvisor:
 
         if mode == "gemini_grounded":
             prompt = (
-                "Bạn là cố vấn chiến lược thị trường tỉnh Hưng Yên. CHỈ dùng đúng số liệu JSON sau, tuyệt đối không bịa số. "
+                "Bạn là cố vấn chiến lược thị trường tỉnh Hưng Yên. "
+                f"{POST_MERGER_NOTE} "
+                "CHỈ dùng đúng số liệu JSON sau, tuyệt đối không bịa số. "
                 "Viết tiếng Việt tự nhiên, súc tích, không máy móc. Mỗi detail TỐI ĐA 1 câu ngắn (<= 24 từ). "
                 'Trả về DUY NHẤT JSON: {"headline":"...","pillars":[{"title":"Địa bàn","detail":"..."},{"title":"Nhân lực","detail":"..."},{"title":"Cạnh tranh","detail":"..."}],"risks":["...","..."]}.\n'
                 f"DỮ LIỆU: {json.dumps({'preset': p, 'sector': sec, 'talentFocus': talent_focus, 'top3': recs, 'macro2026': MACRO_2026, 'sample': payload['meta']}, ensure_ascii=False)}"
@@ -728,7 +775,14 @@ class MarketAdvisor:
         norm = f" {normalize_vi(message)} "
         preset, target_sector, talent_focus, mentioned_codes = self._detect_intent(message, ctx)
 
-        if not self._is_in_domain(message, mentioned_codes):
+        clean_history = [
+            {"role": str(m.get("role", "user")), "text": str(m.get("text", ""))[:220]}
+            for m in (history or [])
+            if isinstance(m, dict) and m.get("inDomain", True) is not False
+        ][-4:]
+        has_valid_history = any(m["role"] == "user" for m in clean_history)
+
+        if not self._is_in_domain(message, mentioned_codes, has_valid_history=has_valid_history):
             return {
                 "mode": "local_grounded",
                 "model": "Rule-based Market Engine (local_grounded)",
@@ -762,7 +816,8 @@ class MarketAdvisor:
 
         is_greeting = any(k in norm for k in (" xin chao ", " chao ", " hello ", " hi ", " giup ")) and len(norm.strip()) <= 25
         is_compare_intent = any(k in norm for k in ("so sanh", "doi chieu", "khac gi", "chon cai nao", "hon"))
-        is_edu_intent = any(k in norm for k in ("dai hoc", "cao dang", "nhieu truong", "nguon nhan luc", "nhan luc tot", "dao tao")) and not target_sector
+        is_clinic_intent = any(k in norm for k in ("phong kham", "benh vien", "nha thuoc", "y te"))
+        is_edu_intent = bool(self._EDU_INTENT_RE.search(norm)) and not is_clinic_intent and not is_compare_intent
 
         recs: list[dict[str, Any]] = []
         actions: list[dict[str, Any]] = []
@@ -826,35 +881,27 @@ class MarketAdvisor:
 
         mode, model_label = self._active_model_label()
         if mode == "gemini_grounded" and not is_greeting:
-            recent = [
-                {"role": str(m.get("role", "user")), "text": str(m.get("text", ""))[:200]}
-                for m in (history or [])[-4:]
-                if isinstance(m, dict)
-            ]
             prompt = (
                 "Bạn là trợ lý phân tích thị trường tỉnh Hưng Yên. "
-                "Nếu câu hỏi KHÔNG liên quan tới Hưng Yên, kinh doanh, doanh nghiệp, dân số, tiện ích, trường học hoặc mặt bằng thì trả về "
-                '{"inDomain": false, "reply": "Mình chỉ hỗ trợ câu hỏi về nghiên cứu thị trường tỉnh Hưng Yên (104 xã/phường, 1.901 DN, 3.457 PoI, 294 trường học)."}. '
-                "Nếu liên quan, trả lời trực tiếp câu hỏi bằng tiếng Việt tự nhiên trong 2-3 câu ngắn gọn, CHỈ dùng đúng số liệu JSON bên dưới, không lặp lại mẫu câu máy móc. "
-                'Trả về DUY NHẤT JSON: {"inDomain": true, "reply": "..."}.\n'
-                f"HỎI: {message}\nLỊCH SỬ: {json.dumps(recent, ensure_ascii=False)}\n"
-                f"DỮ LIỆU: {json.dumps({'sector': target_sector, 'recommendations': recs, 'macro2026': MACRO_2026, 'sample': {'companies': self.sample_companies, 'multiSector': self.multi_sector_count, 'schools': self.total_schools, 'higherEd': self.total_higher_ed}}, ensure_ascii=False)}"
+                f"{POST_MERGER_NOTE} "
+                "Câu hỏi này ĐÃ được hệ thống xác nhận nằm trong phạm vi dữ liệu Hưng Yên — "
+                "KHÔNG được từ chối hay nói ngoài phạm vi. "
+                "Trả lời trực tiếp câu hỏi bằng tiếng Việt tự nhiên trong 2-3 câu ngắn gọn, "
+                "CHỈ dùng đúng số liệu trong answerSeed và JSON DỮ LIỆU bên dưới, không bịa số liệu, không lặp mẫu câu máy móc. "
+                'Trả về DUY NHẤT JSON: {"reply": "..."}.\n'
+                f"HỎI: {message}\nLỊCH SỬ: {json.dumps(clean_history, ensure_ascii=False)}\n"
+                f"DỮ LIỆU: {json.dumps({'answerSeed': reply, 'sector': target_sector, 'recommendations': recs, 'macro2026': MACRO_2026, 'sample': {'companies': self.sample_companies, 'multiSector': self.multi_sector_count, 'schools': self.total_schools, 'higherEd': self.total_higher_ed}}, ensure_ascii=False)}"
             )
             gem = self._try_gemini_json(prompt)
             if gem and isinstance(gem.get("reply"), str) and gem["reply"].strip():
-                in_dom = bool(gem.get("inDomain", True))
                 return {
                     "mode": "gemini_grounded",
                     "model": model_label,
-                    "inDomain": in_dom,
+                    "inDomain": True,
                     "reply": gem["reply"].strip(),
-                    "recommendations": recs if in_dom else [],
-                    "actions": actions if in_dom else [],
-                    "suggestions": [] if in_dom else [
-                        "Phường Phố Hiến có gì nổi bật?",
-                        "Đâu có nhiều trường ĐH/CĐ nhất?",
-                        "So sánh Phố Hiến và Trần Lãm",
-                    ],
+                    "recommendations": recs,
+                    "actions": actions,
+                    "suggestions": [],
                     "meta": {
                         "sampleCompanies": self.sample_companies,
                         "totalSchools": self.total_schools,

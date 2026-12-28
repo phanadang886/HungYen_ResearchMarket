@@ -112,13 +112,24 @@ export default function AiPanel({
     const nextHistory = [...messages, { role: 'user', text: msg }]
     setMessages(nextHistory)
     setChatLoading(true)
+    const cleanHistory = []
+    for (let i = 0; i < nextHistory.length - 1; i++) {
+      const m = nextHistory[i]
+      if (m.inDomain === false) {
+        if (cleanHistory.length && cleanHistory[cleanHistory.length - 1].role === 'user') {
+          cleanHistory.pop()
+        }
+        continue
+      }
+      cleanHistory.push({ role: m.role, text: m.text })
+    }
     try {
       const res = await fetch(`${apiBase}/api/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: msg,
-          history: nextHistory.slice(-6).map((m) => ({ role: m.role, text: m.text })),
+          history: cleanHistory.slice(-6),
           context: buildContext(),
         }),
       })
