@@ -1,10 +1,12 @@
 export const WARD_COLORS = ['#bfdbfe', '#93c5fd', '#60a5fa', '#357dea', '#1d4eb7']
+export const OPPORTUNITY_COLORS = ['#fef3c7', '#fde68a', '#86efac', '#34d399', '#059669']
 export const NO_DATA_COLOR = '#969da7'
 export const NO_DATA_LABEL = 'Chưa có số liệu'
 
 export const WARD_BREAKS = {
   density: [1000, 1300, 1600, 2000],
   population: [10000, 20000, 30000, 50000],
+  opportunity: [35, 50, 65, 80],
 }
 
 export const ROAD_COLORS = {
@@ -59,8 +61,27 @@ export function formatSource(raw) {
   return trimmed
 }
 
-export function wardColor(metric) {
+function opportunityBucketColor(score) {
+  if (!Number.isFinite(score)) return NO_DATA_COLOR
+  const breaks = WARD_BREAKS.opportunity
+  for (let i = 0; i < breaks.length; i++) {
+    if (score < breaks[i]) return OPPORTUNITY_COLORS[i]
+  }
+  return OPPORTUNITY_COLORS[OPPORTUNITY_COLORS.length - 1]
+}
+
+export function wardColor(metric, opportunityScores = null) {
   if (metric === 'basic') return '#57bdb4'
+  if (metric === 'opportunity') {
+    const entries = opportunityScores ? Object.entries(opportunityScores) : []
+    if (!entries.length) return NO_DATA_COLOR
+    return [
+      'match',
+      ['get', 'ward_code'],
+      ...entries.flatMap(([code, score]) => [String(code), opportunityBucketColor(score)]),
+      NO_DATA_COLOR,
+    ]
+  }
   const value = ['get', metric]
   return [
     'case',
@@ -183,16 +204,21 @@ export function buildFeaturePopupData(type, props = {}) {
     case 'pois': {
       const cat = typeof p.category === 'string' ? p.category.trim() : ''
       const catLabel = cat ? (POI_LABELS[cat] ?? cat) : 'Khác'
+      const rows = [
+        ['Nhóm PoI', catLabel],
+        ['Loại', p.subtype_vi || p.raw_type || NO_DATA_LABEL],
+      ]
+      if (p.ward_name) rows.push(['Xã / Phường', p.ward_name])
+      rows.push(['Địa chỉ', p.address || NO_DATA_LABEL])
+      if (p.brand) rows.push(['Thương hiệu', p.brand])
+      if (p.opening_hours) rows.push(['Giờ mở cửa', p.opening_hours])
+      if (p.phone) rows.push(['Điện thoại', p.phone])
+      if (p.website) rows.push(['Website', p.website])
       return {
         badge: catLabel,
         badgeColor: POI_COLORS[cat] ?? POI_COLORS.other,
-        title: (p.name && String(p.name).trim()) || `Điểm tiện ích (${catLabel})`,
-        rows: [
-          ['Nhóm PoI', catLabel],
-          ['Loại chi tiết', p.raw_type || NO_DATA_LABEL],
-          ['Địa chỉ', p.address || NO_DATA_LABEL],
-          ['OSM ID', p.osm_id != null ? String(p.osm_id) : NO_DATA_LABEL],
-        ],
+        title: (p.name && String(p.name).trim()) || p.subtype_vi || `Điểm tiện ích (${catLabel})`,
+        rows,
         source: formatSource(p.source),
       }
     }
@@ -225,7 +251,7 @@ export function buildFeaturePopupData(type, props = {}) {
 }
 
 // Duyệt ngược để giữ thứ tự vẽ trong manifest dù các file tải xong khác lúc.
-export function syncLayers(map, layers, geoData, visibleIds, metric, filter) {
+export function syncLayers(map, layers, geoData, visibleIds, metric, filter = {}, opportunityScores = null) {
   const outline = 'province-outline'
   let before = map.getLayer(outline) ? outline : undefined
   for (const { id, mapLayerType } of [...layers].reverse()) {
@@ -238,7 +264,7 @@ export function syncLayers(map, layers, geoData, visibleIds, metric, filter) {
     }
     const visibility = visibleIds.has(id) ? 'visible' : 'none'
     map.setLayoutProperty(layer, 'visibility', visibility)
-    if (id === 'wards') map.setPaintProperty(layer, 'fill-color', wardColor(metric))
+    if (id === 'wards') map.setPaintProperty(layer, 'fill-color', wardColor(metric, opportunityScores))
     if (id === 'province') {
       if (!map.getLayer(outline)) {
         map.addLayer({
@@ -251,8 +277,13 @@ export function syncLayers(map, layers, geoData, visibleIds, metric, filter) {
       }
       map.setLayoutProperty(outline, 'visibility', visibility)
     }
-    const key = { pois: 'category', companies: 'sector' }[id]
-    if (key) map.setFilter(layer, filter[id] ? ['==', ['get', key], filter[id]] : null)
+    if (id === 'pois' || id === 'companies') {
+      const conditions = []
+      const key = id === 'pois' ? 'category' : 'sector'
+      if (filter[id]) conditions.push(['==', ['get', key], filter[id]])
+      if (filter.ward_code) conditions.push(['==', ['get', 'ward_code'], filter.ward_code])
+      map.setFilter(layer, conditions.length === 0 ? null : conditions.length === 1 ? conditions[0] : ['all', ...conditions])
+    }
     before = layer
   }
 }

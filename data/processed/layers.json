@@ -3,7 +3,7 @@
     "code": "33",
     "name": "Hưng Yên"
   },
-  "updatedAt": "2026-12-28T07:10:06Z",
+  "updatedAt": "2026-12-28T08:11:05Z",
   "complete": true,
   "layers": [
     {
@@ -73,14 +73,21 @@
       "geometryTypes": [
         "Point"
       ],
-      "featureCount": 3345,
+      "featureCount": 3411,
       "fields": [
         "address",
         "category",
         "name",
+        "opening_hours",
+        "operator",
         "osm_id",
+        "phone",
         "raw_type",
-        "source"
+        "source",
+        "subtype_vi",
+        "ward_code",
+        "ward_name",
+        "website"
       ]
     },
     {

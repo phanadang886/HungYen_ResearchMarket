@@ -18,20 +18,21 @@ export function getTopPopulation(geojson, n = 10) {
   }
 }
 
-function groupFeatures(geojson, getLabel, lastLabel = null) {
+function groupFeatures(geojson, getEntry, lastLabel = null) {
   const features = geojson?.features ?? []
   const counts = new Map()
   const sources = new Set()
   for (const f of features) {
     const p = f?.properties ?? {}
-    const label = getLabel(p)
-    counts.set(label, (counts.get(label) ?? 0) + 1)
+    const { key, label } = getEntry(p)
+    const prev = counts.get(label)
+    if (prev) prev.count += 1
+    else counts.set(label, { key, label, count: 1 })
     if (typeof p.source === 'string' && p.source.trim()) {
       sources.add(formatSource(p.source))
     }
   }
-  const rows = [...counts.entries()]
-    .map(([label, count]) => ({ label, count }))
+  const rows = [...counts.values()]
     .sort((a, b) => {
       if (lastLabel && a.label === lastLabel && b.label !== lastLabel) return 1
       if (lastLabel && b.label === lastLabel && a.label !== lastLabel) return -1
@@ -43,7 +44,10 @@ function groupFeatures(geojson, getLabel, lastLabel = null) {
 export function getCompanyBySector(companiesGeo) {
   return groupFeatures(
     companiesGeo,
-    (p) => (typeof p.sector === 'string' && p.sector.trim() ? p.sector.trim() : 'Chưa xác định'),
+    (p) => {
+      const label = typeof p.sector === 'string' && p.sector.trim() ? p.sector.trim() : 'Chưa xác định'
+      return { key: label, label }
+    },
     'Chưa xác định'
   )
 }
@@ -51,6 +55,7 @@ export function getCompanyBySector(companiesGeo) {
 export function getPoiByCategory(poisGeo) {
   return groupFeatures(poisGeo, (p) => {
     const raw = typeof p.category === 'string' ? p.category.trim() : ''
-    return raw ? (POI_LABELS[raw] ?? raw) : 'Khác'
+    const key = raw && POI_LABELS[raw] ? raw : 'other'
+    return { key, label: POI_LABELS[key] ?? raw ?? 'Khác' }
   })
 }
