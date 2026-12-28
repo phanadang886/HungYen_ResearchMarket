@@ -44,6 +44,12 @@ export const GEOCODE_LABELS = {
   manual: 'Chỉnh tay',
 }
 
+export const SIZE_TIER_LABELS = {
+  '1_large_fdi_or_major_plant': 'Lớn / FDI & Nhà máy trọng điểm',
+  '2_medium_industrial_park': 'Vừa / Doanh nghiệp trong KCN',
+  '3_sme_outside_ip': 'Vừa & nhỏ (SME) ngoài KCN',
+}
+
 export const sourceId = id => `src-${id}`
 export const layerId = id => `layer-${id}`
 
@@ -228,6 +234,7 @@ export function buildFeaturePopupData(type, props = {}) {
       const sectors = Array.isArray(p.sectors) ? p.sectors.filter(Boolean) : []
       const rows = [['Ngành chính', sector]]
       if (sectors.length > 1) rows.push(['Đa lĩnh vực', sectors.join(', ')])
+      rows.push(['Quy mô', SIZE_TIER_LABELS[p.size_tier] || 'Chưa công khai'])
       if (p.vsic_primary) rows.push(['Mã ngành VSIC', p.vsic_primary])
       else if (p.sector_detail) rows.push(['Chi tiết ngành', p.sector_detail])
       rows.push(['Mã số thuế', p.tax_code || NO_DATA_LABEL])
@@ -283,15 +290,18 @@ export function syncLayers(map, layers, geoData, visibleIds, metric, filter = {}
     if (id === 'companies') {
       const wantSector = filter.companies
       const wantWard = filter.ward_code
+      const wantSize = filter.companySize
       const src = map.getSource(source)
       if (src?.setData) {
-        const filtered = !wantSector && !wantWard
+        const filtered = !wantSector && !wantWard && !wantSize
           ? geoData[id]
           : {
               type: 'FeatureCollection',
               features: geoData[id].features.filter((f) => {
                 const p = f.properties || {}
                 if (wantWard && String(p.ward_code) !== String(wantWard)) return false
+                if (wantSize === 'unclassified' && p.size_tier) return false
+                if (wantSize && wantSize !== 'unclassified' && p.size_tier !== wantSize) return false
                 if (wantSector) {
                   if (Array.isArray(p.sectors) && p.sectors.includes(wantSector)) return true
                   return p.sector === wantSector

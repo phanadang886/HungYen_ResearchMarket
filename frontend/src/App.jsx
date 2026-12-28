@@ -207,6 +207,19 @@ export default function App() {
     setRadiusCenter(center)
   }
 
+  function handleSetFilter(nextFilter) {
+    if (
+      (nextFilter.companies && nextFilter.companies !== filter.companies) ||
+      (nextFilter.companySize && nextFilter.companySize !== filter.companySize)
+    ) {
+      ensureLayerVisible('companies')
+    }
+    if (nextFilter.pois && nextFilter.pois !== filter.pois) {
+      ensureLayerVisible('pois')
+    }
+    setFilter(nextFilter)
+  }
+
   function handleSelectSectorChart(sector) {
     if (sector) ensureLayerVisible('companies')
     setFilter((prev) => ({
@@ -420,7 +433,7 @@ export default function App() {
             metric={metric}
             setMetric={setMetric}
             filter={filter}
-            setFilter={setFilter}
+            setFilter={handleSetFilter}
             opportunityPreset={opportunityPreset}
             setOpportunityPreset={setOpportunityPreset}
             opportunityData={opportunityData}
@@ -446,7 +459,8 @@ export default function App() {
               aria-label={collapsed ? 'Mở bảng điều khiển' : 'Thu gọn bảng điều khiển'}
               onClick={() => setCollapsed(!collapsed)}
             >
-              {collapsed ? '›' : '‹'}
+              <span className="collapse-desktop" aria-hidden="true">{collapsed ? '›' : '‹'}</span>
+              <span className="collapse-mobile" aria-hidden="true">{collapsed ? '▼ Mở bảng' : '▲ Ẩn bảng'}</span>
             </button>
             <MapView
               layers={layers}

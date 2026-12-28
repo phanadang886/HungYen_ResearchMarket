@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import {
   POI_LABELS,
   POI_COLORS,
+  SIZE_TIER_LABELS,
   NO_DATA_LABEL,
   wardColor,
   paintFor,
@@ -97,12 +98,14 @@ test('buildFeaturePopupData handles null population, unnamed roads, pois, and co
   const comp = buildFeaturePopupData('companies', {
     name: 'Công ty ABC',
     sector: '',
+    size_tier: '1_large_fdi_or_major_plant',
     tax_code: '0900000001',
     geocode_status: 'manual',
     ward_name: 'Phường Phố Hiến',
     source: 'Ban Quản lý các KCN',
   })
   assert.equal(comp.rows.find(([k]) => k === 'Ngành chính')[1], 'Chưa xác định')
+  assert.equal(comp.rows.find(([k]) => k === 'Quy mô')[1], SIZE_TIER_LABELS['1_large_fdi_or_major_plant'])
   assert.equal(comp.rows.find(([k]) => k === 'Định vị')[1], 'Chỉnh tay')
 })
 
