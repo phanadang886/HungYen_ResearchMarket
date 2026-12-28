@@ -15,12 +15,15 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 from starlette.responses import Response
 from starlette.types import Scope
+
+from app.ai_advisor import MarketAdvisor
 
 mimetypes.add_type("application/geo+json", ".geojson")
 
@@ -65,10 +68,16 @@ class CachedStaticFiles(StaticFiles):
         return response
 
 
+class AdviceRequest(BaseModel):
+    question: str
+    context: dict | None = None
+
+
 def create_app(data_dir: Path | None = None) -> FastAPI:
     resolved_dir = data_dir if data_dir is not None else resolve_data_dir()
     resolved_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = resolved_dir / "layers.json"
+    advisor = MarketAdvisor(resolved_dir)
 
     gzip_min_size = parse_int_env("GZIP_MIN_SIZE", 1024, minimum=0)
     cache_max_age = parse_int_env("CACHE_MAX_AGE", 300, minimum=0)
@@ -109,6 +118,15 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if not isinstance(data, dict):
             return dict(EMPTY_MANIFEST)
         return data
+
+    @application.post("/api/ai/advise")
+    def ai_advise(req: AdviceRequest) -> dict:
+        question = (req.question or "").strip()
+        if not question:
+            raise HTTPException(status_code=400, detail="Vui lòng nhập câu hỏi.")
+        if len(question) > 500:
+            raise HTTPException(status_code=400, detail="Câu hỏi quá dài (tối đa 500 ký tự).")
+        return advisor.advise(question, req.context)
 
     application.mount(
         "/data",

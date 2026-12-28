@@ -13,6 +13,15 @@ export function normalizeVi(value) {
     .trim()
 }
 
+export function getCompanySectors(props = {}) {
+  if (Array.isArray(props.sectors) && props.sectors.length > 0) {
+    const cleaned = [...new Set(props.sectors.map((s) => String(s || '').trim()).filter(Boolean))]
+    if (cleaned.length) return cleaned
+  }
+  const single = typeof props.sector === 'string' && props.sector.trim() ? props.sector.trim() : 'Chưa xác định'
+  return [single]
+}
+
 export function getFeatureCenter(feature) {
   const geom = feature?.geometry
   if (!geom?.coordinates) return null
@@ -63,7 +72,6 @@ export function makeCircleGeoJson(centerLngLat, radiusKm, steps = 64) {
       Number((lat + Math.sin(angle) * dLat).toFixed(6)),
     ])
   }
-  // Đảm bảo vòng khép kín chính xác
   ring[ring.length - 1] = [...ring[0]]
   return {
     type: 'Feature',
@@ -111,26 +119,33 @@ export function searchFeatures(geoData, query, typeFilter = 'all', limit = 12) {
   }
 
   if (allow('companies') && geoData.companies?.features) {
+    let compHits = 0
     for (const f of geoData.companies.features) {
       const p = f.properties || {}
+      const sectors = getCompanySectors(p)
       const validRanks = []
       const rn = matchRank(normalizeVi(p.name), qNorm)
       const rt = matchRank(normalizeVi(p.tax_code), qNorm)
-      const rs = matchRank(normalizeVi(p.sector), qNorm)
+      const rs = matchRank(normalizeVi(sectors.join(' ')), qNorm)
+      const rv = matchRank(normalizeVi(p.vsic_primary), qNorm)
       const rw = matchRank(normalizeVi(p.ward_name), qNorm)
       if (rn >= 0) validRanks.push(rn)
       if (rt >= 0) validRanks.push(rt + 1)
       if (rs >= 0) validRanks.push(rs + 2)
+      if (rv >= 0) validRanks.push(rv + 2)
       if (rw >= 0) validRanks.push(rw + 3)
       if (validRanks.length) {
+        const secLabel = sectors.length > 1 ? `${sectors[0]} +${sectors.length - 1}` : sectors[0]
         results.push({
           type: 'companies',
           id: `company:${p.company_id}`,
           name: p.name,
-          subtitle: `DN · ${p.sector || 'Chưa xác định'}${p.ward_name ? ` · ${p.ward_name}` : ''}`,
+          subtitle: `DN · ${secLabel}${p.ward_name ? ` · ${p.ward_name}` : ''}`,
           rank: Math.min(...validRanks),
           feature: f,
         })
+        compHits += 1
+        if (compHits >= 120) break
       }
     }
   }
@@ -142,11 +157,13 @@ export function searchFeatures(geoData, query, typeFilter = 'all', limit = 12) {
       const catLabel = POI_LABELS[p.category] || 'Khác'
       const rn = matchRank(normalizeVi(p.name), qNorm)
       const rsub = matchRank(normalizeVi(p.subtype_vi), qNorm)
+      const redu = matchRank(normalizeVi(p.edu_level), qNorm)
       const rw = matchRank(normalizeVi(p.ward_name), qNorm)
       const raddr = matchRank(normalizeVi(p.address), qNorm)
       const validRanks = []
       if (rn >= 0) validRanks.push(rn)
       if (rsub >= 0) validRanks.push(rsub + 1)
+      if (redu >= 0) validRanks.push(redu + 2)
       if (rw >= 0) validRanks.push(rw + 2)
       if (raddr >= 0) validRanks.push(raddr + 3)
       if (validRanks.length) {
@@ -205,23 +222,23 @@ export const OPPORTUNITY_PRESETS = {
   retail: {
     id: 'retail',
     label: 'Bán lẻ & F&B',
-    shortDesc: '35% dân số · 25% mật độ · 25% PoI thương mại · 15% dư địa cạnh tranh',
+    shortDesc: '30% dân số · 25% mật độ · 20% PoI · 15% dư địa cạnh tranh · 10% trường học',
   },
   industrial: {
     id: 'industrial',
     label: 'Sản xuất & KCN',
-    shortDesc: '20% dân số · 30% cụm DN SX/Logistics · 25% diện tích · 25% PoI giao thông',
+    shortDesc: '15% dân số · 25% cụm DN SX/Logistics · 20% diện tích · 20% PoI · 20% nhân lực ĐH/CĐ',
   },
   service: {
     id: 'service',
     label: 'Dịch vụ & YT/GD',
-    shortDesc: '35% dân số · 25% mật độ · 20% thiếu hụt YT/GD · 20% DN dịch vụ/BĐS',
+    shortDesc: '30% dân số · 20% mật độ · 25% nhân lực & thiếu hụt YT/GD · 25% DN dịch vụ',
   },
 }
 
 const INDUSTRIAL_SECTORS = new Set(['Sản xuất', 'Logistics', 'Vận tải'])
 const RETAIL_SECTORS = new Set(['Thương mại', 'Dịch vụ'])
-const SERVICE_SECTORS = new Set(['Dịch vụ', 'Bất động sản'])
+const SERVICE_SECTORS = new Set(['Dịch vụ', 'Bất động sản', 'Giáo dục & Y tế', 'Công nghệ & CNTT'])
 
 export function computeWardMetrics(wardsGeo, companiesGeo, poisGeo) {
   const wards = wardsGeo?.features ?? []
@@ -243,6 +260,9 @@ export function computeWardMetrics(wardsGeo, companiesGeo, poisGeo) {
       companiesBySector: {},
       poiCount: 0,
       poisByCategory: {},
+      schoolCount: 0,
+      higherEdCount: 0,
+      highSchoolCount: 0,
       center: getFeatureCenter(f),
       feature: f,
     })
@@ -253,9 +273,10 @@ export function computeWardMetrics(wardsGeo, companiesGeo, poisGeo) {
     const code = String(p.ward_code || '').trim()
     const w = byCode.get(code)
     if (!w) continue
-    const sector = (typeof p.sector === 'string' && p.sector.trim()) || 'Chưa xác định'
     w.companyCount += 1
-    w.companiesBySector[sector] = (w.companiesBySector[sector] ?? 0) + 1
+    for (const sector of getCompanySectors(p)) {
+      w.companiesBySector[sector] = (w.companiesBySector[sector] ?? 0) + 1
+    }
   }
 
   for (const f of poisGeo?.features ?? []) {
@@ -266,6 +287,11 @@ export function computeWardMetrics(wardsGeo, companiesGeo, poisGeo) {
     const cat = (typeof p.category === 'string' && p.category.trim()) || 'other'
     w.poiCount += 1
     w.poisByCategory[cat] = (w.poisByCategory[cat] ?? 0) + 1
+    if (cat === 'education') {
+      w.schoolCount += 1
+      if (p.edu_level === 'higher_ed') w.higherEdCount += 1
+      else if (p.edu_level === 'high_school') w.highSchoolCount += 1
+    }
   }
 
   return [...byCode.values()]
@@ -289,6 +315,9 @@ export function scoreWardOpportunities(wardMetrics, preset = 'retail') {
   const normPop = minMax(list.map((w) => w.population))
   const normDens = minMax(list.map((w) => w.density))
   const normArea = minMax(list.map((w) => w.area_km2))
+
+  const talentVals = list.map((w) => (w.higherEdCount ?? 0) * 8 + (w.highSchoolCount ?? 0) * 3 + (w.schoolCount ?? 0) * 0.5)
+  const normTalent = minMax(talentVals)
 
   const retailPoiVals = list.map(
     (w) => (w.poisByCategory.retail ?? 0) + (w.poisByCategory.food ?? 0) + (w.poisByCategory.transport ?? 0)
@@ -323,22 +352,37 @@ export function scoreWardOpportunities(wardMetrics, preset = 'retail') {
     let demand = 0
     let infra = 0
     let headroom = 0
+    let talent = normTalent(talentVals[idx])
     let raw = 0
     if (preset === 'industrial') {
       demand = normPop(w.population)
       infra = 0.5 * normArea(w.area_km2) + 0.5 * normIndPoi(indPoiVals[idx])
       headroom = normIndComp(indCompVals[idx])
-      raw = 0.2 * demand + 0.3 * headroom + 0.25 * normArea(w.area_km2) + 0.25 * normIndPoi(indPoiVals[idx])
+      raw =
+        0.15 * demand +
+        0.25 * headroom +
+        0.20 * normArea(w.area_km2) +
+        0.20 * normIndPoi(indPoiVals[idx]) +
+        0.20 * talent
     } else if (preset === 'service') {
       demand = 0.6 * normPop(w.population) + 0.4 * normDens(w.density)
-      infra = 1 - normSvcPer10k(svcGapVals[idx])
+      infra = 0.5 * (1 - normSvcPer10k(svcGapVals[idx])) + 0.5 * talent
       headroom = normSvcComp(svcCompVals[idx])
-      raw = 0.35 * normPop(w.population) + 0.25 * normDens(w.density) + 0.2 * infra + 0.2 * headroom
+      raw =
+        0.30 * normPop(w.population) +
+        0.20 * normDens(w.density) +
+        0.25 * infra +
+        0.25 * headroom
     } else {
       demand = 0.6 * normPop(w.population) + 0.4 * normDens(w.density)
       infra = normRetailPoi(retailPoiVals[idx])
       headroom = 1 - normRetailComp(retailCompVals[idx])
-      raw = 0.35 * normPop(w.population) + 0.25 * normDens(w.density) + 0.25 * infra + 0.15 * headroom
+      raw =
+        0.30 * normPop(w.population) +
+        0.25 * normDens(w.density) +
+        0.20 * infra +
+        0.15 * headroom +
+        0.10 * talent
     }
     const score = Math.round(Math.max(0, Math.min(100, raw * 100)))
     return {
@@ -348,6 +392,7 @@ export function scoreWardOpportunities(wardMetrics, preset = 'retail') {
         demand: Math.round(demand * 100),
         infra: Math.round(infra * 100),
         headroom: Math.round(headroom * 100),
+        talent: Math.round(talent * 100),
       },
     }
   })
@@ -401,20 +446,28 @@ export function analyzeRadius(centerLngLat, radiusKm, geoData) {
     if (!coords) continue
     if (haversineKm(lon, lat, coords[0], coords[1]) <= radiusKm) {
       companiesCount += 1
-      const sector = (typeof f.properties?.sector === 'string' && f.properties.sector.trim()) || 'Chưa xác định'
-      companiesBySector[sector] = (companiesBySector[sector] ?? 0) + 1
+      for (const sector of getCompanySectors(f.properties || {})) {
+        companiesBySector[sector] = (companiesBySector[sector] ?? 0) + 1
+      }
     }
   }
 
   const poisByCategory = {}
   let poisCount = 0
+  let schoolsCount = 0
+  let higherEdCount = 0
   for (const f of geoData?.pois?.features ?? []) {
     const coords = f?.geometry?.coordinates
     if (!coords) continue
     if (haversineKm(lon, lat, coords[0], coords[1]) <= radiusKm) {
       poisCount += 1
-      const cat = (typeof f.properties?.category === 'string' && f.properties.category.trim()) || 'other'
+      const p = f.properties || {}
+      const cat = (typeof p.category === 'string' && p.category.trim()) || 'other'
       poisByCategory[cat] = (poisByCategory[cat] ?? 0) + 1
+      if (cat === 'education') {
+        schoolsCount += 1
+        if (p.edu_level === 'higher_ed') higherEdCount += 1
+      }
     }
   }
 
@@ -448,6 +501,8 @@ export function analyzeRadius(centerLngLat, radiusKm, geoData) {
       .map(([label, count]) => ({ label, count }))
       .sort((a, b) => b.count - a.count),
     poisCount,
+    schoolsCount,
+    higherEdCount,
     poisByCategory: Object.entries(poisByCategory)
       .map(([category, count]) => ({ category, label: POI_LABELS[category] || category, count }))
       .sort((a, b) => b.count - a.count),

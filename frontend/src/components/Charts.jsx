@@ -207,18 +207,23 @@ function HorizontalBarSection({
 export function CompanySectorChart({ companiesGeo, activeSector, onSelectSector, height = 280 }) {
   const data = useMemo(() => getCompanyBySector(companiesGeo), [companiesGeo])
   return (
-    <HorizontalBarSection
-      title={`Doanh nghiệp (${fmt(data.total)})`}
-      data={data}
-      color="#0f766e"
-      activeColor="#115e59"
-      activeKey={activeSector}
-      onSelectKey={onSelectSector}
-      loadingText="Đang tải dữ liệu công ty…"
-      emptyText="Chưa có số liệu công ty."
-      geojson={companiesGeo}
-      height={height}
-    />
+    <>
+      <HorizontalBarSection
+        title={`Doanh nghiệp (${fmt(data.total)})`}
+        data={data}
+        color="#0f766e"
+        activeColor="#115e59"
+        activeKey={activeSector}
+        onSelectKey={onSelectSector}
+        loadingText="Đang tải dữ liệu công ty…"
+        emptyText="Chưa có số liệu công ty."
+        geojson={companiesGeo}
+        height={height}
+      />
+      <p className="chart-note">
+        TĐTKT 2026: 17.650 DN / 519.396 LĐ · 1 DN có thể thuộc nhiều ngành ({fmt(data.multiSectorCount ?? 0)} DN đa ngành).
+      </p>
+    </>
   )
 }
 

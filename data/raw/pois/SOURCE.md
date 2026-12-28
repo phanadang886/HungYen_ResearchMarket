@@ -117,7 +117,15 @@ Trong quá trình thu thập, một truy vấn gặp lỗi HTTP 502 do máy ch�
   - `health`: 184
   - `other`: 78 (giảm từ 1.145)
 
-**Trạng thái:** Đã hoàn thành crawl mở rộng, làm sạch và làm giàu dữ liệu PoI toàn tỉnh Hưng Yên.
+### 7.5. Bổ sung trường học & phân cấp nguồn nhân lực (`edu_level`, v3 – 28/12/2026)
+
+- Mở rộng query Overpass (`pois_v3_*`): thêm `landuse=education` và regex tên trường Việt Nam (`Trường|THPT|THCS|Tiểu học|Mầm non|Đại học|Cao đẳng|Trung cấp|Học viện|GDTX|Dạy nghề`).
+- Gắn trường `edu_level` & nhãn tiếng Việt `subtype_vi` cho toàn bộ cơ sở giáo dục.
+- **Kết quả cuối (`data/processed/pois.geojson`):** **3.457** features (`1,22 MiB`), phủ **95/104** xã/phường, **2.178** có tên (`phone`: 347, `website`: 56, `opening_hours`: 67):
+  - `retail`: 974 · `tourism`: 928 · `transport`: 475 · `education`: **294** · `government`: 269 · `food`: 244 · `health`: 184 · `other`: 89
+  - Phân cấp **294 cơ sở giáo dục:** `higher_ed` (**ĐH/CĐ/nghề**): **28** · `high_school` (**THPT/GDTX**): **72** · `secondary` (**THCS**): **50** · `primary` (**Tiểu học**): **42** · `preschool` (**Mầm non**): **39** · `other_edu`: **63**.
+
+**Trạng thái:** Đã hoàn thành crawl mở rộng, làm sạch và phân cấp nguồn nhân lực giáo dục toàn tỉnh Hưng Yên.
 
 ## 8. Hạn chế
 

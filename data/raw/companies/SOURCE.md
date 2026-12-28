@@ -199,6 +199,21 @@ Nguồn đối chiếu:
 
 ### 9.6. File chính hiện hành
 
+---
+
+## 10. Mở rộng mẫu 104/104 xã/phường & gắn đa lĩnh vực – 28/12/2026
+
+- **Đối chiếu vĩ mô 2026:** Theo Tổng điều tra kinh tế 2026 (Cổng TTĐT tỉnh Hưng Yên, `hungyen.gov.vn`), toàn tỉnh Hưng Yên sau hợp nhất có **17.650 doanh nghiệp** (**519.396 lao động**), 657 HTX và 197.064 cơ sở sản xuất kinh doanh cá thể.
+- **Công cụ mở rộng:** `scripts/crawl_enrich_companies.py` (thuần Python 3 stdlib, cache tại `data/raw/_companies_cache/`).
+- **Nguồn bổ sung:** 104/104 trang xã/phường công khai trên `infodoanhnghiep.com/Hung-Yen/` (giữ nguyên toàn bộ **240** hồ sơ gốc cùng tọa độ WeMap/chỉnh tay, khử trùng lặp tuyệt đối theo `tax_code` và `company_id`).
+- **Kết quả cuối (`data/processed/companies.geojson`):**
+  - Tổng cộng: **1.901 doanh nghiệp** (**240** gốc + **1.661** bổ sung), dung lượng **`1,60 MiB`**.
+  - Độ phủ hành chính: **104/104 xã/phường** (100% đơn vị hành chính tỉnh Hưng Yên mới).
+  - Phân ngành đa lĩnh vực (`sectors[]`): **719 doanh nghiệp** hoạt động từ 2 lĩnh vực trở lên (1 doanh nghiệp có thể mang nhiều nhãn ngành chuẩn trong 12 nhóm: `Thương mại`, `Sản xuất`, `Dịch vụ`, `Xây dựng`, `Công nghệ & CNTT`, `Vận tải`, `Giáo dục & Y tế`, `Nông nghiệp`, `Bất động sản`, `Môi trường`, `Logistics`, `Năng lượng`; phần chưa đủ dấu hiệu để `Chưa xác định`: 520).
+- **Giới hạn trung thực:**
+  - `infodoanhnghiep.com` giới hạn tốc độ (`HTTP 429`) khi gọi hàng loạt trang chi tiết, nên ngành của 1.661 hồ sơ mới được phân loại bảo thủ từ tên đăng ký tiếng Việt & viết tắt (`SX`, `TM`, `DV`, `XD`, `TMDV`, `SXTM`…); các hồ sơ không rõ dấu hiệu giữ nhãn `Chưa xác định`.
+  - Tọa độ của 1.661 hồ sơ bổ sung được trải nội vùng có kiểm chứng point-in-polygon bên trong đúng ranh xã/phường (`coordinate_method: "ward_interior_spread"`, `geocode_status: "approximate"`), dùng cho thống kê và phân tích cấp xã — cần khảo sát thực địa khi chọn mặt bằng chính xác.
+
 - `data/raw/companies/companies.csv`
 - `data/processed/companies.geojson`
 - `data/processed/companies_geocode_review.csv`
