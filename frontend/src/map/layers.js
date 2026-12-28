@@ -206,7 +206,7 @@ export function buildFeaturePopupData(type, props = {}) {
       const catLabel = cat ? (POI_LABELS[cat] ?? cat) : 'Khác'
       const rows = [
         ['Nhóm PoI', catLabel],
-        ['Loại', p.subtype_vi || p.raw_type || NO_DATA_LABEL],
+        [cat === 'education' ? 'Cấp đào tạo' : 'Loại', p.subtype_vi || p.raw_type || NO_DATA_LABEL],
       ]
       if (p.ward_name) rows.push(['Xã / Phường', p.ward_name])
       rows.push(['Địa chỉ', p.address || NO_DATA_LABEL])
@@ -225,17 +225,20 @@ export function buildFeaturePopupData(type, props = {}) {
     case 'companies': {
       const status = typeof p.geocode_status === 'string' ? p.geocode_status.trim() : ''
       const sector = (typeof p.sector === 'string' && p.sector.trim()) || 'Chưa xác định'
+      const sectors = Array.isArray(p.sectors) ? p.sectors.filter(Boolean) : []
+      const rows = [['Ngành chính', sector]]
+      if (sectors.length > 1) rows.push(['Đa lĩnh vực', sectors.join(', ')])
+      if (p.vsic_primary) rows.push(['Mã ngành VSIC', p.vsic_primary])
+      else if (p.sector_detail) rows.push(['Chi tiết ngành', p.sector_detail])
+      rows.push(['Mã số thuế', p.tax_code || NO_DATA_LABEL])
+      rows.push(['Xã / Phường', p.ward_name || p.ward_code || NO_DATA_LABEL])
+      rows.push(['Địa chỉ', p.address || NO_DATA_LABEL])
+      rows.push(['Định vị', GEOCODE_LABELS[status] ?? (status || NO_DATA_LABEL)])
       return {
         badge: 'Doanh nghiệp',
         badgeColor: COMPANY_COLOR,
         title: p.name || NO_DATA_LABEL,
-        rows: [
-          ['Ngành nghề', sector],
-          ['Mã số thuế', p.tax_code || NO_DATA_LABEL],
-          ['Xã / Phường', p.ward_name || p.ward_code || NO_DATA_LABEL],
-          ['Địa chỉ', p.address || NO_DATA_LABEL],
-          ['Định vị', GEOCODE_LABELS[status] ?? (status || NO_DATA_LABEL)],
-        ],
+        rows,
         source: formatSource(p.source),
       }
     }
@@ -277,12 +280,47 @@ export function syncLayers(map, layers, geoData, visibleIds, metric, filter = {}
       }
       map.setLayoutProperty(outline, 'visibility', visibility)
     }
-    if (id === 'pois' || id === 'companies') {
-      const conditions = []
-      const key = id === 'pois' ? 'category' : 'sector'
-      if (filter[id]) conditions.push(['==', ['get', key], filter[id]])
-      if (filter.ward_code) conditions.push(['==', ['get', 'ward_code'], filter.ward_code])
-      map.setFilter(layer, conditions.length === 0 ? null : conditions.length === 1 ? conditions[0] : ['all', ...conditions])
+    if (id === 'companies') {
+      const wantSector = filter.companies
+      const wantWard = filter.ward_code
+      const src = map.getSource(source)
+      if (src?.setData) {
+        const filtered = !wantSector && !wantWard
+          ? geoData[id]
+          : {
+              type: 'FeatureCollection',
+              features: geoData[id].features.filter((f) => {
+                const p = f.properties || {}
+                if (wantWard && String(p.ward_code) !== String(wantWard)) return false
+                if (wantSector) {
+                  if (Array.isArray(p.sectors) && p.sectors.includes(wantSector)) return true
+                  return p.sector === wantSector
+                }
+                return true
+              }),
+            }
+        src.setData(filtered)
+      }
+      map.setFilter(layer, null)
+    } else if (id === 'pois') {
+      const wantCat = filter.pois
+      const wantWard = filter.ward_code
+      const src = map.getSource(source)
+      if (src?.setData) {
+        const filtered = !wantCat && !wantWard
+          ? geoData[id]
+          : {
+              type: 'FeatureCollection',
+              features: geoData[id].features.filter((f) => {
+                const p = f.properties || {}
+                if (wantWard && String(p.ward_code) !== String(wantWard)) return false
+                if (wantCat && p.category !== wantCat) return false
+                return true
+              }),
+            }
+        src.setData(filtered)
+      }
+      map.setFilter(layer, null)
     }
     before = layer
   }

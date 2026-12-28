@@ -102,7 +102,7 @@ test('buildFeaturePopupData handles null population, unnamed roads, pois, and co
     ward_name: 'Phường Phố Hiến',
     source: 'Ban Quản lý các KCN',
   })
-  assert.equal(comp.rows.find(([k]) => k === 'Ngành nghề')[1], 'Chưa xác định')
+  assert.equal(comp.rows.find(([k]) => k === 'Ngành chính')[1], 'Chưa xác định')
   assert.equal(comp.rows.find(([k]) => k === 'Định vị')[1], 'Chỉnh tay')
 })
 
@@ -126,19 +126,33 @@ test('stats helpers match real data/processed GeoJSON files and handle null popu
   assert.equal(popStats.top[0].name, 'Phường Trần Lãm')
 
   const poiStats = getPoiByCategory(pois)
-  assert.ok(poiStats.total >= 3345, `Expected enriched PoIs >= 3345, got ${poiStats.total}`)
+  assert.ok(poiStats.total >= 3400, `Expected enriched PoIs >= 3400, got ${poiStats.total}`)
   assert.equal(poiStats.rows.length, 8)
   assert.equal(poiStats.rows.reduce((s, r) => s + r.count, 0), poiStats.total)
+  let eduCount = 0
+  let higherEdCount = 0
   for (const f of pois.features) {
     assert.ok(f.properties.ward_code, `Missing ward_code on ${f.properties.osm_id}`)
     assert.ok(f.properties.ward_name, `Missing ward_name on ${f.properties.osm_id}`)
     assert.ok(f.properties.address, `Missing address on ${f.properties.osm_id}`)
     assert.ok(f.properties.subtype_vi, `Missing subtype_vi on ${f.properties.osm_id}`)
+    if (f.properties.category === 'education') {
+      eduCount += 1
+      assert.ok(f.properties.edu_level, `Missing edu_level on ${f.properties.osm_id}`)
+      if (f.properties.edu_level === 'higher_ed') higherEdCount += 1
+    }
   }
+  assert.ok(eduCount >= 280, `Expected education PoIs >= 280, got ${eduCount}`)
+  assert.ok(higherEdCount >= 20, `Expected higher_ed PoIs >= 20, got ${higherEdCount}`)
 
   const compStats = getCompanyBySector(companies)
-  assert.equal(compStats.total, 240)
-  assert.equal(compStats.rows.reduce((s, r) => s + r.count, 0), 240)
+  assert.ok(compStats.total >= 1500, `Expected expanded companies >= 1500, got ${compStats.total}`)
+  assert.equal(compStats.isMultiSector, true)
+  const wardSet = new Set(companies.features.map((f) => f.properties.ward_code))
+  assert.ok(wardSet.size >= 100, `Expected >= 100 wards covered, got ${wardSet.size}`)
+  for (const f of companies.features) {
+    assert.ok(Array.isArray(f.properties.sectors) && f.properties.sectors.length >= 1)
+  }
   assert.equal(compStats.rows.at(-1).label, 'Chưa xác định')
 })
 
@@ -166,6 +180,8 @@ test('analysis helpers: normalizeVi, search, radius, and opportunity scoring', (
 
   const metrics = computeWardMetrics(wards, companies, pois)
   assert.equal(metrics.length, 104)
+  assert.ok(metrics.some((w) => w.schoolCount > 0), 'Expected wards with schoolCount > 0')
+  assert.ok(metrics.some((w) => w.higherEdCount > 0), 'Expected wards with higherEdCount > 0')
   for (const preset of ['retail', 'industrial', 'service']) {
     const scored = scoreWardOpportunities(metrics, preset)
     assert.equal(scored.rows.length, 104)
@@ -175,6 +191,7 @@ test('analysis helpers: normalizeVi, search, radius, and opportunity scoring', (
 
   const radius = analyzeRadius([106.0511, 20.6464], 5, geoData)
   assert.ok(radius.poisCount > 0)
+  assert.ok(radius.schoolsCount >= 0)
   assert.ok(radius.nearbyWards.length >= 1)
   assert.equal(radius.circleFeature.geometry.type, 'Polygon')
 })

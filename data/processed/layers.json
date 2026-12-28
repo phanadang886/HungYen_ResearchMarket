@@ -3,7 +3,7 @@
     "code": "33",
     "name": "Hưng Yên"
   },
-  "updatedAt": "2026-12-28T08:11:05Z",
+  "updatedAt": "2026-12-28T08:32:06Z",
   "complete": true,
   "layers": [
     {
@@ -73,10 +73,11 @@
       "geometryTypes": [
         "Point"
       ],
-      "featureCount": 3411,
+      "featureCount": 3457,
       "fields": [
         "address",
         "category",
+        "edu_level",
         "name",
         "opening_hours",
         "operator",
@@ -99,7 +100,7 @@
       "geometryTypes": [
         "Point"
       ],
-      "featureCount": 240,
+      "featureCount": 1901,
       "fields": [
         "address",
         "address_original",
@@ -114,12 +115,14 @@
         "geocode_status",
         "legacy_province",
         "merged_display_order",
+        "multi_sector",
         "name",
         "provider",
         "registry_status",
         "registry_status_note",
         "sector",
         "sector_detail",
+        "sectors",
         "size_tier",
         "size_tier_rank",
         "source",

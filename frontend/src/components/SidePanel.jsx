@@ -35,6 +35,7 @@ export default function SidePanel({
   compareWardCodes, onToggleCompareWard, onSelectWard,
   pickMode, setPickMode, radiusKm, setRadiusKm, radiusAnalysis, onClearRadius,
   onSelectSectorChart, onSelectCategoryChart,
+  apiBase, selectedFeature, onExecuteAiAction,
 }) {
   const [statTab, setStatTab] = useState('pop')
   const layers = manifest?.layers ?? []
@@ -52,8 +53,15 @@ export default function SidePanel({
     : []
 
   const sectorOptions = geoData.companies
-    ? [...new Set(geoData.companies.features.map((f) => f.properties?.sector).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, 'vi'))
+    ? [
+        ...new Set(
+          geoData.companies.features.flatMap((f) => {
+            const p = f.properties || {}
+            if (Array.isArray(p.sectors) && p.sectors.length) return p.sectors.filter(Boolean)
+            return p.sector ? [p.sector] : []
+          })
+        ),
+      ].sort((a, b) => a.localeCompare(b, 'vi'))
     : []
 
   return (
@@ -219,6 +227,9 @@ export default function SidePanel({
           setRadiusKm={setRadiusKm}
           radiusAnalysis={radiusAnalysis}
           onClearRadius={onClearRadius}
+          apiBase={apiBase}
+          selectedFeature={selectedFeature}
+          onExecuteAiAction={onExecuteAiAction}
         />
       )}
 

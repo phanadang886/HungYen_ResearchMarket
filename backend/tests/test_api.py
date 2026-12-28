@@ -131,6 +131,76 @@ class BackendApiTestCase(unittest.TestCase):
                 get_res.headers.get("access-control-allow-origin"), "http://localhost:4173"
             )
 
+    def _seed_ai_data(self) -> None:
+        wards = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {"ward_code": "101", "name": "Phường A", "population": 50000, "density": 3000, "area_km2": 16.7},
+                    "geometry": {"type": "Polygon", "coordinates": [[[106.0, 20.6], [106.1, 20.6], [106.1, 20.7], [106.0, 20.7], [106.0, 20.6]]]},
+                },
+                {
+                    "type": "Feature",
+                    "properties": {"ward_code": "102", "name": "Xã B", "population": 20000, "density": 1000, "area_km2": 20.0},
+                    "geometry": {"type": "Polygon", "coordinates": [[[106.1, 20.6], [106.2, 20.6], [106.2, 20.7], [106.1, 20.7], [106.1, 20.6]]]},
+                },
+            ],
+        }
+        companies = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {"company_id": "c1", "name": "Cty SX A", "sector": "Sản xuất", "sectors": ["Sản xuất", "Thương mại"], "ward_code": "101"},
+                    "geometry": {"type": "Point", "coordinates": [106.05, 20.65]},
+                }
+            ],
+        }
+        pois = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {"osm_id": "n1", "name": "Đại học Mẫu", "category": "education", "edu_level": "higher_ed", "ward_code": "101"},
+                    "geometry": {"type": "Point", "coordinates": [106.04, 20.64]},
+                },
+                {
+                    "type": "Feature",
+                    "properties": {"osm_id": "n2", "name": "THPT B", "category": "education", "edu_level": "high_school", "ward_code": "102"},
+                    "geometry": {"type": "Point", "coordinates": [106.14, 20.64]},
+                },
+            ],
+        }
+        (self.data_dir / "wards.geojson").write_text(json.dumps(wards, ensure_ascii=False), encoding="utf-8")
+        (self.data_dir / "companies.geojson").write_text(json.dumps(companies, ensure_ascii=False), encoding="utf-8")
+        (self.data_dir / "pois.geojson").write_text(json.dumps(pois, ensure_ascii=False), encoding="utf-8")
+
+    def test_ai_advise_industrial_with_talent(self) -> None:
+        self._seed_ai_data()
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+            client = TestClient(create_app(self.data_dir))
+            res = client.post("/api/ai/advise", json={"question": "Mở nhà xưởng sản xuất gần trường đại học nhân lực"})
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body["mode"], "local_grounded")
+        self.assertEqual(body["preset"], "industrial")
+        self.assertEqual(body["targetSector"], "Sản xuất")
+        self.assertEqual(body["recommendations"][0]["ward_code"], "101")
+        self.assertEqual(body["recommendations"][0]["higherEdCount"], 1)
+        self.assertGreaterEqual(len(body["actions"]), 2)
+
+    def test_ai_advise_retail_and_validation(self) -> None:
+        self._seed_ai_data()
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+            client = TestClient(create_app(self.data_dir))
+            bad = client.post("/api/ai/advise", json={"question": "   "})
+            self.assertEqual(bad.status_code, 400)
+            ok = client.post("/api/ai/advise", json={"question": "Nên mở cửa hàng bán lẻ ở đâu?"})
+            self.assertEqual(ok.status_code, 200)
+            self.assertEqual(ok.json()["preset"], "retail")
+            self.assertEqual(ok.json()["meta"]["macroTotalEnterprises"], 17650)
+
 
 if __name__ == "__main__":
     unittest.main()

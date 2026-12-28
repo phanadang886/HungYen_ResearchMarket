@@ -19,9 +19,10 @@ export default function DocsPanel({ manifest }) {
         <summary>Dùng nhanh</summary>
         <div className="quick-rows">
           <div><strong>Bản đồ</strong><span>Bật lớp, đổi màu, lọc nhanh</span></div>
-          <div><strong>Tìm kiếm</strong><span>Gõ không dấu, bấm để bay tới</span></div>
-          <div><strong>Khám phá</strong><span>Xếp hạng, bán kính, so sánh xã</span></div>
-          <div><strong>Thống kê</strong><span>Bấm cột biểu đồ để lọc / định vị</span></div>
+          <div><strong>Tìm kiếm</strong><span>Gõ không dấu, bay tới & popup</span></div>
+          <div><strong>Khám phá</strong><span>Xếp hạng, bán kính, so sánh</span></div>
+          <div><strong>AI gợi ý</strong><span>Đề xuất theo dân số, DN, ĐH/CĐ</span></div>
+          <div><strong>Thống kê</strong><span>Bấm cột biểu đồ để lọc</span></div>
         </div>
       </details>
 
@@ -55,8 +56,9 @@ export default function DocsPanel({ manifest }) {
           ))}
         </ul>
         <ul className="doc-list note">
-          <li>PoI/đường từ cộng đồng OSM, có thể thiếu ở nông thôn.</li>
-          <li>Một số DN định vị gần đúng theo địa chỉ hành chính.</li>
+          <li>Vĩ mô 2026: 17.650 DN, 519.396 lao động (TĐTKT 2026 – Cổng TTĐT tỉnh Hưng Yên).</li>
+          <li>Nguồn nhân lực tính theo trường học OSM (ĐH/CĐ/nghề trọng số cao nhất).</li>
+          <li>DN mở rộng gán tọa độ xấp xỉ nội vùng xã; PoI cộng đồng có thể thiếu ở nông thôn.</li>
         </ul>
       </details>
     </div>

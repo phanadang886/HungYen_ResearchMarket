@@ -574,7 +574,9 @@ def build_query(tile: tuple[float, float, float, float]) -> str:
         f'  nwr["highway"="bus_stop"]({b});\n'
         f'  nwr["public_transport"~"^(station|platform|stop_position)$"]({b});\n'
         f'  nwr["railway"~"^(station|halt)$"]({b});\n'
-        f'  nwr["landuse"~"^(industrial|commercial|retail)$"]["name"]({b});\n'
+        f'  nwr["landuse"~"^(industrial|commercial|retail|education)$"]["name"]({b});\n'
+        f'  nwr["landuse"="education"]({b});\n'
+        f'  nwr["name"~"Trường|THPT|THCS|Tiểu học|Mầm non|Đại học|Cao đẳng|Trung cấp|Học viện|GDTX|Dạy nghề",i]({b});\n'
         f'  nwr["building"~"^(hospital|school|university|college|commercial|retail|industrial|supermarket|hotel|government|civic|public|marketplace|temple|cathedral|church)$"]["name"]({b});\n'
         ");\n"
         "out center;\n"
@@ -593,7 +595,7 @@ def tile_label(tile: tuple[float, float, float, float]) -> str:
 
 def cache_path(tile: tuple[float, float, float, float]) -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    return CACHE_DIR / f"pois_v2_{tile_key(tile)}.json"
+    return CACHE_DIR / f"pois_v3_{tile_key(tile)}.json"
 
 
 def split_tile(tile: tuple[float, float, float, float]) -> list[tuple[float, float, float, float]]:
@@ -743,6 +745,85 @@ def is_noise_poi(raw_type: str, name: str, brand: str = "", operator: str = "") 
     return False
 
 
+SCHOOL_NAME_KW = (
+    "trường ",
+    "truong ",
+    "thpt",
+    "thcs",
+    "tiểu học",
+    "tieu hoc",
+    "mầm non",
+    "mam non",
+    "mẫu giáo",
+    "mau giao",
+    "đại học",
+    "dai hoc",
+    "cao đẳng",
+    "cao dang",
+    "trung cấp",
+    "trung cap",
+    "học viện",
+    "hoc vien",
+    "gdtx",
+    "giáo dục thường xuyên",
+    "dạy nghề",
+)
+NON_SCHOOL_KW = (
+    "công ty",
+    "cong ty",
+    "cty",
+    "tnhh",
+    "cổ phần",
+    "cửa hàng",
+    "shop",
+    "quán",
+    "quan ",
+    "cafe",
+    "nhà thuốc",
+    "bãi xe",
+    "ngõ ",
+    "đường ",
+    "khu ",
+    "hiệu thuốc",
+)
+
+
+def is_school_by_name(name: str, tags: dict[str, Any]) -> bool:
+    if tags.get("landuse") == "education":
+        return True
+    low = (name or "").lower().strip()
+    if not low:
+        return False
+    if any(bad in low for bad in NON_SCHOOL_KW):
+        return False
+    return any(kw in low for kw in SCHOOL_NAME_KW)
+
+
+def classify_edu_level(tags: dict[str, Any], name: str, raw_type: str) -> tuple[str, str]:
+    amenity = str(tags.get("amenity") or "").strip().lower()
+    building = str(tags.get("building") or "").strip().lower()
+    low = (name or "").lower()
+    if (
+        amenity in ("university", "college")
+        or building in ("university", "college")
+        or any(k in low for k in ("đại học", "dai hoc", "cao đẳng", "cao dang", "học viện", "hoc vien", "trung cấp", "trung cap", "dạy nghề", "cao đẳng nghề"))
+    ):
+        return ("higher_ed", "Đại học / Cao đẳng / Dạy nghề")
+    if any(k in low for k in ("thpt", "trung học phổ thông", "trung hoc pho thong", "cấp 3", "gdtx", "giáo dục thường xuyên")):
+        return ("high_school", "Trường THPT / GDTX")
+    if any(k in low for k in ("thcs", "trung học cơ sở", "trung hoc co so", "cấp 2")):
+        return ("secondary", "Trường THCS")
+    if any(k in low for k in ("tiểu học", "tieu hoc", "cấp 1")):
+        return ("primary", "Trường Tiểu học")
+    if (
+        amenity == "kindergarten"
+        or building == "kindergarten"
+        or any(k in low for k in ("mầm non", "mam non", "mẫu giáo", "mau giao", "nhà trẻ"))
+    ):
+        return ("preschool", "Trường Mầm non")
+    return ("other_edu", SUBTYPE_VI.get(raw_type, "Cơ sở giáo dục / Đào tạo"))
+
+
 def classify_poi_from_tags(tags: dict[str, Any]) -> str:
     amenity = str(tags.get("amenity") or "").strip().lower()
     shop = str(tags.get("shop") or "").strip().lower()
@@ -758,7 +839,7 @@ def classify_poi_from_tags(tags: dict[str, Any]) -> str:
     landuse = str(tags.get("landuse") or "").strip().lower()
     building = str(tags.get("building") or "").strip().lower()
 
-    if amenity in EDUCATION_AMENITIES or building in EDUCATION_BUILDINGS:
+    if amenity in EDUCATION_AMENITIES or building in EDUCATION_BUILDINGS or landuse == "education":
         return "education"
     if amenity in HEALTH_AMENITIES or healthcare or building in HEALTH_BUILDINGS:
         return "health"
@@ -779,6 +860,8 @@ def classify_poi_from_tags(tags: dict[str, Any]) -> str:
         or office in RETAIL_OFFICES
     ):
         return "retail"
+    if is_school_by_name(pick_name(tags), tags):
+        return "education"
     return "other"
 
 
@@ -942,7 +1025,11 @@ def main() -> int:
             skipped_noise += 1
             continue
         category = classify_poi_from_tags(tags)
-        subtype_vi = get_subtype_vi(raw_type, category)
+        if category == "education":
+            edu_level, subtype_vi = classify_edu_level(tags, name, raw_type)
+        else:
+            edu_level = None
+            subtype_vi = get_subtype_vi(raw_type, category)
         address = build_address(tags, None, ward_name)
         props: dict[str, Any] = {
             "osm_id": oid,
@@ -955,6 +1042,8 @@ def main() -> int:
             "address": address,
             "source": "OSM",
         }
+        if edu_level:
+            props["edu_level"] = edu_level
         props.update(optional_meta(tags))
         features_by_id[oid] = {
             "type": "Feature",
@@ -982,21 +1071,28 @@ def main() -> int:
         if is_noise_poi(raw_type, name):
             continue
         category = classify_poi_from_raw(raw_type, str(old_p.get("category") or "other"))
-        subtype_vi = get_subtype_vi(raw_type, category)
+        if category == "education":
+            edu_level, subtype_vi = classify_edu_level({}, name, raw_type)
+        else:
+            edu_level = None
+            subtype_vi = get_subtype_vi(raw_type, category)
         address = build_address(None, old_p.get("address"), ward_name)
+        merged_props: dict[str, Any] = {
+            "osm_id": oid,
+            "name": name,
+            "category": category,
+            "raw_type": raw_type,
+            "subtype_vi": subtype_vi,
+            "ward_code": ward_code,
+            "ward_name": ward_name,
+            "address": address,
+            "source": str(old_p.get("source") or "OSM"),
+        }
+        if edu_level:
+            merged_props["edu_level"] = edu_level
         features_by_id[oid] = {
             "type": "Feature",
-            "properties": {
-                "osm_id": oid,
-                "name": name,
-                "category": category,
-                "raw_type": raw_type,
-                "subtype_vi": subtype_vi,
-                "ward_code": ward_code,
-                "ward_name": ward_name,
-                "address": address,
-                "source": str(old_p.get("source") or "OSM"),
-            },
+            "properties": merged_props,
             "geometry": {"type": "Point", "coordinates": [lng, lat]},
         }
         merged_from_old += 1
@@ -1016,6 +1112,7 @@ def main() -> int:
 
     size_bytes = POIS_PATH.stat().st_size
     cat_counts = Counter(f["properties"]["category"] for f in all_features)
+    edu_counts = Counter(f["properties"].get("edu_level") for f in all_features if f["properties"]["category"] == "education")
     named_count = sum(1 for f in all_features if f["properties"]["name"])
     ward_covered = len({f["properties"]["ward_code"] for f in all_features})
     has_phone = sum(1 for f in all_features if f["properties"].get("phone"))
@@ -1036,6 +1133,7 @@ def main() -> int:
         "size_bytes": size_bytes,
         "size_mib": round(size_bytes / (1024 * 1024), 2),
         "by_category": dict(cat_counts.most_common()),
+        "education_levels": dict(edu_counts.most_common()),
     }
     log("=== KẾT QUẢ CRAWL & LÀM GIÀU PoI ===")
     log(json.dumps(summary, ensure_ascii=False, indent=2))

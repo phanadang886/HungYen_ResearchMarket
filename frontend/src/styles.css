@@ -65,7 +65,8 @@ aside { background: white; overflow: auto; padding: 10px 12px 14px; border-right
 
 /* Sub-tabs (used in Khám phá & Thống kê) */
 .sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: #f1f5f9; padding: 3px; border-radius: 8px; margin-bottom: 10px }
-.sub-tabs button { padding: 5px 4px; font-size: 12px; color: #475569; background: transparent; border-radius: 6px; gap: 5px; white-space: nowrap }
+.sub-tabs.cols-4 { grid-template-columns: repeat(4, 1fr) }
+.sub-tabs button { padding: 5px 4px; font-size: 11.5px; color: #475569; background: transparent; border-radius: 6px; gap: 4px; white-space: nowrap }
 .sub-tabs button.active { background: white; color: var(--blue); font-weight: 600; box-shadow: 0 1px 3px #0f172a14 }
 .mini-dot { width: 6px; height: 6px; border-radius: 50%; background: #0284c7; flex: none }
 .count-badge { font-size: 10px; background: var(--blue); color: white; border-radius: 999px; padding: 0 5px; line-height: 15px; font-weight: 700 }
@@ -145,8 +146,26 @@ select, .reset { display: block; width: 100%; border: 1px solid var(--line); pad
 .chip-block small { display: block; font-size: 11px; margin-bottom: 3px }
 .chip-list { display: flex; flex-wrap: wrap; gap: 4px }
 .chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #f1f5f9; color: #334155 }
+.chip.accent { background: #fef3c7; color: #92400e; font-weight: 600 }
 .chip.sector { background: #f0fdfa; color: #0f766e }
 .chip.removable { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; padding: 2px 8px; gap: 4px }
+.pill.active-soft { background: var(--blue-soft); border-color: #bfdbfe; color: var(--blue); font-weight: 600 }
+
+/* AI Sub-tab */
+.ai-prompts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px }
+.ai-form { display: flex; gap: 5px }
+.ai-form input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 0 9px; height: 34px; font-size: 12.5px; background: #f8fafc }
+.ai-form button { background: var(--blue); color: white; padding: 0 12px; height: 34px; font-size: 12.5px; border-radius: 7px; flex: none }
+.ai-form button:hover:not(:disabled) { background: #1d4ed8; color: white }
+.ai-card { border: 1px solid #dbeafe; background: #f8fbff; border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px }
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 6px }
+.ai-badge { font-size: 10.5px; font-weight: 700; color: var(--blue); background: var(--blue-soft); padding: 2px 7px; border-radius: 999px }
+.ai-summary { margin: 0; font-size: 12px; line-height: 1.4; color: #1e293b }
+.ai-recs { display: flex; flex-direction: column; gap: 4px }
+.ai-rec { width: 100%; flex-direction: column; align-items: stretch; gap: 2px; text-align: left; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: white }
+.ai-rec:hover { border-color: #93c5fd; background: #f0f7ff }
+.ai-rec small { font-size: 10.5px; color: var(--muted) }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 4px }
 .compare-table-wrap { overflow-x: auto }
 .compare-table { width: 100%; border-collapse: collapse; font-size: 11.5px }
 .compare-table th, .compare-table td { border-bottom: 1px solid #eef2f6; padding: 5px 4px; text-align: right }

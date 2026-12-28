@@ -195,6 +195,24 @@ export default function App() {
     }))
   }
 
+  function handleExecuteAiAction(action) {
+    if (!action) return
+    if (action.type === 'color_opportunity') {
+      if (action.preset) setOpportunityPreset(action.preset)
+      ensureLayerVisible('wards')
+      setMetric('opportunity')
+    } else if (action.type === 'compare_wards' && Array.isArray(action.ward_codes)) {
+      setCompareWardCodes(action.ward_codes.map(String).slice(0, 3))
+      setActiveTab('decision')
+      setDecisionSubTab('compare')
+    } else if (action.type === 'filter_sector' && action.sector) {
+      ensureLayerVisible('companies')
+      setFilter((prev) => ({ ...prev, companies: action.sector }))
+    } else if (action.type === 'fly_ward' && action.ward_code) {
+      handleSelectWard(action.ward_code)
+    }
+  }
+
   return (
     <div className="app">
       <header>
@@ -314,6 +332,9 @@ export default function App() {
           onClearRadius={() => setRadiusCenter(null)}
           onSelectSectorChart={handleSelectSectorChart}
           onSelectCategoryChart={handleSelectCategoryChart}
+          apiBase={base}
+          selectedFeature={selectedFeature}
+          onExecuteAiAction={handleExecuteAiAction}
         />
         <div className="map-wrap">
           <button

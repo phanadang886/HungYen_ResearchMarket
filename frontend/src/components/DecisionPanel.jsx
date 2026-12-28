@@ -12,6 +12,12 @@ const PRESET_SHORT = [
 
 const RADIUS_OPTIONS = [1, 3, 5, 10]
 
+const AI_QUICK_PROMPTS = [
+  'Nên mở cửa hàng bán lẻ / F&B ở đâu?',
+  'Đề xuất đặt nhà xưởng sản xuất gần trường ĐH/CĐ có nhân lực',
+  'Đánh giá vùng chọn hiện tại cho kinh doanh',
+]
+
 export default function DecisionPanel({
   wardsGeo,
   subTab,
@@ -30,8 +36,15 @@ export default function DecisionPanel({
   setRadiusKm,
   radiusAnalysis,
   onClearRadius,
+  apiBase,
+  selectedFeature,
+  onExecuteAiAction,
 }) {
   const [showAll, setShowAll] = useState(false)
+  const [aiQuestion, setAiQuestion] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState('')
+  const [aiResult, setAiResult] = useState(null)
 
   if (!wardsGeo) {
     return <p className="status-msg" role="status">Đang tải dữ liệu phân tích…</p>
@@ -45,9 +58,47 @@ export default function DecisionPanel({
     .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
   const isOpportunityColored = metric === 'opportunity'
 
+  async function askAi(questionText) {
+    const q = (questionText ?? aiQuestion).trim()
+    if (!q || aiLoading) return
+    setAiQuestion(q)
+    setAiLoading(true)
+    setAiError('')
+    try {
+      const selectedWardCode =
+        selectedFeature?.type === 'wards'
+          ? String(selectedFeature.feature?.properties?.ward_code || '')
+          : selectedFeature?.feature?.properties?.ward_code
+            ? String(selectedFeature.feature.properties.ward_code)
+            : null
+      const res = await fetch(`${apiBase}/api/ai/advise`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: q,
+          context: {
+            preset: opportunityPreset,
+            compareWardCodes,
+            selectedWardCode,
+            radius: radiusAnalysis
+              ? { lng: radiusAnalysis.center[0], lat: radiusAnalysis.center[1], radiusKm: radiusAnalysis.radiusKm }
+              : null,
+          },
+        }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      setAiResult(data)
+    } catch {
+      setAiError('Không gọi được API AI. Kiểm tra backend đang chạy.')
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
   return (
     <div className="decision-panel">
-      <div className="sub-tabs" role="tablist" aria-label="Công cụ hỗ trợ quyết định">
+      <div className="sub-tabs cols-4" role="tablist" aria-label="Công cụ hỗ trợ quyết định">
         <button
           type="button"
           role="tab"
@@ -78,6 +129,15 @@ export default function DecisionPanel({
           {compareWardCodes.length > 0 && (
             <span className="count-badge">{compareWardCodes.length}</span>
           )}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === 'ai'}
+          className={subTab === 'ai' ? 'active' : ''}
+          onClick={() => setSubTab('ai')}
+        >
+          AI
         </button>
       </div>
 
@@ -133,7 +193,10 @@ export default function DecisionPanel({
                         <strong>{w.name}</strong>
                         <span className="score-pill">{w.score}</span>
                       </div>
-                      <small>{fmtPop(w.population)} dân · {w.companyCount} DN · {w.poiCount} PoI</small>
+                      <small>
+                        {fmtPop(w.population)} dân · {w.companyCount} DN · {w.schoolCount} trường
+                        {w.higherEdCount > 0 ? ` (${w.higherEdCount} ĐH/CĐ)` : ''}
+                      </small>
                       <div className="score-bar"><i style={{ width: `${w.score}%` }} /></div>
                     </div>
                   </button>
@@ -197,23 +260,25 @@ export default function DecisionPanel({
                   <strong>{fmt(radiusAnalysis.poisCount)}</strong>
                 </div>
                 <div className="kpi-mini">
-                  <span>Xã</span>
-                  <strong>{fmt(radiusAnalysis.nearbyWards.length)}</strong>
+                  <span>Trường</span>
+                  <strong>{fmt(radiusAnalysis.schoolsCount ?? 0)}</strong>
                 </div>
               </div>
-              {radiusAnalysis.poisByCategory.length > 0 && (
-                <div className="chip-block">
-                  <small>PoI nổi bật</small>
-                  <div className="chip-list">
-                    {radiusAnalysis.poisByCategory.slice(0, 4).map((item) => (
-                      <span className="chip" key={item.category}>{item.label}: {fmt(item.count)}</span>
-                    ))}
-                  </div>
+              <div className="chip-block">
+                <small>Nhân lực & khu vực</small>
+                <div className="chip-list">
+                  <span className="chip">{radiusAnalysis.nearbyWards.length} xã</span>
+                  {(radiusAnalysis.higherEdCount ?? 0) > 0 && (
+                    <span className="chip accent">{radiusAnalysis.higherEdCount} ĐH/CĐ</span>
+                  )}
+                  {radiusAnalysis.poisByCategory.slice(0, 3).map((item) => (
+                    <span className="chip" key={item.category}>{item.label}: {fmt(item.count)}</span>
+                  ))}
                 </div>
-              )}
+              </div>
               {radiusAnalysis.companiesBySector.length > 0 && (
                 <div className="chip-block">
-                  <small>Ngành DN</small>
+                  <small>Ngành DN (đa lĩnh vực)</small>
                   <div className="chip-list">
                     {radiusAnalysis.companiesBySector.slice(0, 3).map((item) => (
                       <span className="chip sector" key={item.label}>{item.label}: {fmt(item.count)}</span>
@@ -290,16 +355,21 @@ export default function DecisionPanel({
                       {compared.map((w) => <td key={w.ward_code}>{fmt(Math.round(w.density))}/km²</td>)}
                     </tr>
                     <tr>
-                      <td>Diện tích</td>
-                      {compared.map((w) => <td key={w.ward_code}>{w.area_km2.toFixed(1)} km²</td>)}
-                    </tr>
-                    <tr>
                       <td>DN</td>
                       {compared.map((w) => <td key={w.ward_code}>{fmt(w.companyCount)}</td>)}
                     </tr>
                     <tr>
                       <td>PoI</td>
                       {compared.map((w) => <td key={w.ward_code}>{fmt(w.poiCount)}</td>)}
+                    </tr>
+                    <tr>
+                      <td>Trường</td>
+                      {compared.map((w) => (
+                        <td key={w.ward_code}>
+                          {fmt(w.schoolCount ?? 0)}
+                          {(w.higherEdCount ?? 0) > 0 ? ` (${w.higherEdCount} ĐH)` : ''}
+                        </td>
+                      ))}
                     </tr>
                     <tr className="score-row">
                       <td>Điểm</td>
@@ -309,6 +379,104 @@ export default function DecisionPanel({
                 </table>
               </div>
             </>
+          )}
+        </div>
+      )}
+
+      {/* SUB-TAB 4: AI GỢI Ý */}
+      {subTab === 'ai' && (
+        <div className="dp-pane">
+          <div className="pill-row ai-prompts">
+            <button type="button" className="pill xs" onClick={() => askAi(AI_QUICK_PROMPTS[0])}>
+              Bán lẻ / F&B
+            </button>
+            <button type="button" className="pill xs" onClick={() => askAi(AI_QUICK_PROMPTS[1])}>
+              Nhà xưởng & nhân lực
+            </button>
+            <button type="button" className="pill xs" onClick={() => askAi(AI_QUICK_PROMPTS[2])}>
+              Vùng chọn
+            </button>
+          </div>
+
+          <form
+            className="ai-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              askAi(aiQuestion)
+            }}
+          >
+            <input
+              id="ai-question-input"
+              name="ai-question"
+              type="text"
+              placeholder="Hỏi AI về điểm đặt, ngành, nhân lực…"
+              value={aiQuestion}
+              onChange={(e) => setAiQuestion(e.target.value)}
+            />
+            <button type="submit" disabled={aiLoading || !aiQuestion.trim()}>
+              {aiLoading ? '…' : 'Hỏi'}
+            </button>
+          </form>
+
+          {aiError && <p className="status-msg" role="alert">{aiError}</p>}
+
+          {!aiResult && !aiLoading && !aiError && (
+            <div className="empty-box">
+              Bấm 1 gợi ý nhanh hoặc hỏi câu ngắn. AI phân tích trên <strong>dân số, DN đa ngành & trường học thật</strong>.
+            </div>
+          )}
+
+          {aiResult && (
+            <div className="ai-card">
+              <div className="ai-head">
+                <span className="ai-badge">
+                  {aiResult.mode === 'gemini_grounded' ? 'Gemini · Grounded' : 'AI · Dữ liệu Hưng Yên'}
+                </span>
+                <small>{fmt(aiResult.meta?.sampleCompanies ?? 0)} DN mẫu</small>
+              </div>
+              <p className="ai-summary">{aiResult.summary}</p>
+
+              <div className="ai-recs">
+                {(aiResult.recommendations ?? []).map((r, i) => (
+                  <button
+                    key={r.ward_code}
+                    type="button"
+                    className="ai-rec"
+                    onClick={() => onSelectWard(r.ward_code)}
+                  >
+                    <div className="rank-top">
+                      <strong>#{i + 1} {r.name}</strong>
+                      <span className="score-pill">{r.score}</span>
+                    </div>
+                    <small>{r.reason}</small>
+                  </button>
+                ))}
+              </div>
+
+              {aiResult.actions?.length > 0 && (
+                <div className="ai-actions">
+                  {aiResult.actions.map((act) => (
+                    <button
+                      key={act.type + act.label}
+                      type="button"
+                      className="pill xs active-soft"
+                      onClick={() => onExecuteAiAction?.(act)}
+                    >
+                      {act.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {aiResult.risks?.length > 0 && (
+                <details className="table-toggle">
+                  <summary>Lưu ý & rủi ro</summary>
+                  <ul className="doc-list note">
+                    {aiResult.risks.map((t, i) => <li key={i}>{t}</li>)}
+                  </ul>
+                </details>
+              )}
+            </div>
           )}
         </div>
       )}
