@@ -243,6 +243,28 @@ class BackendApiTestCase(unittest.TestCase):
             bad = client.post("/api/ai/chat", json={"message": "   "})
             self.assertEqual(bad.status_code, 400)
 
+    def test_ai_chat_sector_poi_and_rankings(self) -> None:
+        self._seed_ai_data()
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+            client = TestClient(create_app(self.data_dir))
+            sec = client.post("/api/ai/chat", json={"message": "lĩnh vực nào có nhiều doanh nghiệp hoạt động nhất"})
+            self.assertEqual(sec.status_code, 200)
+            sec_body = sec.json()
+            self.assertTrue(sec_body["inDomain"])
+            self.assertIn("Sản xuất", sec_body["reply"])
+            self.assertIn("Thương mại", sec_body["reply"])
+            self.assertNotIn("chưa cung cấp chi tiết phân loại", sec_body["reply"].lower())
+
+            pop = client.post("/api/ai/chat", json={"message": "xã nào đông dân nhất"})
+            self.assertEqual(pop.status_code, 200)
+            self.assertTrue(pop.json()["inDomain"])
+            self.assertIn("Phường A", pop.json()["reply"])
+
+            poi = client.post("/api/ai/chat", json={"message": "loại poi nào nhiều nhất"})
+            self.assertEqual(poi.status_code, 200)
+            self.assertTrue(poi.json()["inDomain"])
+            self.assertIn("Giáo dục", poi.json()["reply"])
+
 
 if __name__ == "__main__":
     unittest.main()
