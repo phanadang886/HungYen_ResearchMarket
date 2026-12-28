@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
+import { downloadCsv } from '../map/analysis.js'
 
 const fmt = (n) => new Intl.NumberFormat('vi-VN').format(n)
 const fmtPop = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',')}k` : fmt(n))
+const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000)}m` : `${km} km`)
 
 const PRESET_SHORT = [
   ['retail', 'Bán lẻ'],
@@ -10,7 +12,7 @@ const PRESET_SHORT = [
   ['service', 'Dịch vụ'],
 ]
 
-const RADIUS_OPTIONS = [1, 3, 5, 10]
+const RADIUS_OPTIONS = [0.5, 1, 3, 5, 10]
 
 export default function DecisionPanel({
   wardsGeo,
@@ -31,6 +33,7 @@ export default function DecisionPanel({
   setRadiusKm,
   radiusAnalysis,
   onClearRadius,
+  onOpenMarket,
 }) {
   const [showAll, setShowAll] = useState(false)
 
@@ -156,6 +159,11 @@ export default function DecisionPanel({
               )
             })}
           </div>
+          {onOpenMarket && (
+            <button type="button" className="btn-soft panel-market-link" onClick={() => onOpenMarket('screening')}>
+              <span>Sàng lọc 104 xã &amp; cạnh tranh ngành →</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -172,7 +180,7 @@ export default function DecisionPanel({
             {pickMode ? 'Đang chọn… (Hủy)' : 'Chọn điểm trên bản đồ'}
           </button>
 
-          <div className="pill-row radius-pills" role="group" aria-label="Bán kính phân tích">
+          <div className="pill-row radius-pills cols-5" role="group" aria-label="Bán kính phân tích">
             {RADIUS_OPTIONS.map((km) => (
               <button
                 key={km}
@@ -181,7 +189,7 @@ export default function DecisionPanel({
                 aria-pressed={radiusKm === km}
                 onClick={() => setRadiusKm(km)}
               >
-                {km} km
+                {fmtKm(km)}
               </button>
             ))}
           </div>
@@ -192,7 +200,11 @@ export default function DecisionPanel({
             </div>
           ) : (
             <div className="radius-result">
-              <div className="kpi-row-3">
+              <div className="kpi-grid-2x2">
+                <div className="kpi-mini">
+                  <span>Dân ước tính</span>
+                  <strong>{fmtPop(radiusAnalysis.estimatedPopulation ?? 0)}</strong>
+                </div>
                 <div className="kpi-mini">
                   <span>DN</span>
                   <strong>{fmt(radiusAnalysis.companiesCount)}</strong>
@@ -206,6 +218,7 @@ export default function DecisionPanel({
                   <strong>{fmt(radiusAnalysis.schoolsCount ?? 0)}</strong>
                 </div>
               </div>
+              <small className="macro-footnote">Dân ước tính nội suy theo tỷ lệ diện tích vùng giao cắt.</small>
               <div className="chip-block">
                 <small>Nhân lực & khu vực</small>
                 <div className="chip-list">
@@ -313,12 +326,50 @@ export default function DecisionPanel({
                         </td>
                       ))}
                     </tr>
+                    <tr>
+                      <td>Trục chính</td>
+                      {compared.map((w) => (
+                        <td key={w.ward_code}>
+                          {(w.roadMainKm ?? 0).toFixed(1).replace('.', ',')} km ({(w.roadMainRatio ?? 0).toFixed(0)}%)
+                        </td>
+                      ))}
+                    </tr>
                     <tr className="score-row">
                       <td>Điểm</td>
                       {compared.map((w) => <td key={w.ward_code}><strong>{w.score}/100</strong></td>)}
                     </tr>
                   </tbody>
                 </table>
+              </div>
+              <div className="compare-mini-actions">
+                <button
+                  type="button"
+                  className="btn-soft"
+                  onClick={() =>
+                    downloadCsv(
+                      `hung-yen-so-sanh-${opportunityPreset}.csv`,
+                      ['Chi tieu', ...compared.map((w) => w.name)],
+                      [
+                        ['Dan so', ...compared.map((w) => w.population)],
+                        ['Mat do (/km2)', ...compared.map((w) => Math.round(w.density))],
+                        ['DN mau', ...compared.map((w) => w.companyCount)],
+                        ['PoI', ...compared.map((w) => w.poiCount)],
+                        ['Truong hoc', ...compared.map((w) => w.schoolCount ?? 0)],
+                        ['Duong truc chinh (km)', ...compared.map((w) => w.roadMainKm ?? 0)],
+                        ['Ty le truc chinh (%)', ...compared.map((w) => w.roadMainRatio ?? 0)],
+                        ['Diem co hoi (/100)', ...compared.map((w) => w.score)],
+                      ]
+                    )
+                  }
+                >
+                  <Icon name="download" />
+                  <span>Xuất CSV</span>
+                </button>
+                {onOpenMarket && (
+                  <button type="button" className="btn-soft" onClick={() => onOpenMarket('compare')}>
+                    <span>Mở rộng →</span>
+                  </button>
+                )}
               </div>
             </>
           )}

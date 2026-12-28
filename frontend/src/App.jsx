@@ -3,6 +3,7 @@ import MapView from './components/MapView.jsx'
 import Icon from './components/Icon.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import LandingPage from './components/LandingPage.jsx'
+import MarketPanel from './components/MarketPanel.jsx'
 import CulturePanel from './components/CulturePanel.jsx'
 import DocsPanel from './components/DocsPanel.jsx'
 import SidePanel from './components/SidePanel.jsx'
@@ -109,7 +110,7 @@ export function useLayers() {
 function resolveInitialView() {
   if (boundaries) return 'map'
   const v = new URLSearchParams(window.location.search).get('view')
-  if (v === 'map' || v === 'docs' || v === 'culture') return v
+  if (v === 'map' || v === 'docs' || v === 'culture' || v === 'market') return v
   return 'home'
 }
 
@@ -119,6 +120,7 @@ export default function App() {
   } = useLayers()
 
   const [view, setView] = useState(resolveInitialView)
+  const [marketSubTab, setMarketSubTab] = useState('screening')
   const [activeTab, setActiveTab] = useState('map')
   const [decisionSubTab, setDecisionSubTab] = useState('rank')
   const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
@@ -148,6 +150,29 @@ export default function App() {
     () => scoreWardOpportunities(wardMetrics, opportunityPreset),
     [wardMetrics, opportunityPreset]
   )
+
+  const wardSummaryByCode = useMemo(() => {
+    const map = {}
+    const totalWards = opportunityData.rows.length
+    opportunityData.rows.forEach((w, idx) => {
+      map[String(w.ward_code)] = { ...w, rank: idx + 1, totalWards }
+    })
+    return map
+  }, [opportunityData.rows])
+
+  const sectorOptions = useMemo(() => {
+    const feats = geoData.companies?.features
+    if (!Array.isArray(feats)) return []
+    return [
+      ...new Set(
+        feats.flatMap((f) => {
+          const p = f.properties || {}
+          if (Array.isArray(p.sectors) && p.sectors.length) return p.sectors.filter(Boolean)
+          return p.sector ? [p.sector] : []
+        })
+      ),
+    ].sort((a, b) => a.localeCompare(b, 'vi'))
+  }, [geoData.companies])
 
   const radiusAnalysis = useMemo(
     () => (radiusCenter ? analyzeRadius(radiusCenter, radiusKm, geoData) : null),
@@ -276,13 +301,44 @@ export default function App() {
       setCollapsed(false)
       setExpanded(false)
     }
-    if (nextView === 'home' || nextView === 'docs' || nextView === 'culture') {
+    if (nextView === 'home' || nextView === 'docs' || nextView === 'culture' || nextView === 'market') {
       window.scrollTo({ top: 0, behavior: 'auto' })
     }
     const url = new URL(window.location.href)
     if (nextView === 'home') url.searchParams.delete('view')
     else url.searchParams.set('view', nextView)
     window.history.pushState({ view: nextView }, '', url.pathname + url.search + url.hash)
+  }
+
+  function handleOpenMarket(sub = 'screening') {
+    setMarketSubTab(sub)
+    navigateView('market')
+  }
+
+  function handleLocateWardFromMarket(wardCode) {
+    const f = geoData.wards?.features?.find((feat) => String(feat.properties?.ward_code) === String(wardCode))
+    if (!f) return
+    setView('map')
+    setExpanded(false)
+    setCollapsed(typeof window !== 'undefined' && window.innerWidth <= 680)
+    ensureLayerVisible('wards')
+    setSelectedFeature({ type: 'wards', feature: f })
+    setTarget({ type: 'wards', feature: f, ts: Date.now() })
+    const url = new URL(window.location.href)
+    url.searchParams.set('view', 'map')
+    window.history.pushState({ view: 'map' }, '', url.pathname + url.search + url.hash)
+  }
+
+  function handleOpenMapWithFilter({ sector, colorOpportunity } = {}) {
+    if (colorOpportunity) {
+      ensureLayerVisible('wards')
+      setMetric('opportunity')
+    }
+    if (sector) {
+      ensureLayerVisible('companies')
+      setFilter((prev) => ({ ...prev, companies: sector }))
+    }
+    navigateView('map', 'map')
   }
 
   function handleLocateCulture(item) {
@@ -326,25 +382,37 @@ export default function App() {
             </div>
           </button>
 
-          <button
-            type="button"
-            className={`nav-docs-btn ${view === 'culture' ? 'active' : ''}`}
-            aria-current={view === 'culture' ? 'page' : undefined}
-            onClick={() => navigateView('culture')}
-          >
-            <Icon name="landmark" />
-            <span>Văn hóa</span>
-          </button>
+          <nav className="header-nav" aria-label="Điều hướng chính">
+            <button
+              type="button"
+              className={`nav-docs-btn ${view === 'market' ? 'active' : ''}`}
+              aria-current={view === 'market' ? 'page' : undefined}
+              onClick={() => handleOpenMarket('screening')}
+            >
+              <Icon name="market" />
+              <span>Thị trường</span>
+            </button>
 
-          <button
-            type="button"
-            className={`nav-docs-btn ${view === 'docs' ? 'active' : ''}`}
-            aria-current={view === 'docs' ? 'page' : undefined}
-            onClick={() => navigateView('docs')}
-          >
-            <Icon name="docs" />
-            <span>Docs</span>
-          </button>
+            <button
+              type="button"
+              className={`nav-docs-btn ${view === 'culture' ? 'active' : ''}`}
+              aria-current={view === 'culture' ? 'page' : undefined}
+              onClick={() => navigateView('culture')}
+            >
+              <Icon name="landmark" />
+              <span>Văn hóa</span>
+            </button>
+
+            <button
+              type="button"
+              className={`nav-docs-btn ${view === 'docs' ? 'active' : ''}`}
+              aria-current={view === 'docs' ? 'page' : undefined}
+              onClick={() => navigateView('docs')}
+            >
+              <Icon name="docs" />
+              <span>Docs</span>
+            </button>
+          </nav>
         </div>
 
         {view === 'map' && (
@@ -440,6 +508,29 @@ export default function App() {
         />
       )}
 
+      {view === 'market' && (
+        <MarketPanel
+          geoData={geoData}
+          loading={loading}
+          subTab={marketSubTab}
+          setSubTab={setMarketSubTab}
+          opportunityPreset={opportunityPreset}
+          setOpportunityPreset={setOpportunityPreset}
+          opportunityData={opportunityData}
+          sectorOptions={sectorOptions}
+          compareWardCodes={compareWardCodes}
+          onToggleCompareWard={handleToggleCompareWard}
+          onSetCompareWards={setCompareWardCodes}
+          onLocateWard={handleLocateWardFromMarket}
+          onOpenMapWithFilter={handleOpenMapWithFilter}
+          onSelectSectorChart={handleSelectSectorChart}
+          onSelectCategoryChart={(cat) => {
+            handleSelectCategoryChart(cat)
+            if (cat) navigateView('map', 'map')
+          }}
+        />
+      )}
+
       {view === 'culture' && (
         <CulturePanel
           onLocateOnMap={handleLocateCulture}
@@ -497,6 +588,7 @@ export default function App() {
             apiBase={base}
             selectedFeature={selectedFeature}
             onExecuteAiAction={handleExecuteAiAction}
+            onOpenMarket={handleOpenMarket}
           />
           <div className="map-wrap" hidden={expanded}>
             <button
@@ -515,6 +607,7 @@ export default function App() {
               metric={metric}
               filter={filter}
               opportunityScores={opportunityData.byCode}
+              wardSummaryByCode={wardSummaryByCode}
               target={target}
               selectedFeature={selectedFeature}
               radiusAnalysis={radiusAnalysis}

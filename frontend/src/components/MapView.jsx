@@ -258,6 +258,7 @@ export default function MapView({
   metric,
   filter,
   opportunityScores,
+  wardSummaryByCode,
   target,
   selectedFeature,
   radiusAnalysis,
@@ -283,8 +284,8 @@ export default function MapView({
   const plain = !TOKEN
   const [error, setError] = useState('')
 
-  const callbacksRef = useRef({ onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature, onResetTarget, onConsumeTarget })
-  callbacksRef.current = { onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature, onResetTarget, onConsumeTarget }
+  const callbacksRef = useRef({ onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature, onResetTarget, onConsumeTarget, wardSummaryByCode })
+  callbacksRef.current = { onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature, onResetTarget, onConsumeTarget, wardSummaryByCode }
 
   function buildActions(type, feature, lngLat) {
     const acts = []
@@ -314,7 +315,10 @@ export default function MapView({
       return c ? { lng: c[0], lat: c[1] } : null
     })()
     if (!coords) return
-    const popupData = buildFeaturePopupData(type, feature.properties)
+    const wardStats = type === 'wards'
+      ? (callbacksRef.current.wardSummaryByCode?.[String(feature?.properties?.ward_code)] ?? null)
+      : null
+    const popupData = buildFeaturePopupData(type, feature.properties, wardStats)
     const actions = buildActions(type, feature, coords)
     if (clickPopupRef.current) {
       const prev = clickPopupRef.current

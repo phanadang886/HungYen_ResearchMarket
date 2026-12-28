@@ -193,10 +193,10 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
               Bấm <strong>Tô màu điểm cơ hội</strong> để phản ánh trực tiếp thang điểm lên 104 xã/phường trên bản đồ, hoặc bấm dấu <code>+</code> bên cạnh tên xã để đưa vào bảng So sánh.
             </p>
 
-            <h3 className="docs-subhead">4.2. Phân tích bán kính (1 / 3 / 5 / 10 km)</h3>
+            <h3 className="docs-subhead">4.2. Phân tích bán kính (500m / 1 / 3 / 5 / 10 km)</h3>
             <p>
               Chọn <strong>Bán kính</strong> → bấm <em>Chọn điểm trên bản đồ</em> (hoặc bấm nút <em>Phân tích bán kính</em> ngay trong popup một địa điểm).
-              Hệ thống đếm tức thì số doanh nghiệp, tiện ích PoI, trường học (ĐH/CĐ), ngành chủ đạo và các xã giao cắt theo công thức khoảng cách Haversine.
+              Hệ thống nội suy <strong>dân số ước tính</strong> theo tỷ lệ diện tích giao cắt với từng xã/phường, đồng thời đếm tức thì số doanh nghiệp, tiện ích PoI, trường học (ĐH/CĐ) và ngành chủ đạo theo khoảng cách Haversine.
             </p>
 
             <h3 className="docs-subhead">4.3. So sánh song song tối đa 3 xã/phường</h3>
@@ -315,6 +315,9 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
               (<strong>89</strong> Lớn/FDI &amp; nhà máy trọng điểm, <strong>78</strong> Vừa trong KCN, <strong>73</strong> SME ngoài KCN),
               và <strong>14 doanh nghiệp tiêu biểu niêm yết / FDI lớn</strong> (Hòa Phát, Damsan, May Hưng Yên, Molex, Greenworks, Kyocera, Panasonic, Ohsung Vina, Bitexco Nam Long…)
               đã bổ sung số liệu nhân sự &amp; doanh thu/vốn công khai kèm nguồn; bình quân toàn tỉnh theo TĐTKT 2026 là <strong>29,4 lao động/DN</strong>.
+            </div>
+            <div className="docs-callout subtle">
+              <strong>Tab Thị trường &amp; Xuất báo cáo:</strong> Đặt cạnh nút Văn hóa trên thanh điều hướng, cho phép sàng lọc toàn bộ 104 xã/phường theo kịch bản &amp; độ bão hòa đối thủ từng ngành (<code>DN / 10.000 dân</code>), đối chiếu A/B/C kèm chỉ số đường trục chính OSM (<code>road_main_km</code>, <code>road_alley_km</code>), xuất <strong>CSV chuẩn Excel tiếng Việt</strong> hoặc in/lưu <strong>PDF</strong>.
             </div>
             <div className="docs-callout subtle">
               <strong>Tab Văn hóa – Xã hội (PESTEL):</strong> Đặt cạnh nút Docs trên thanh điều hướng, tổng hợp 19 mục về
