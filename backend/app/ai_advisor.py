@@ -13,6 +13,7 @@ import json
 import math
 import os
 import re
+import sys
 import unicodedata
 import urllib.error
 import urllib.request
@@ -564,28 +565,31 @@ class MarketAdvisor:
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             parsed = json.loads(text)
             return parsed if isinstance(parsed, dict) else None
-        except (urllib.error.URLError, KeyError, IndexError, ValueError, TimeoutError, OSError):
+        except urllib.error.HTTPError as exc:
+            print(f"[AI] Gemini HTTP {exc.code} (model={model})", file=sys.stderr, flush=True)
             return None
+        except (urllib.error.URLError, KeyError, IndexError, ValueError, TimeoutError, OSError) as exc:
+            print(f"[AI] Gemini error {type(exc).__name__} (model={model})", file=sys.stderr, flush=True)
+            return None
+
+    _DOMAIN_RE = re.compile(
+        r"\b(?:"
+        r"hung yen|thai binh|phuong|dan so|mat do|doanh nghiep|cong ty|nganh nghe|linh vuc|"
+        r"san xuat|thuong mai|ban le|f&b|cafe|ca phe|tra sua|nha hang|dich vu|xay dung|"
+        r"bat dong san|bds|logistics|kho bai|van tai|cong nghe|cntt|nong nghiep|nang luong|"
+        r"moi truong|y te|phong kham|benh vien|giao duc|truong hoc|dai hoc|cao dang|"
+        r"sinh vien|nhan luc|lao dong|day nghe|thpt|thcs|tieu hoc|mam non|poi|tien ich|"
+        r"ban kinh|so sanh|xep hang|co hoi|chien luoc|mo cua hang|mo quan|nha xuong|"
+        r"nha may|kcn|khu cong nghiep|mat bang|thi truong|kinh doanh|ban do|wemap|"
+        r"thong ke|vung chon|nen mo|lap cong ty|khoi nghiep|xin chao|hello"
+        r")\b"
+    )
 
     def _is_in_domain(self, message: str, mentioned_codes: list[str]) -> bool:
         if mentioned_codes:
             return True
-        norm = f" {normalize_vi(message)} "
-        domain_kws = (
-            "hung yen", "thai binh", "xa", "phuong", "tinh", "dan so", "mat do",
-            "doanh nghiep", "cong ty", "dn", "nganh", "linh vuc", "san xuat",
-            "thuong mai", "ban le", "f&b", "cafe", "tra sua", "nha hang", "dich vu",
-            "xay dung", "bat dong san", "bds", "logistics", "kho bai", "van tai",
-            "cong nghe", "cntt", "nong nghiep", "nang luong", "moi truong",
-            "y te", "phong kham", "benh vien", "giao duc", "truong", "dai hoc",
-            "cao dang", "sinh vien", "nhan luc", "lao dong", "day nghe", "poi",
-            "tien ich", "ban kinh", "so sanh", "xep hang", "co hoi", "chien luoc",
-            "mo cua hang", "mo quan", "nha xuong", "nha may", "kcn", "mat bang",
-            "thi truong", "ban do", "wemap", "du lieu", "thong ke", "top",
-            "vung chon", "khu vuc", "o dau", "nen mo", "bao nhieu",
-            "xin chao", "chao", "hello", "hi", "giup", "huong dan", "ai ",
-        )
-        return any(kw in norm for kw in domain_kws)
+        norm = normalize_vi(message)
+        return bool(self._DOMAIN_RE.search(norm))
 
     def strategy(
         self,
@@ -692,9 +696,10 @@ class MarketAdvisor:
 
         if mode == "gemini_grounded":
             prompt = (
-                "Bạn là cố vấn chiến lược thị trường tỉnh Hưng Yên. CHỈ dùng số liệu JSON sau, không bịa số. "
-                'Trả về DUY NHẤT JSON: {"headline":"...","pillars":[{"title":"1. Địa bàn trọng tâm","detail":"..."},{"title":"2. Nguồn nhân lực & hạ tầng","detail":"..."},{"title":"3. Định vị cạnh tranh","detail":"..."}],"risks":["...","..."]}. '
-                f"Mỗi detail tối đa 2 câu ngắn.\nDỮ LIỆU: {json.dumps({'preset': p, 'sector': sec, 'talentFocus': talent_focus, 'top3': recs, 'macro2026': MACRO_2026, 'sample': payload['meta']}, ensure_ascii=False)}"
+                "Bạn là cố vấn chiến lược thị trường tỉnh Hưng Yên. CHỈ dùng đúng số liệu JSON sau, tuyệt đối không bịa số. "
+                "Viết tiếng Việt tự nhiên, súc tích, không máy móc. Mỗi detail TỐI ĐA 1 câu ngắn (<= 24 từ). "
+                'Trả về DUY NHẤT JSON: {"headline":"...","pillars":[{"title":"Địa bàn","detail":"..."},{"title":"Nhân lực","detail":"..."},{"title":"Cạnh tranh","detail":"..."}],"risks":["...","..."]}.\n'
+                f"DỮ LIỆU: {json.dumps({'preset': p, 'sector': sec, 'talentFocus': talent_focus, 'top3': recs, 'macro2026': MACRO_2026, 'sample': payload['meta']}, ensure_ascii=False)}"
             )
             gem = self._try_gemini_json(prompt)
             if gem and isinstance(gem.get("pillars"), list) and len(gem["pillars"]) >= 2:
@@ -827,23 +832,29 @@ class MarketAdvisor:
                 if isinstance(m, dict)
             ]
             prompt = (
-                "Bạn là trợ lý AI nghiên cứu thị trường tỉnh Hưng Yên. CHỈ trả lời trong domain Hưng Yên dựa trên dữ liệu JSON sau, "
-                "không bịa số liệu, tối đa 3 câu súc tích bằng tiếng Việt. "
-                'Trả về DUY NHẤT JSON: {"reply": "..."}.\n'
+                "Bạn là trợ lý phân tích thị trường tỉnh Hưng Yên. "
+                "Nếu câu hỏi KHÔNG liên quan tới Hưng Yên, kinh doanh, doanh nghiệp, dân số, tiện ích, trường học hoặc mặt bằng thì trả về "
+                '{"inDomain": false, "reply": "Mình chỉ hỗ trợ câu hỏi về nghiên cứu thị trường tỉnh Hưng Yên (104 xã/phường, 1.901 DN, 3.457 PoI, 294 trường học)."}. '
+                "Nếu liên quan, trả lời trực tiếp câu hỏi bằng tiếng Việt tự nhiên trong 2-3 câu ngắn gọn, CHỈ dùng đúng số liệu JSON bên dưới, không lặp lại mẫu câu máy móc. "
+                'Trả về DUY NHẤT JSON: {"inDomain": true, "reply": "..."}.\n'
                 f"HỎI: {message}\nLỊCH SỬ: {json.dumps(recent, ensure_ascii=False)}\n"
-                f"DỮ LIỆU NỀN: {json.dumps({'answerSeed': reply, 'recommendations': recs, 'macro2026': MACRO_2026}, ensure_ascii=False)}"
+                f"DỮ LIỆU: {json.dumps({'sector': target_sector, 'recommendations': recs, 'macro2026': MACRO_2026, 'sample': {'companies': self.sample_companies, 'multiSector': self.multi_sector_count, 'schools': self.total_schools, 'higherEd': self.total_higher_ed}}, ensure_ascii=False)}"
             )
             gem = self._try_gemini_json(prompt)
             if gem and isinstance(gem.get("reply"), str) and gem["reply"].strip():
-                reply = gem["reply"].strip()
+                in_dom = bool(gem.get("inDomain", True))
                 return {
                     "mode": "gemini_grounded",
                     "model": model_label,
-                    "inDomain": True,
-                    "reply": reply,
-                    "recommendations": recs,
-                    "actions": actions,
-                    "suggestions": [],
+                    "inDomain": in_dom,
+                    "reply": gem["reply"].strip(),
+                    "recommendations": recs if in_dom else [],
+                    "actions": actions if in_dom else [],
+                    "suggestions": [] if in_dom else [
+                        "Phường Phố Hiến có gì nổi bật?",
+                        "Đâu có nhiều trường ĐH/CĐ nhất?",
+                        "So sánh Phố Hiến và Trần Lãm",
+                    ],
                     "meta": {
                         "sampleCompanies": self.sample_companies,
                         "totalSchools": self.total_schools,

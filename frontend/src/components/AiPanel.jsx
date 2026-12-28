@@ -4,9 +4,9 @@ import Icon from './Icon.jsx'
 const fmt = (n) => new Intl.NumberFormat('vi-VN').format(n)
 
 const STRATEGY_PRESETS = [
-  ['retail', 'Bán lẻ & F&B'],
-  ['industrial', 'Sản xuất & KCN'],
-  ['service', 'Dịch vụ & YT/GD'],
+  ['retail', 'Bán lẻ'],
+  ['industrial', 'Sản xuất'],
+  ['service', 'Dịch vụ'],
 ]
 
 const CHAT_STARTERS = [
@@ -14,6 +14,15 @@ const CHAT_STARTERS = [
   'Đâu có nhiều trường ĐH/CĐ nhất?',
   'So sánh Phố Hiến và Trần Lãm',
 ]
+
+function shortModelLabel(data) {
+  if (!data) return 'Đang kiểm tra…'
+  if (data.mode === 'gemini_grounded') {
+    const m = String(data.model || '').match(/\(([^)]+)\)/)
+    return m ? `Gemini · ${m[1]}` : 'Gemini'
+  }
+  return 'Local'
+}
 
 export default function AiPanel({
   apiBase,
@@ -38,7 +47,7 @@ export default function AiPanel({
   const [messages, setMessages] = useState([
     {
       role: 'bot',
-      text: 'Chào bạn! Hỏi đáp trực tiếp về 104 xã/phường, 1.901 DN đa ngành, PoI và trường học tại Hưng Yên.',
+      text: 'Hỏi về 104 xã/phường, 1.901 doanh nghiệp, tiện ích PoI hoặc trường học tại Hưng Yên.',
       inDomain: true,
     },
   ])
@@ -78,7 +87,7 @@ export default function AiPanel({
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setStrategyData(await res.json())
     } catch {
-      setStratError('Không gọi được /api/ai/strategy. Kiểm tra backend đang chạy.')
+      setStratError('Không kết nối được backend AI.')
     } finally {
       setStratLoading(false)
     }
@@ -121,16 +130,14 @@ export default function AiPanel({
           role: 'bot',
           text: data.reply,
           inDomain: data.inDomain,
-          model: data.model,
           recommendations: data.recommendations || [],
-          actions: data.actions || [],
           suggestions: data.suggestions || [],
         },
       ])
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'bot', text: 'Lỗi kết nối /api/ai/chat. Kiểm tra backend đang chạy.', inDomain: true },
+        { role: 'bot', text: 'Không kết nối được /api/ai/chat.', inDomain: true },
       ])
     } finally {
       setChatLoading(false)
@@ -138,26 +145,20 @@ export default function AiPanel({
   }
 
   const strategyCard = (
-    <section className="ai-pane strategy-pane" aria-label="AI Chiến lược">
+    <section className="ai-pane" aria-label="AI Chiến lược">
       <div className="ai-pane-head">
-        <div className="ai-pane-title">
-          <span className="ai-ico strategy"><Icon name="strategy" /></span>
-          <div>
-            <h3>AI Chiến lược</h3>
-            <small>{strategyData?.model || 'Rule-based Market Engine'}</small>
-          </div>
-        </div>
-        {strategyData?.meta && (
-          <span className="count-pill">{fmt(strategyData.meta.sampleCompanies)} DN</span>
-        )}
+        <h3>Chiến lược</h3>
+        <span className={`model-badge ${strategyData?.mode === 'gemini_grounded' ? 'gemini' : ''}`}>
+          {shortModelLabel(strategyData)}
+        </span>
       </div>
 
-      <div className="pill-row cols-3" role="group" aria-label="Kịch bản chiến lược">
+      <div className="seg-3" role="group" aria-label="Kịch bản chiến lược">
         {STRATEGY_PRESETS.map(([id, label]) => (
           <button
             key={id}
             type="button"
-            className={`pill sm ${preset === id ? 'active' : ''}`}
+            className={preset === id ? 'active' : ''}
             onClick={() => {
               setPreset(id)
               runStrategy(id)
@@ -168,7 +169,7 @@ export default function AiPanel({
         ))}
       </div>
 
-      <div className="strategy-controls">
+      <div className="strategy-row">
         <select
           id="ai-strategy-sector"
           name="ai-strategy-sector"
@@ -182,81 +183,101 @@ export default function AiPanel({
           ))}
         </select>
 
-        <button
-          type="button"
-          className={`talent-toggle ${talentFocus ? 'active' : ''}`}
-          aria-pressed={talentFocus}
-          onClick={() => setTalentFocus((v) => !v)}
-        >
-          {talentFocus ? '✓ ' : ''}Ưu tiên ĐH/CĐ
-        </button>
+        <label className="inline-check">
+          <input
+            id="ai-talent-check"
+            name="ai-talent-check"
+            type="checkbox"
+            checked={talentFocus}
+            onChange={(e) => setTalentFocus(e.target.checked)}
+          />
+          <span>Ưu tiên ĐH/CĐ</span>
+        </label>
 
         <button
           type="button"
-          className="btn-primary-sm"
+          className="btn-primary-calm"
           disabled={stratLoading}
           onClick={() => runStrategy(preset)}
         >
-          <Icon name="sparkle" />
-          {stratLoading ? 'Đang tạo…' : 'Tạo'}
+          {stratLoading ? 'Đang tạo…' : 'Phân tích'}
         </button>
       </div>
 
       {stratError && <p className="status-msg" role="alert">{stratError}</p>}
 
       {strategyData && (
-        <div className="strategy-body">
-          <div className="strategy-headline">{strategyData.headline}</div>
-
-          <div className="pillar-grid">
-            {(strategyData.pillars ?? []).map((p, idx) => (
-              <div className="pillar-card" key={idx}>
-                <strong>{p.title}</strong>
-                <p>{p.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="ai-recs">
-            {(strategyData.recommendations ?? []).map((r, i) => (
-              <button
-                key={r.ward_code}
-                type="button"
-                className="ai-rec"
-                onClick={() => onSelectWard(r.ward_code)}
-              >
-                <div className="rank-top">
-                  <strong>#{i + 1} {r.name}</strong>
-                  <span className="score-pill">{r.score}</span>
-                </div>
-                <small>{r.reason}</small>
-              </button>
-            ))}
-          </div>
-
-          {strategyData.actions?.length > 0 && (
-            <div className="ai-actions">
-              {strategyData.actions.map((act) => (
+        <div className="strategy-clean">
+          <div className="clean-section">
+            <span className="section-label">Top 3 địa bàn đề xuất</span>
+            <div className="rank-clean-list">
+              {(strategyData.recommendations ?? []).map((r, i) => (
                 <button
-                  key={act.type + act.label}
+                  key={r.ward_code}
                   type="button"
-                  className="pill xs active-soft"
-                  onClick={() => onExecuteAiAction?.(act)}
+                  className="rank-row-clean"
+                  onClick={() => onSelectWard(r.ward_code)}
                 >
-                  {act.label}
+                  <span className="rank-idx">{i + 1}</span>
+                  <div className="rank-row-body">
+                    <strong>{r.name}</strong>
+                    <small>{r.reason}</small>
+                  </div>
+                  <span className="score-calm">{r.score}</span>
                 </button>
               ))}
             </div>
-          )}
+          </div>
 
-          {strategyData.risks?.length > 0 && (
-            <details className="table-toggle">
-              <summary>Lưu ý & rủi ro</summary>
-              <ul className="doc-list note">
-                {strategyData.risks.map((t, i) => <li key={i}>{t}</li>)}
-              </ul>
-            </details>
-          )}
+          <div className="clean-section">
+            <span className="section-label">Định hướng ngắn</span>
+            <ul className="strategy-list">
+              {(strategyData.pillars ?? []).map((p, idx) => (
+                <li key={idx}>
+                  <strong>{p.title.replace(/^\d+\.\s*/, '')}:</strong> {p.detail}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="clean-actions">
+            <button
+              type="button"
+              className="btn-soft"
+              onClick={() => onExecuteAiAction?.({ type: 'color_opportunity', preset })}
+            >
+              Tô bản đồ
+            </button>
+            {(strategyData.recommendations?.length ?? 0) >= 2 && (
+              <button
+                type="button"
+                className="btn-soft"
+                onClick={() =>
+                  onExecuteAiAction?.({
+                    type: 'compare_wards',
+                    ward_codes: strategyData.recommendations.map((r) => r.ward_code),
+                  })
+                }
+              >
+                So sánh Top {strategyData.recommendations.length}
+              </button>
+            )}
+            {strategyData.targetSector && (
+              <button
+                type="button"
+                className="btn-soft"
+                onClick={() =>
+                  onExecuteAiAction?.({ type: 'filter_sector', sector: strategyData.targetSector })
+                }
+              >
+                Lọc {strategyData.targetSector}
+              </button>
+            )}
+          </div>
+
+          <p className="macro-footnote">
+            Mẫu {fmt(strategyData.meta?.sampleCompanies ?? 0)} / {fmt(strategyData.meta?.macroTotalEnterprises ?? 17650)} DN toàn tỉnh (TĐTKT 2026) · Tọa độ mở rộng ở mức nội vùng xã.
+          </p>
         </div>
       )}
     </section>
@@ -265,74 +286,59 @@ export default function AiPanel({
   const chatCard = (
     <section className="ai-pane chat-pane" aria-label="Hỏi đáp AI Hưng Yên">
       <div className="ai-pane-head">
-        <div className="ai-pane-title">
-          <span className="ai-ico chat"><Icon name="chat" /></span>
-          <div>
-            <h3>Hỏi đáp AI</h3>
-            <small>Chỉ trả lời dữ liệu Hưng Yên</small>
-          </div>
+        <div>
+          <h3>Hỏi đáp</h3>
+          <small>Phạm vi: dữ liệu tỉnh Hưng Yên</small>
         </div>
         <button
           type="button"
-          className="pill xs"
+          className="link-btn"
           onClick={() =>
             setMessages([
               {
                 role: 'bot',
-                text: 'Đã làm mới hội thoại. Bạn muốn hỏi về xã/phường, ngành DN hay nguồn nhân lực nào tại Hưng Yên?',
+                text: 'Đã làm mới. Bạn muốn hỏi về xã/phường, ngành DN hay nguồn nhân lực nào?',
                 inDomain: true,
               },
             ])
           }
         >
-          Mới
+          Làm mới
         </button>
       </div>
 
-      <div className="pill-row starter-row">
-        {CHAT_STARTERS.map((q) => (
-          <button key={q} type="button" className="pill xs" onClick={() => sendChat(q)}>
-            {q}
-          </button>
-        ))}
-      </div>
+      {messages.length <= 1 && (
+        <div className="starter-links">
+          {CHAT_STARTERS.map((q) => (
+            <button key={q} type="button" className="starter-btn" onClick={() => sendChat(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="chat-thread" role="log" aria-live="polite">
         {messages.map((m, i) => (
           <div key={i} className={`chat-bubble ${m.role} ${m.inDomain === false ? 'off-domain' : ''}`}>
             <p>{m.text}</p>
             {m.recommendations?.length > 0 && (
-              <div className="chat-recs">
+              <div className="chat-ward-links">
                 {m.recommendations.map((r) => (
                   <button
                     key={r.ward_code}
                     type="button"
-                    className="pill xs active-soft"
+                    className="inline-ward-link"
                     onClick={() => onSelectWard(r.ward_code)}
                   >
-                    {r.name} ({r.score})
-                  </button>
-                ))}
-              </div>
-            )}
-            {m.actions?.length > 0 && (
-              <div className="chat-recs">
-                {m.actions.map((act) => (
-                  <button
-                    key={act.type + act.label}
-                    type="button"
-                    className="pill xs"
-                    onClick={() => onExecuteAiAction?.(act)}
-                  >
-                    {act.label}
+                    ↗ {r.name}
                   </button>
                 ))}
               </div>
             )}
             {m.suggestions?.length > 0 && (
-              <div className="chat-recs">
+              <div className="chat-ward-links">
                 {m.suggestions.map((s) => (
-                  <button key={s} type="button" className="pill xs" onClick={() => sendChat(s)}>
+                  <button key={s} type="button" className="inline-ward-link" onClick={() => sendChat(s)}>
                     {s}
                   </button>
                 ))}
@@ -341,7 +347,7 @@ export default function AiPanel({
           </div>
         ))}
         {chatLoading && (
-          <div className="chat-bubble bot typing"><p>Đang phân tích dữ liệu Hưng Yên…</p></div>
+          <div className="chat-bubble bot typing"><p>Đang trả lời…</p></div>
         )}
         <div ref={chatEndRef} />
       </div>
@@ -357,7 +363,7 @@ export default function AiPanel({
           id="ai-chat-input"
           name="ai-chat"
           type="text"
-          placeholder="Hỏi về xã, DN, trường học, so sánh…"
+          placeholder="Hỏi về xã, ngành, nhân lực Hưng Yên…"
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />
@@ -383,7 +389,7 @@ export default function AiPanel({
             className={aiSubTab === 'strategy' ? 'active' : ''}
             onClick={() => setAiSubTab('strategy')}
           >
-            <Icon name="strategy" />Chiến lược
+            Chiến lược
           </button>
           <button
             type="button"
@@ -392,7 +398,7 @@ export default function AiPanel({
             className={aiSubTab === 'chat' ? 'active' : ''}
             onClick={() => setAiSubTab('chat')}
           >
-            <Icon name="chat" />Hỏi đáp
+            Hỏi đáp
           </button>
         </div>
         {onToggleExpanded && (
@@ -400,9 +406,9 @@ export default function AiPanel({
             type="button"
             className="expand-hint-btn"
             onClick={onToggleExpanded}
-            title="Phóng to thành 2 cột Chiến lược & Hỏi đáp"
+            title="Phóng to thành 2 cột"
           >
-            <Icon name="expand" />2 cột
+            <Icon name="expand" />
           </button>
         )}
       </div>

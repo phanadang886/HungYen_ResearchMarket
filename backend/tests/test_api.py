@@ -225,6 +225,10 @@ class BackendApiTestCase(unittest.TestCase):
             self.assertFalse(chat_off.json()["inDomain"])
             self.assertGreaterEqual(len(chat_off.json()["suggestions"]), 1)
 
+            chat_off2 = client.post("/api/ai/chat", json={"message": "hoàng sa trường sa của ai"})
+            self.assertEqual(chat_off2.status_code, 200)
+            self.assertFalse(chat_off2.json()["inDomain"])
+
             bad = client.post("/api/ai/chat", json={"message": "   "})
             self.assertEqual(bad.status_code, 400)
 
