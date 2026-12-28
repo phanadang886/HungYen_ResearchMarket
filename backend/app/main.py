@@ -73,6 +73,19 @@ class AdviceRequest(BaseModel):
     context: dict | None = None
 
 
+class StrategyRequest(BaseModel):
+    preset: str = "retail"
+    targetSector: str | None = None
+    talentFocus: bool = False
+    context: dict | None = None
+
+
+class ChatRequest(BaseModel):
+    message: str
+    history: list[dict] | None = None
+    context: dict | None = None
+
+
 def create_app(data_dir: Path | None = None) -> FastAPI:
     resolved_dir = data_dir if data_dir is not None else resolve_data_dir()
     resolved_dir.mkdir(parents=True, exist_ok=True)
@@ -127,6 +140,19 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if len(question) > 500:
             raise HTTPException(status_code=400, detail="Câu hỏi quá dài (tối đa 500 ký tự).")
         return advisor.advise(question, req.context)
+
+    @application.post("/api/ai/strategy")
+    def ai_strategy(req: StrategyRequest) -> dict:
+        return advisor.strategy(req.preset, req.targetSector, req.talentFocus, req.context)
+
+    @application.post("/api/ai/chat")
+    def ai_chat(req: ChatRequest) -> dict:
+        message = (req.message or "").strip()
+        if not message:
+            raise HTTPException(status_code=400, detail="Vui lòng nhập nội dung câu hỏi.")
+        if len(message) > 600:
+            raise HTTPException(status_code=400, detail="Câu hỏi quá dài (tối đa 600 ký tự).")
+        return advisor.chat(message, req.history, req.context)
 
     application.mount(
         "/data",

@@ -15,6 +15,8 @@ const boundaries = preview === 'boundaries' || preview === 'm1'
 const previewLabel = preview === 'm1' ? 'Demo M1 · Dân số' : 'Xem trước · Địa giới'
 const base = samples ? '' : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 
+const DEFAULT_OFF_LAYERS = new Set(['pois', 'companies'])
+
 const SEARCH_TYPES = [
   ['all', 'Tất cả'],
   ['wards', 'Xã'],
@@ -51,7 +53,11 @@ export function useLayers() {
         if (signal.aborted) return
         const layers = boundaries ? catalog.layers.filter((l) => ['province', 'wards'].includes(l.id)) : catalog.layers
         setManifest({ ...catalog, layers })
-        setVisibleIds((current) => current ?? new Set(layers.map((layer) => layer.id)))
+        setVisibleIds(
+          (current) =>
+            current ??
+            new Set(layers.map((layer) => layer.id).filter((id) => !DEFAULT_OFF_LAYERS.has(id)))
+        )
         await Promise.all(layers.map(async ({ id, url, name }) => {
           try {
             const data = await fetchJson(url, signal)
@@ -106,7 +112,7 @@ export default function App() {
   const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
   const [filter, setFilter] = useState({})
   const [collapsed, setCollapsed] = useState(false)
-  const [wide, setWide] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [query, setQuery] = useState('')
   const [searchType, setSearchType] = useState('all')
   const [searchIdx, setSearchIdx] = useState(0)
@@ -144,6 +150,7 @@ export default function App() {
   function selectResult(item) {
     setQuery('')
     setSearchIdx(0)
+    setExpanded(false)
     ensureLayerVisible(item.type)
     setSelectedFeature({ type: item.type, feature: item.feature })
     setTarget({ type: item.type, feature: item.feature, ts: Date.now() })
@@ -152,6 +159,7 @@ export default function App() {
   function handleSelectWard(wardCode) {
     const f = geoData.wards?.features?.find((feat) => String(feat.properties?.ward_code) === String(wardCode))
     if (!f) return
+    setExpanded(false)
     ensureLayerVisible('wards')
     setSelectedFeature({ type: 'wards', feature: f })
     setTarget({ type: 'wards', feature: f, ts: Date.now() })
@@ -168,10 +176,19 @@ export default function App() {
 
   function handleStartRadiusAt(center) {
     setPickMode(false)
+    setExpanded(false)
     setRadiusCenter(center)
     setActiveTab('decision')
     setDecisionSubTab('radius')
     setCollapsed(false)
+  }
+
+  function handleTogglePickMode() {
+    setPickMode((v) => {
+      const next = !v
+      if (next) setExpanded(false)
+      return next
+    })
   }
 
   function handlePickPoint(center) {
@@ -201,6 +218,7 @@ export default function App() {
       if (action.preset) setOpportunityPreset(action.preset)
       ensureLayerVisible('wards')
       setMetric('opportunity')
+      setExpanded(false)
     } else if (action.type === 'compare_wards' && Array.isArray(action.ward_codes)) {
       setCompareWardCodes(action.ward_codes.map(String).slice(0, 3))
       setActiveTab('decision')
@@ -208,10 +226,13 @@ export default function App() {
     } else if (action.type === 'filter_sector' && action.sector) {
       ensureLayerVisible('companies')
       setFilter((prev) => ({ ...prev, companies: action.sector }))
+      setExpanded(false)
     } else if (action.type === 'fly_ward' && action.ward_code) {
       handleSelectWard(action.ward_code)
     }
   }
+
+  const mainClass = [collapsed && !expanded ? 'collapsed' : '', expanded ? 'expanded' : ''].filter(Boolean).join(' ')
 
   return (
     <div className="app">
@@ -297,11 +318,14 @@ export default function App() {
         </button>
       </header>
 
-      <main className={`${collapsed ? 'collapsed' : ''} ${wide ? 'wide' : ''}`.trim()}>
+      <main className={mainClass}>
         <SidePanel
-          collapsed={collapsed}
-          wide={wide}
-          onToggleWide={() => setWide((v) => !v)}
+          collapsed={collapsed && !expanded}
+          expanded={expanded}
+          onToggleExpanded={() => {
+            setCollapsed(false)
+            setExpanded((v) => !v)
+          }}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           decisionSubTab={decisionSubTab}
@@ -325,7 +349,7 @@ export default function App() {
           onToggleCompareWard={handleToggleCompareWard}
           onSelectWard={handleSelectWard}
           pickMode={pickMode}
-          setPickMode={setPickMode}
+          onTogglePickMode={handleTogglePickMode}
           radiusKm={radiusKm}
           setRadiusKm={setRadiusKm}
           radiusAnalysis={radiusAnalysis}
@@ -336,7 +360,7 @@ export default function App() {
           selectedFeature={selectedFeature}
           onExecuteAiAction={handleExecuteAiAction}
         />
-        <div className="map-wrap">
+        <div className="map-wrap" hidden={expanded}>
           <button
             type="button"
             className="collapse"
