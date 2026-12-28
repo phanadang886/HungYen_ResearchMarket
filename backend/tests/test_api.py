@@ -220,6 +220,17 @@ class BackendApiTestCase(unittest.TestCase):
             self.assertTrue(chat_ok.json()["inDomain"])
             self.assertIn("Phường A", chat_ok.json()["reply"])
 
+            chat_edu = client.post("/api/ai/chat", json={"message": "Đâu có nhiều trường ĐH/CĐ nhất?"})
+            self.assertEqual(chat_edu.status_code, 200)
+            self.assertTrue(chat_edu.json()["inDomain"])
+            self.assertEqual(chat_edu.json()["recommendations"][0]["higherEdCount"], 1)
+
+            chat_cmp = client.post("/api/ai/chat", json={"message": "So sánh Phường A và Xã B"})
+            self.assertEqual(chat_cmp.status_code, 200)
+            self.assertTrue(chat_cmp.json()["inDomain"])
+            self.assertIn("Phường A", chat_cmp.json()["reply"])
+            self.assertIn("Xã B", chat_cmp.json()["reply"])
+
             chat_off = client.post("/api/ai/chat", json={"message": "Cách nấu phở bò ngon nhất?"})
             self.assertEqual(chat_off.status_code, 200)
             self.assertFalse(chat_off.json()["inDomain"])
