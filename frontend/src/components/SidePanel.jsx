@@ -2,7 +2,6 @@ import { useState } from 'react'
 import Icon from './Icon.jsx'
 import DecisionPanel from './DecisionPanel.jsx'
 import AiPanel from './AiPanel.jsx'
-import DocsPanel from './DocsPanel.jsx'
 import { SummaryKpis, TopPopulationChart, CompanySectorChart, PoiCategoryChart } from './Charts.jsx'
 import { POI_LABELS } from '../map/layers.js'
 
@@ -11,7 +10,6 @@ const TABS = [
   ['decision', 'compass', 'Khám phá'],
   ['ai', 'sparkle', 'AI'],
   ['stats', 'stats', 'Thống kê'],
-  ['docs', 'docs', 'Docs'],
 ]
 
 const METRIC_OPTIONS = [
@@ -70,7 +68,7 @@ export default function SidePanel({
     <aside aria-label="Bảng điều khiển Market Research" hidden={collapsed}>
       <div className="panel-inner">
         <div className="panel-top">
-          <nav className="tab-nav cols-5" role="tablist" aria-label="Chức năng chính">
+          <nav className="tab-nav cols-4" role="tablist" aria-label="Chức năng chính">
             {TABS.map(([id, icon, label]) => (
               <button
                 key={id}
@@ -326,9 +324,6 @@ export default function SidePanel({
             )}
           </div>
         )}
-
-        {/* TAB 5: DOCS */}
-        {activeTab === 'docs' && <DocsPanel manifest={manifest} expanded={expanded} />}
       </div>
     </aside>
   )

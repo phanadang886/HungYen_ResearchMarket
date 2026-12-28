@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import MapView from './components/MapView.jsx'
 import Icon from './components/Icon.jsx'
+import BrandLogo from './components/BrandLogo.jsx'
+import LandingPage from './components/LandingPage.jsx'
+import DocsPanel from './components/DocsPanel.jsx'
 import SidePanel from './components/SidePanel.jsx'
 import {
   searchFeatures,
@@ -102,11 +105,19 @@ export function useLayers() {
   }
 }
 
+function resolveInitialView() {
+  if (boundaries) return 'map'
+  const v = new URLSearchParams(window.location.search).get('view')
+  if (v === 'map' || v === 'docs') return v
+  return 'home'
+}
+
 export default function App() {
   const {
     manifest, geoData, visibleIds, toggleLayer, ensureLayerVisible, loading, errors, retry,
   } = useLayers()
 
+  const [view, setView] = useState(resolveInitialView)
   const [activeTab, setActiveTab] = useState('map')
   const [decisionSubTab, setDecisionSubTab] = useState('rank')
   const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
@@ -232,170 +243,239 @@ export default function App() {
     }
   }
 
+  useEffect(() => {
+    const onPopState = () => {
+      setView(resolveInitialView())
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  function navigateView(nextView, targetTab) {
+    setView(nextView)
+    if (targetTab) {
+      setActiveTab(targetTab)
+      setCollapsed(false)
+      setExpanded(false)
+    }
+    if (nextView === 'home' || nextView === 'docs') {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    const url = new URL(window.location.href)
+    if (nextView === 'home') url.searchParams.delete('view')
+    else url.searchParams.set('view', nextView)
+    window.history.pushState({ view: nextView }, '', url.pathname + url.search + url.hash)
+  }
+
   const mainClass = [collapsed && !expanded ? 'collapsed' : '', expanded ? 'expanded' : ''].filter(Boolean).join(' ')
 
   return (
-    <div className="app">
-      <header>
-        <div className="brand">
-          <span><Icon name="province" /></span>
-          <div><h1>Hưng Yên</h1><small>MARKET RESEARCH</small></div>
-        </div>
-
-        <div className="search">
-          <Icon name="search" />
-          <input
-            id="map-search-input"
-            name="map-search"
-            type="search"
-            aria-label="Tìm trên bản đồ"
-            placeholder="Tìm xã, công ty, PoI, đường…"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setSearchIdx(0)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                setQuery('')
-                setSearchIdx(0)
-              } else if (event.key === 'ArrowDown' && searchResults.length) {
-                event.preventDefault()
-                setSearchIdx((i) => (i + 1) % searchResults.length)
-              } else if (event.key === 'ArrowUp' && searchResults.length) {
-                event.preventDefault()
-                setSearchIdx((i) => (i - 1 + searchResults.length) % searchResults.length)
-              } else if (event.key === 'Enter' && searchResults.length) {
-                event.preventDefault()
-                selectResult(searchResults[Math.min(searchIdx, searchResults.length - 1)])
-              }
-            }}
-          />
-          {query.trim() && (
-            <div className="results" role="listbox" aria-label="Kết quả tìm kiếm">
-              <div className="search-pills">
-                {SEARCH_TYPES.map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`pill sm ${searchType === id ? 'active' : ''}`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => { setSearchType(id); setSearchIdx(0) }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {searchResults.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  aria-selected={index === searchIdx}
-                  className={`result-item ${index === searchIdx ? 'active' : ''}`}
-                  onMouseEnter={() => setSearchIdx(index)}
-                  onClick={() => selectResult(item)}
-                >
-                  <strong>{item.name}</strong>
-                  <small>{item.subtitle}</small>
-                </button>
-              ))}
-              {!searchResults.length && <p className="empty-result">Không có kết quả phù hợp</p>}
-            </div>
-          )}
-        </div>
-
-        <span className="dataset">{boundaries ? previewLabel : samples ? 'Hưng Yên · Demo' : manifest?.province?.name}</span>
-        <button
-          type="button"
-          className="help"
-          onClick={() => {
-            setActiveTab('docs')
-            setCollapsed(false)
-          }}
-        >
-          <Icon name="docs" /> Docs
-        </button>
-      </header>
-
-      <main className={mainClass}>
-        <SidePanel
-          collapsed={collapsed && !expanded}
-          expanded={expanded}
-          onToggleExpanded={() => {
-            setCollapsed(false)
-            setExpanded((v) => !v)
-          }}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          decisionSubTab={decisionSubTab}
-          setDecisionSubTab={setDecisionSubTab}
-          samples={samples}
-          manifest={manifest}
-          geoData={geoData}
-          loading={loading}
-          errors={errors}
-          retry={retry}
-          visibleIds={visibleIds}
-          toggleLayer={toggleLayer}
-          metric={metric}
-          setMetric={setMetric}
-          filter={filter}
-          setFilter={setFilter}
-          opportunityPreset={opportunityPreset}
-          setOpportunityPreset={setOpportunityPreset}
-          opportunityData={opportunityData}
-          compareWardCodes={compareWardCodes}
-          onToggleCompareWard={handleToggleCompareWard}
-          onSelectWard={handleSelectWard}
-          pickMode={pickMode}
-          onTogglePickMode={handleTogglePickMode}
-          radiusKm={radiusKm}
-          setRadiusKm={setRadiusKm}
-          radiusAnalysis={radiusAnalysis}
-          onClearRadius={() => setRadiusCenter(null)}
-          onSelectSectorChart={handleSelectSectorChart}
-          onSelectCategoryChart={handleSelectCategoryChart}
-          apiBase={base}
-          selectedFeature={selectedFeature}
-          onExecuteAiAction={handleExecuteAiAction}
-        />
-        <div className="map-wrap" hidden={expanded}>
+    <div className={`app ${view === 'map' ? 'view-map' : 'view-editorial'}`}>
+      <header className="site-header">
+        <div className="header-left">
           <button
             type="button"
-            className="collapse"
-            aria-label={collapsed ? 'Mở bảng điều khiển' : 'Thu gọn bảng điều khiển'}
-            onClick={() => setCollapsed(!collapsed)}
+            className="brand-home"
+            aria-label="Về trang chủ Hưng Yên như thế mới là Hưng Yên"
+            aria-current={view === 'home' ? 'page' : undefined}
+            onClick={() => navigateView('home')}
           >
-            {collapsed ? '›' : '‹'}
+            <BrandLogo size={34} />
+            <div className="brand-text">
+              <span className="brand-title">Hưng Yên như thế mới là Hưng Yên</span>
+              <small>MARKET RESEARCH</small>
+            </div>
           </button>
-          <MapView
-            layers={layers}
-            geoData={geoData}
-            visibleIds={visibleIds}
-            metric={metric}
-            filter={filter}
-            opportunityScores={opportunityData.byCode}
-            target={target}
-            selectedFeature={selectedFeature}
-            radiusAnalysis={radiusAnalysis}
-            pickMode={pickMode}
-            onCancelPick={() => setPickMode(false)}
-            onPickPoint={handlePickPoint}
-            onSelectFeature={setSelectedFeature}
-            onStartRadiusAt={handleStartRadiusAt}
-            onToggleCompareWard={handleToggleCompareWard}
-            compareWardCodes={compareWardCodes}
-            activePoiFilter={filter.pois || ''}
-            onQuickFilterPoi={handleSelectCategoryChart}
-            boundaries={boundaries}
-            onResetTarget={() => {
-              setTarget(null)
-              setSelectedFeature(null)
-            }}
-          />
+
+          <button
+            type="button"
+            className={`nav-docs-btn ${view === 'docs' ? 'active' : ''}`}
+            aria-current={view === 'docs' ? 'page' : undefined}
+            onClick={() => navigateView('docs')}
+          >
+            <Icon name="docs" />
+            <span>Docs</span>
+          </button>
         </div>
-      </main>
+
+        {view === 'map' && (
+          <div className="search">
+            <Icon name="search" />
+            <input
+              id="map-search-input"
+              name="map-search"
+              type="search"
+              aria-label="Tìm trên bản đồ"
+              placeholder="Tìm xã, công ty, PoI, đường…"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setSearchIdx(0)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setQuery('')
+                  setSearchIdx(0)
+                } else if (event.key === 'ArrowDown' && searchResults.length) {
+                  event.preventDefault()
+                  setSearchIdx((i) => (i + 1) % searchResults.length)
+                } else if (event.key === 'ArrowUp' && searchResults.length) {
+                  event.preventDefault()
+                  setSearchIdx((i) => (i - 1 + searchResults.length) % searchResults.length)
+                } else if (event.key === 'Enter' && searchResults.length) {
+                  event.preventDefault()
+                  selectResult(searchResults[Math.min(searchIdx, searchResults.length - 1)])
+                }
+              }}
+            />
+            {query.trim() && (
+              <div className="results" role="listbox" aria-label="Kết quả tìm kiếm">
+                <div className="search-pills">
+                  {SEARCH_TYPES.map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`pill sm ${searchType === id ? 'active' : ''}`}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => { setSearchType(id); setSearchIdx(0) }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {searchResults.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="option"
+                    aria-selected={index === searchIdx}
+                    className={`result-item ${index === searchIdx ? 'active' : ''}`}
+                    onMouseEnter={() => setSearchIdx(index)}
+                    onClick={() => selectResult(item)}
+                  >
+                    <strong>{item.name}</strong>
+                    <small>{item.subtitle}</small>
+                  </button>
+                ))}
+                {!searchResults.length && <p className="empty-result">Không có kết quả phù hợp</p>}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="header-right">
+          {view !== 'map' ? (
+            <button
+              type="button"
+              className="header-cta-map"
+              onClick={() => navigateView('map')}
+            >
+              <Icon name="map" />
+              <span>Mở bản đồ</span>
+            </button>
+          ) : (
+            <span className="dataset">{boundaries ? previewLabel : samples ? 'Hưng Yên · Demo' : manifest?.province?.name || 'Tỉnh Hưng Yên'}</span>
+          )}
+        </div>
+      </header>
+
+      {view === 'home' && (
+        <LandingPage
+          manifest={manifest}
+          geoData={geoData}
+          onOpenMap={(tab = 'map') => navigateView('map', tab)}
+          onOpenDocs={() => navigateView('docs')}
+        />
+      )}
+
+      {view === 'docs' && (
+        <DocsPanel
+          manifest={manifest}
+          geoData={geoData}
+          onOpenMap={(tab = 'map') => navigateView('map', tab)}
+        />
+      )}
+
+      {view === 'map' && (
+        <main className={mainClass}>
+          <SidePanel
+            collapsed={collapsed && !expanded}
+            expanded={expanded}
+            onToggleExpanded={() => {
+              setCollapsed(false)
+              setExpanded((v) => !v)
+            }}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            decisionSubTab={decisionSubTab}
+            setDecisionSubTab={setDecisionSubTab}
+            samples={samples}
+            manifest={manifest}
+            geoData={geoData}
+            loading={loading}
+            errors={errors}
+            retry={retry}
+            visibleIds={visibleIds}
+            toggleLayer={toggleLayer}
+            metric={metric}
+            setMetric={setMetric}
+            filter={filter}
+            setFilter={setFilter}
+            opportunityPreset={opportunityPreset}
+            setOpportunityPreset={setOpportunityPreset}
+            opportunityData={opportunityData}
+            compareWardCodes={compareWardCodes}
+            onToggleCompareWard={handleToggleCompareWard}
+            onSelectWard={handleSelectWard}
+            pickMode={pickMode}
+            onTogglePickMode={handleTogglePickMode}
+            radiusKm={radiusKm}
+            setRadiusKm={setRadiusKm}
+            radiusAnalysis={radiusAnalysis}
+            onClearRadius={() => setRadiusCenter(null)}
+            onSelectSectorChart={handleSelectSectorChart}
+            onSelectCategoryChart={handleSelectCategoryChart}
+            apiBase={base}
+            selectedFeature={selectedFeature}
+            onExecuteAiAction={handleExecuteAiAction}
+          />
+          <div className="map-wrap" hidden={expanded}>
+            <button
+              type="button"
+              className="collapse"
+              aria-label={collapsed ? 'Mở bảng điều khiển' : 'Thu gọn bảng điều khiển'}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              {collapsed ? '›' : '‹'}
+            </button>
+            <MapView
+              layers={layers}
+              geoData={geoData}
+              visibleIds={visibleIds}
+              metric={metric}
+              filter={filter}
+              opportunityScores={opportunityData.byCode}
+              target={target}
+              selectedFeature={selectedFeature}
+              radiusAnalysis={radiusAnalysis}
+              pickMode={pickMode}
+              onCancelPick={() => setPickMode(false)}
+              onPickPoint={handlePickPoint}
+              onSelectFeature={setSelectedFeature}
+              onStartRadiusAt={handleStartRadiusAt}
+              onToggleCompareWard={handleToggleCompareWard}
+              compareWardCodes={compareWardCodes}
+              activePoiFilter={filter.pois || ''}
+              onQuickFilterPoi={handleSelectCategoryChart}
+              boundaries={boundaries}
+              onResetTarget={() => {
+                setTarget(null)
+                setSelectedFeature(null)
+              }}
+            />
+          </div>
+        </main>
+      )}
     </div>
   )
 }
