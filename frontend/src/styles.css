@@ -666,17 +666,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed }
   font-weight: 600;
 }
 .docs-toc-btn.active > span:first-child { color: var(--accent) }
-.docs-sidebar-cta {
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.docs-sidebar-cta p { font-size: 12px; line-height: 1.5; color: var(--ink-2) }
-
 .docs-content { max-width: 780px; display: flex; flex-direction: column; gap: 18px }
 .docs-hero-head { display: block; padding-bottom: 28px; border-bottom: 1px solid var(--line-strong) }
 .docs-hero-head h1 {
@@ -687,7 +676,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed }
   line-height: 1.12;
 }
 .docs-lead { margin-top: 14px; font-size: 15px; line-height: 1.65; color: var(--ink-2) }
-.docs-head-actions { margin-top: 22px; display: flex; gap: 10px }
 
 .docs-section {
   padding: 28px 0 32px;
@@ -930,10 +918,6 @@ select:hover { border-color: var(--line-strong); background: var(--surface) }
 
 /* Tab 3: AI Calm Minimal Workspace */
 .ai-compact { display: flex; flex-direction: column; gap: 10px }
-.ai-compact-bar { display: flex; align-items: center; gap: 6px }
-.expand-hint-btn { height: 34px; width: 34px; padding: 0; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 0; flex: none }
-.expand-hint-btn:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); background: var(--surface-subtle) }
-.expand-hint-btn svg { width: 15px; height: 15px }
 
 .ai-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; min-height: calc(100dvh - 166px) }
 .ai-pane {
