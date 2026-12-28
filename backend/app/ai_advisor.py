@@ -158,6 +158,7 @@ class MarketAdvisor:
         self.sector_counts: Counter[str] = Counter()
         self.primary_sector_counts: Counter[str] = Counter()
         self.size_tier_counts: Counter[str] = Counter()
+        self.public_scale_companies: list[dict[str, Any]] = []
         self.poi_category_counts: Counter[str] = Counter()
         self._ensure_loaded()
 
@@ -185,6 +186,7 @@ class MarketAdvisor:
         self.sector_counts = Counter()
         self.primary_sector_counts = Counter()
         self.size_tier_counts = Counter()
+        self.public_scale_companies = []
         self.poi_category_counts = Counter()
 
         wards_path = self.data_dir / "wards.geojson"
@@ -238,6 +240,16 @@ class MarketAdvisor:
                 self.primary_sector_counts[secs[0]] += 1
                 size_key = str(p.get("size_tier") or "unclassified").strip() or "unclassified"
                 self.size_tier_counts[size_key] += 1
+                if p.get("public_employees") or p.get("public_revenue_or_capital"):
+                    self.public_scale_companies.append(
+                        {
+                            "name": str(p.get("name") or "").strip(),
+                            "ward_name": str(p.get("ward_name") or "").strip(),
+                            "public_employees": str(p.get("public_employees") or "").strip(),
+                            "public_revenue_or_capital": str(p.get("public_revenue_or_capital") or "").strip(),
+                            "source": str(p.get("public_scale_source") or "").strip(),
+                        }
+                    )
                 for s in secs:
                     self.sector_counts[s] += 1
                 w = self.ward_by_code.get(code)
@@ -732,6 +744,8 @@ class MarketAdvisor:
             "totalHigherEd": self.total_higher_ed,
             "sectorBreakdown": sectors,
             "sizeTierBreakdown": size_tiers,
+            "publicScaleCount": len(self.public_scale_companies),
+            "publicScaleHighlights": self.public_scale_companies[:10],
             "macroAvgWorkersPerEnterprise": avg_workers,
             "companyScaleNote": (
                 "CSDL công khai tại Việt Nam không công bố doanh thu và nhân sự từng DN tư nhân; "
@@ -999,12 +1013,20 @@ class MarketAdvisor:
         elif is_scale_intent:
             st = {x["tier"]: x["count"] for x in province_stats["sizeTierBreakdown"]}
             avg_w = str(province_stats["macroAvgWorkersPerEnterprise"]).replace(".", ",")
+            hi_items = province_stats["publicScaleHighlights"][:4]
+            hi_str = ""
+            if hi_items:
+                hi_str = " Tiêu biểu có số liệu công khai (" + str(province_stats["publicScaleCount"]) + " DN): " + "; ".join(
+                    f"{x['name']} ({', '.join(v for v in (x['public_employees'], x['public_revenue_or_capital']) if v)})"
+                    for x in hi_items
+                ) + "."
             reply = (
                 f"Về quy mô doanh nghiệp: trong {_fmt_int(self.sample_companies)} DN mẫu, có "
                 f"{_fmt_int(st.get('1_large_fdi_or_major_plant', 0))} DN Lớn/FDI & nhà máy trọng điểm, "
                 f"{_fmt_int(st.get('2_medium_industrial_park', 0))} DN Vừa trong KCN, "
                 f"{_fmt_int(st.get('3_sme_outside_ip', 0))} SME ngoài KCN và "
-                f"{_fmt_int(st.get('unclassified', 0))} DN chưa công khai quy mô. "
+                f"{_fmt_int(st.get('unclassified', 0))} DN chưa công khai quy mô."
+                f"{hi_str} "
                 "CSDL đăng ký DN công khai tại Việt Nam không công bố doanh thu và số nhân sự từng DN tư nhân; "
                 f"tham chiếu TĐTKT 2026 toàn tỉnh có {_fmt_int(MACRO_2026['total_workers'])} lao động / {_fmt_int(MACRO_2026['total_enterprises'])} DN (bình quân ~{avg_w} lao động/DN)."
             )

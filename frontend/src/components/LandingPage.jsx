@@ -38,7 +38,7 @@ function getMultiSectorCount(geoData) {
   return n || 719
 }
 
-export default function LandingPage({ manifest, geoData, onOpenMap, onOpenDocs }) {
+export default function LandingPage({ manifest, geoData, onOpenMap, onOpenCulture, onOpenDocs }) {
   const wardsCount = getLayerCount(manifest, geoData, 'wards', 104)
   const roadsCount = getLayerCount(manifest, geoData, 'roads', 85655)
   const poisCount = getLayerCount(manifest, geoData, 'pois', 3457)
@@ -372,6 +372,15 @@ export default function LandingPage({ manifest, geoData, onOpenMap, onOpenDocs }
               </RevealBlock>
             ))}
           </div>
+          {onOpenCulture && (
+            <RevealBlock as="div" delay={240} className="lp-culture-cta">
+              <button type="button" className="lp-btn-outline" onClick={onOpenCulture}>
+                <Icon name="landmark" />
+                <span>Khám phá Văn hóa – Xã hội</span>
+                <Icon name="arrowRight" />
+              </button>
+            </RevealBlock>
+          )}
         </div>
       </section>
 

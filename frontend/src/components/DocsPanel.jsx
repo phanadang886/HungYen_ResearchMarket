@@ -326,10 +326,16 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
             </div>
             <div className="docs-callout subtle">
               <strong>Về quy mô nhân sự &amp; doanh thu doanh nghiệp:</strong> CSDL đăng ký doanh nghiệp công khai tại Việt Nam
-              không công bố doanh thu và số lao động của từng doanh nghiệp tư nhân (chỉ công ty niêm yết hoặc thông cáo báo chí FDI mới công bố).
+              không công bố doanh thu và số lao động của từng doanh nghiệp tư nhân.
               Trên bản đồ, nhóm <strong>240 doanh nghiệp cốt lõi</strong> đã được phân tầng 3 mức quy mô
-              (<strong>89</strong> Lớn/FDI &amp; nhà máy trọng điểm, <strong>78</strong> Vừa trong KCN, <strong>73</strong> SME ngoài KCN);
-              mức bình quân toàn tỉnh theo TĐTKT 2026 là khoảng <strong>29,4 lao động/DN</strong> (519.396 / 17.650).
+              (<strong>89</strong> Lớn/FDI &amp; nhà máy trọng điểm, <strong>78</strong> Vừa trong KCN, <strong>73</strong> SME ngoài KCN),
+              và <strong>14 doanh nghiệp tiêu biểu niêm yết / FDI lớn</strong> (Hòa Phát, Damsan, May Hưng Yên, Molex, Greenworks, Kyocera, Panasonic, Ohsung Vina, Bitexco Nam Long…)
+              đã bổ sung số liệu nhân sự &amp; doanh thu/vốn công khai kèm nguồn; bình quân toàn tỉnh theo TĐTKT 2026 là <strong>29,4 lao động/DN</strong>.
+            </div>
+            <div className="docs-callout subtle">
+              <strong>Tab Văn hóa – Xã hội (PESTEL):</strong> Đặt cạnh nút Docs trên thanh điều hướng, tổng hợp 16 mục về
+              <em> Danh lam thắng cảnh, Lễ hội, Ẩm thực &amp; Đặc sản, Phong tục &amp; Làng nghề</em> kèm hình ảnh, góc nhìn Market Research
+              và nút <strong>Vị trí</strong> để bay thẳng tới điểm đánh dấu trên bản đồ &amp; chạy phân tích bán kính.
             </div>
           </section>
         </article>
