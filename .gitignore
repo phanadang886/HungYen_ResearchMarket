@@ -12,16 +12,33 @@ __pycache__/
 *.egg-info/
 
 # Environment / secrets
+backend/.env
+frontend/.env
+scripts/.env
 .env
+*.env
 .env.local
 .env.*.local
 !.env.example
+!backend/.env.example
+!frontend/.env.example
 
-# Data thô: không commit file nặng
-data/raw/**
+# Local backups
+backups/
+*.bak
+
+# Raw data: ignore datasets, allow selected small files
+data/raw/*
+!data/raw/**/
+data/raw/**/*.*
 !data/raw/README.md
 !data/raw/**/SOURCE.md
 !data/raw/**/.gitkeep
+
+# Selected files to track
+!data/raw/companies/companies.csv
+!data/raw/pois/query_trial_overpass.txt
+!data/raw/roads/query_trial_overpass.txt
 
 # OS / editor
 .DS_Store
@@ -29,3 +46,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+
+# Temporary T012 validation datasets
+data/processed/backup_before_t012/
+data/processed/t012_simplify_validation/
+data/processed/t012_review/*.geojson

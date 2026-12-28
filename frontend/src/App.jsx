@@ -1,81 +1,481 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import MapView from './components/MapView.jsx'
+import Icon from './components/Icon.jsx'
+import BrandLogo from './components/BrandLogo.jsx'
+import LandingPage from './components/LandingPage.jsx'
+import DocsPanel from './components/DocsPanel.jsx'
+import SidePanel from './components/SidePanel.jsx'
+import {
+  searchFeatures,
+  computeWardMetrics,
+  scoreWardOpportunities,
+  analyzeRadius,
+} from './map/analysis.js'
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
+const samples = import.meta.env.MODE === 'samples'
+const preview = new URLSearchParams(window.location.search).get('preview')
+const boundaries = preview === 'boundaries' || preview === 'm1'
+const previewLabel = preview === 'm1' ? 'Demo M1 · Dân số' : 'Xem trước · Địa giới'
+const base = samples ? '' : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 
-export default function App() {
+const DEFAULT_OFF_LAYERS = new Set(['pois', 'companies'])
+
+const SEARCH_TYPES = [
+  ['all', 'Tất cả'],
+  ['wards', 'Xã'],
+  ['companies', 'DN'],
+  ['pois', 'PoI'],
+  ['roads', 'Đường'],
+]
+
+async function fetchJson(path, signal) {
+  const response = await fetch(base + path, { signal })
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return response.json()
+}
+
+export function useLayers() {
+  const [attempt, setAttempt] = useState(0)
   const [manifest, setManifest] = useState(null)
-  const [error, setError] = useState('')
+  const [visibleIds, setVisibleIds] = useState(null)
+  const [geoData, setGeoData] = useState({})
+  const [errors, setErrors] = useState({})
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    let cancelled = false
-    fetch(`${API_BASE_URL}/api/layers`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then((data) => {
-        if (!cancelled) setManifest(data)
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError(`Chưa kết nối được backend tại ${API_BASE_URL}. Hãy chạy backend theo docs/06-van-hanh-va-trien-khai.md.`)
-        }
-      })
-    return () => {
-      cancelled = true
+    const controller = new AbortController()
+    const { signal } = controller
+    async function load() {
+      setLoading(true)
+      setErrors({})
+      setManifest(null)
+      setGeoData({})
+      try {
+        const catalog = await fetchJson('/api/layers', signal)
+        if (!Array.isArray(catalog?.layers)) throw new Error('Danh mục không hợp lệ')
+        if (signal.aborted) return
+        const layers = boundaries ? catalog.layers.filter((l) => ['province', 'wards'].includes(l.id)) : catalog.layers
+        setManifest({ ...catalog, layers })
+        setVisibleIds(
+          (current) =>
+            current ??
+            new Set(layers.map((layer) => layer.id).filter((id) => !DEFAULT_OFF_LAYERS.has(id)))
+        )
+        await Promise.all(layers.map(async ({ id, url, name }) => {
+          try {
+            const data = await fetchJson(url, signal)
+            if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+              throw new Error('GeoJSON không hợp lệ')
+            }
+            if (!signal.aborted) setGeoData((prev) => ({ ...prev, [id]: data }))
+          } catch {
+            if (!signal.aborted) setErrors((prev) => ({ ...prev, [id]: name }))
+          }
+        }))
+      } catch {
+        if (!signal.aborted) setErrors({ manifest: 'danh mục lớp' })
+      } finally {
+        if (!signal.aborted) setLoading(false)
+      }
     }
-  }, [])
+    load()
+    return () => controller.abort()
+  }, [attempt])
+
+  function toggleLayer(id) {
+    setVisibleIds((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function ensureLayerVisible(id) {
+    setVisibleIds((current) => {
+      const next = new Set(current)
+      next.add(id)
+      return next
+    })
+  }
+
+  return {
+    manifest, geoData, visibleIds, toggleLayer, ensureLayerVisible,
+    loading, errors, retry: () => setAttempt((n) => n + 1),
+  }
+}
+
+function resolveInitialView() {
+  if (boundaries) return 'map'
+  const v = new URLSearchParams(window.location.search).get('view')
+  if (v === 'map' || v === 'docs') return v
+  return 'home'
+}
+
+export default function App() {
+  const {
+    manifest, geoData, visibleIds, toggleLayer, ensureLayerVisible, loading, errors, retry,
+  } = useLayers()
+
+  const [view, setView] = useState(resolveInitialView)
+  const [activeTab, setActiveTab] = useState('map')
+  const [decisionSubTab, setDecisionSubTab] = useState('rank')
+  const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
+  const [filter, setFilter] = useState({})
+  const [collapsed, setCollapsed] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const [query, setQuery] = useState('')
+  const [searchType, setSearchType] = useState('all')
+  const [searchIdx, setSearchIdx] = useState(0)
+  const [target, setTarget] = useState(null)
+  const [selectedFeature, setSelectedFeature] = useState(null)
+
+  const [opportunityPreset, setOpportunityPreset] = useState('retail')
+  const [compareWardCodes, setCompareWardCodes] = useState([])
+  const [pickMode, setPickMode] = useState(false)
+  const [radiusCenter, setRadiusCenter] = useState(null)
+  const [radiusKm, setRadiusKm] = useState(3)
 
   const layers = manifest?.layers ?? []
-  const provinceName = manifest?.province?.name
+
+  const wardMetrics = useMemo(
+    () => computeWardMetrics(geoData.wards, geoData.companies, geoData.pois),
+    [geoData.wards, geoData.companies, geoData.pois]
+  )
+
+  const opportunityData = useMemo(
+    () => scoreWardOpportunities(wardMetrics, opportunityPreset),
+    [wardMetrics, opportunityPreset]
+  )
+
+  const radiusAnalysis = useMemo(
+    () => (radiusCenter ? analyzeRadius(radiusCenter, radiusKm, geoData) : null),
+    [radiusCenter, radiusKm, geoData]
+  )
+
+  const searchResults = useMemo(
+    () => searchFeatures(geoData, query, searchType, 10),
+    [geoData, query, searchType]
+  )
+
+  function selectResult(item) {
+    setQuery('')
+    setSearchIdx(0)
+    setExpanded(false)
+    ensureLayerVisible(item.type)
+    setSelectedFeature({ type: item.type, feature: item.feature })
+    setTarget({ type: item.type, feature: item.feature, ts: Date.now() })
+  }
+
+  function handleSelectWard(wardCode) {
+    const f = geoData.wards?.features?.find((feat) => String(feat.properties?.ward_code) === String(wardCode))
+    if (!f) return
+    setExpanded(false)
+    ensureLayerVisible('wards')
+    setSelectedFeature({ type: 'wards', feature: f })
+    setTarget({ type: 'wards', feature: f, ts: Date.now() })
+  }
+
+  function handleToggleCompareWard(wardCode) {
+    const code = String(wardCode)
+    setCompareWardCodes((prev) => {
+      if (prev.includes(code)) return prev.filter((c) => c !== code)
+      if (prev.length >= 3) return prev
+      return [...prev, code]
+    })
+  }
+
+  function handleStartRadiusAt(center) {
+    setPickMode(false)
+    setExpanded(false)
+    setRadiusCenter(center)
+    setActiveTab('decision')
+    setDecisionSubTab('radius')
+    setCollapsed(false)
+  }
+
+  function handleTogglePickMode() {
+    setPickMode((v) => {
+      const next = !v
+      if (next) setExpanded(false)
+      return next
+    })
+  }
+
+  function handlePickPoint(center) {
+    setPickMode(false)
+    setRadiusCenter(center)
+  }
+
+  function handleSelectSectorChart(sector) {
+    if (sector) ensureLayerVisible('companies')
+    setFilter((prev) => ({
+      ...prev,
+      companies: !sector || prev.companies === sector ? '' : sector,
+    }))
+  }
+
+  function handleSelectCategoryChart(cat) {
+    if (cat) ensureLayerVisible('pois')
+    setFilter((prev) => ({
+      ...prev,
+      pois: !cat || prev.pois === cat ? '' : cat,
+    }))
+  }
+
+  function handleExecuteAiAction(action) {
+    if (!action) return
+    if (action.type === 'color_opportunity') {
+      if (action.preset) setOpportunityPreset(action.preset)
+      ensureLayerVisible('wards')
+      setMetric('opportunity')
+      setExpanded(false)
+    } else if (action.type === 'compare_wards' && Array.isArray(action.ward_codes)) {
+      setCompareWardCodes(action.ward_codes.map(String).slice(0, 3))
+      setActiveTab('decision')
+      setDecisionSubTab('compare')
+    } else if (action.type === 'filter_sector' && action.sector) {
+      ensureLayerVisible('companies')
+      setFilter((prev) => ({ ...prev, companies: action.sector }))
+      setExpanded(false)
+    } else if (action.type === 'fly_ward' && action.ward_code) {
+      handleSelectWard(action.ward_code)
+    }
+  }
+
+  useEffect(() => {
+    const onPopState = () => {
+      setView(resolveInitialView())
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  function navigateView(nextView, targetTab) {
+    setView(nextView)
+    if (targetTab) {
+      setActiveTab(targetTab)
+      setCollapsed(false)
+      setExpanded(false)
+    }
+    if (nextView === 'home' || nextView === 'docs') {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    const url = new URL(window.location.href)
+    if (nextView === 'home') url.searchParams.delete('view')
+    else url.searchParams.set('view', nextView)
+    window.history.pushState({ view: nextView }, '', url.pathname + url.search + url.hash)
+  }
+
+  const mainClass = [collapsed && !expanded ? 'collapsed' : '', expanded ? 'expanded' : ''].filter(Boolean).join(' ')
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Market Research</p>
-          <h1>{provinceName ? `Bản đồ dữ liệu – ${provinceName}` : 'Bản đồ dữ liệu tỉnh'}</h1>
+    <div className={`app ${view === 'map' ? 'view-map' : 'view-editorial'}`}>
+      <header className="site-header">
+        <div className="header-left">
+          <button
+            type="button"
+            className="brand-home"
+            aria-label="Về trang chủ Hưng Yên như thế mới là Hưng Yên"
+            aria-current={view === 'home' ? 'page' : undefined}
+            onClick={() => navigateView('home')}
+          >
+            <BrandLogo size={34} />
+            <div className="brand-text">
+              <span className="brand-title">Hưng Yên như thế mới là Hưng Yên</span>
+              <small>MARKET RESEARCH</small>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-docs-btn ${view === 'docs' ? 'active' : ''}`}
+            aria-current={view === 'docs' ? 'page' : undefined}
+            onClick={() => navigateView('docs')}
+          >
+            <Icon name="docs" />
+            <span>Docs</span>
+          </button>
         </div>
-        <span className="status-pill">{layers.length ? `${layers.length}/5 lớp dữ liệu` : 'Chưa có dữ liệu'}</span>
+
+        {view === 'map' && (
+          <div className="search">
+            <Icon name="search" />
+            <input
+              id="map-search-input"
+              name="map-search"
+              type="search"
+              aria-label="Tìm trên bản đồ"
+              placeholder="Tìm xã, công ty, PoI, đường…"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setSearchIdx(0)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setQuery('')
+                  setSearchIdx(0)
+                } else if (event.key === 'ArrowDown' && searchResults.length) {
+                  event.preventDefault()
+                  setSearchIdx((i) => (i + 1) % searchResults.length)
+                } else if (event.key === 'ArrowUp' && searchResults.length) {
+                  event.preventDefault()
+                  setSearchIdx((i) => (i - 1 + searchResults.length) % searchResults.length)
+                } else if (event.key === 'Enter' && searchResults.length) {
+                  event.preventDefault()
+                  selectResult(searchResults[Math.min(searchIdx, searchResults.length - 1)])
+                }
+              }}
+            />
+            {query.trim() && (
+              <div className="results" role="listbox" aria-label="Kết quả tìm kiếm">
+                <div className="search-pills">
+                  {SEARCH_TYPES.map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`pill sm ${searchType === id ? 'active' : ''}`}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => { setSearchType(id); setSearchIdx(0) }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {searchResults.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="option"
+                    aria-selected={index === searchIdx}
+                    className={`result-item ${index === searchIdx ? 'active' : ''}`}
+                    onMouseEnter={() => setSearchIdx(index)}
+                    onClick={() => selectResult(item)}
+                  >
+                    <strong>{item.name}</strong>
+                    <small>{item.subtitle}</small>
+                  </button>
+                ))}
+                {!searchResults.length && <p className="empty-result">Không có kết quả phù hợp</p>}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="header-right">
+          {view !== 'map' ? (
+            <button
+              type="button"
+              className="header-cta-map"
+              onClick={() => navigateView('map')}
+            >
+              <Icon name="map" />
+              <span>Mở bản đồ</span>
+            </button>
+          ) : (
+            <span className="dataset">{boundaries ? previewLabel : samples ? 'Hưng Yên · Demo' : manifest?.province?.name || 'Tỉnh Hưng Yên'}</span>
+          )}
+        </div>
       </header>
 
-      <main className="layout">
-        <aside className="sidebar">
-          <section>
-            <h2>Lớp dữ liệu</h2>
-            {error && <p className="notice error">{error}</p>}
-            {!error && !manifest && <p className="notice">Đang tải danh mục lớp...</p>}
-            {manifest && layers.length === 0 && (
-              <p className="notice">
-                Backend chưa có dữ liệu. Chạy <code>python scripts/build_manifest.py</code> sau khi đặt
-                GeoJSON vào <code>data/processed/</code>, hoặc chạy backend với <code>DATA_DIR=data/samples</code>{' '}
-                để xem dữ liệu mẫu.
-              </p>
-            )}
-            <ul className="layer-list">
-              {layers.map((layer) => (
-                <li key={layer.id}>
-                  <span>{layer.name}</span>
-                  <small>{layer.featureCount} đối tượng</small>
-                </li>
-              ))}
-            </ul>
-          </section>
+      {view === 'home' && (
+        <LandingPage
+          manifest={manifest}
+          geoData={geoData}
+          onOpenMap={(tab = 'map') => navigateView('map', tab)}
+          onOpenDocs={() => navigateView('docs')}
+        />
+      )}
 
-          <section className="hint">
-            <h2>Việc tiếp theo</h2>
-            <p>
-              Nút bật/tắt lớp, bộ lọc, popup và biểu đồ sẽ do Minh Quân (P4) / Tuấn Anh (P5) bổ sung theo{' '}
-              <code>Ke_hoach_du_an_Market_Research.xlsx</code>.
-            </p>
-          </section>
-        </aside>
+      {view === 'docs' && (
+        <DocsPanel
+          manifest={manifest}
+          geoData={geoData}
+          onOpenMap={(tab = 'map') => navigateView('map', tab)}
+        />
+      )}
 
-        <section className="map-wrap">
-          <MapView />
-        </section>
-      </main>
+      {view === 'map' && (
+        <main className={mainClass}>
+          <SidePanel
+            collapsed={collapsed && !expanded}
+            expanded={expanded}
+            onToggleExpanded={() => {
+              setCollapsed(false)
+              setExpanded((v) => !v)
+            }}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            decisionSubTab={decisionSubTab}
+            setDecisionSubTab={setDecisionSubTab}
+            samples={samples}
+            manifest={manifest}
+            geoData={geoData}
+            loading={loading}
+            errors={errors}
+            retry={retry}
+            visibleIds={visibleIds}
+            toggleLayer={toggleLayer}
+            metric={metric}
+            setMetric={setMetric}
+            filter={filter}
+            setFilter={setFilter}
+            opportunityPreset={opportunityPreset}
+            setOpportunityPreset={setOpportunityPreset}
+            opportunityData={opportunityData}
+            compareWardCodes={compareWardCodes}
+            onToggleCompareWard={handleToggleCompareWard}
+            onSelectWard={handleSelectWard}
+            pickMode={pickMode}
+            onTogglePickMode={handleTogglePickMode}
+            radiusKm={radiusKm}
+            setRadiusKm={setRadiusKm}
+            radiusAnalysis={radiusAnalysis}
+            onClearRadius={() => setRadiusCenter(null)}
+            onSelectSectorChart={handleSelectSectorChart}
+            onSelectCategoryChart={handleSelectCategoryChart}
+            apiBase={base}
+            selectedFeature={selectedFeature}
+            onExecuteAiAction={handleExecuteAiAction}
+          />
+          <div className="map-wrap" hidden={expanded}>
+            <button
+              type="button"
+              className="collapse"
+              aria-label={collapsed ? 'Mở bảng điều khiển' : 'Thu gọn bảng điều khiển'}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              {collapsed ? '›' : '‹'}
+            </button>
+            <MapView
+              layers={layers}
+              geoData={geoData}
+              visibleIds={visibleIds}
+              metric={metric}
+              filter={filter}
+              opportunityScores={opportunityData.byCode}
+              target={target}
+              selectedFeature={selectedFeature}
+              radiusAnalysis={radiusAnalysis}
+              pickMode={pickMode}
+              onCancelPick={() => setPickMode(false)}
+              onPickPoint={handlePickPoint}
+              onSelectFeature={setSelectedFeature}
+              onStartRadiusAt={handleStartRadiusAt}
+              onToggleCompareWard={handleToggleCompareWard}
+              compareWardCodes={compareWardCodes}
+              activePoiFilter={filter.pois || ''}
+              onQuickFilterPoi={handleSelectCategoryChart}
+              boundaries={boundaries}
+              onResetTarget={() => {
+                setTarget(null)
+                setSelectedFeature(null)
+              }}
+            />
+          </div>
+        </main>
+      )}
     </div>
   )
 }
