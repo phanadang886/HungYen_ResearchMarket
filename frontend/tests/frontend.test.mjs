@@ -25,6 +25,8 @@ import {
   searchFeatures,
   computeWardMetrics,
   scoreWardOpportunities,
+  computeSectorMetrics,
+  buildCsvContent,
   analyzeRadius,
 } from '../src/map/analysis.js'
 
@@ -221,4 +223,39 @@ test('analysis helpers: normalizeVi, search, radius, and opportunity scoring', (
   assert.ok(radius.schoolsCount >= 0)
   assert.ok(radius.nearbyWards.length >= 1)
   assert.equal(radius.circleFeature.geometry.type, 'Polygon')
+
+  // Verify 500m area-proportional catchment estimate is realistic
+  const radius500 = analyzeRadius([106.0511, 20.6464], 0.5, geoData)
+  assert.ok(radius500.estimatedPopulation > 500 && radius500.estimatedPopulation < 25000,
+    `Expected realistic 500m pop, got ${radius500.estimatedPopulation}`)
+
+  // Verify OSM road metrics exist on all 104 wards
+  for (const f of wards.features) {
+    assert.equal(typeof f.properties.road_main_km, 'number')
+    assert.equal(typeof f.properties.road_alley_km, 'number')
+    assert.equal(typeof f.properties.road_main_ratio, 'number')
+  }
+
+  // Verify sector saturation & white space detection
+  const scoredRetail = scoreWardOpportunities(metrics, 'retail')
+  const secStats = computeSectorMetrics(scoredRetail.rows, 'Thương mại')
+  assert.equal(secStats.rows.length, 104)
+  assert.ok(secStats.totalSectorCompanies > 0)
+  assert.ok(secStats.avgPer10k > 0)
+  assert.ok(secStats.whiteSpaceWard?.ward_code)
+
+  // Verify enriched ward popup dossier
+  const enrichedPopup = buildFeaturePopupData('wards', wards.features[0].properties, {
+    ...scoredRetail.rows[0],
+    rank: 1,
+    totalWards: 104,
+  })
+  assert.ok(enrichedPopup.rows.some(([k]) => k === 'Điểm cơ hội'))
+  assert.ok(enrichedPopup.rows.some(([k]) => k === 'Mạng lưới đường'))
+
+  // Verify UTF-8 BOM + RFC 4180 CSV escaping
+  const csv = buildCsvContent(['Tên, xã', 'Ghi chú'], [['Phường "A"', 'line1, line2']])
+  assert.ok(csv.startsWith('\uFEFF'))
+  assert.ok(csv.includes('"Tên, xã"'))
+  assert.ok(csv.includes('"Phường ""A"""'))
 })
