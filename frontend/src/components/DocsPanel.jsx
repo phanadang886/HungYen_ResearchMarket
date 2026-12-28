@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import Icon from './Icon.jsx'
 import { OPPORTUNITY_PRESETS } from '../map/analysis.js'
 
 const fmt = (n) => new Intl.NumberFormat('vi-VN').format(n)
@@ -77,14 +76,6 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
               </button>
             ))}
           </nav>
-
-          <div className="docs-sidebar-cta">
-            <p>Cần thực hành trực tiếp trên dữ liệu Hưng Yên?</p>
-            <button type="button" className="lp-btn-primary sm" onClick={() => onOpenMap('map')}>
-              <Icon name="map" />
-              <span>Mở bản đồ</span>
-            </button>
-          </div>
         </aside>
 
         <article className="docs-content">
@@ -95,13 +86,6 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
               Hướng dẫn chi tiết từng chức năng, lớp dữ liệu, công thức chấm điểm cơ hội và cơ chế
               trợ lý AI trên nền tảng <strong>“Hưng Yên như thế mới là Hưng Yên”</strong>.
             </p>
-            <div className="docs-head-actions">
-              <button type="button" className="lp-btn-primary" onClick={() => onOpenMap('map')}>
-                <Icon name="map" />
-                <span>Mở bản đồ tương tác</span>
-                <Icon name="arrowRight" />
-              </button>
-            </div>
           </header>
 
           {/* 1. TỔNG QUAN */}
@@ -333,7 +317,7 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
               đã bổ sung số liệu nhân sự &amp; doanh thu/vốn công khai kèm nguồn; bình quân toàn tỉnh theo TĐTKT 2026 là <strong>29,4 lao động/DN</strong>.
             </div>
             <div className="docs-callout subtle">
-              <strong>Tab Văn hóa – Xã hội (PESTEL):</strong> Đặt cạnh nút Docs trên thanh điều hướng, tổng hợp 16 mục về
+              <strong>Tab Văn hóa – Xã hội (PESTEL):</strong> Đặt cạnh nút Docs trên thanh điều hướng, tổng hợp 17 mục về
               <em> Danh lam thắng cảnh, Lễ hội, Ẩm thực &amp; Đặc sản, Phong tục &amp; Làng nghề</em> kèm hình ảnh, góc nhìn Market Research
               và nút <strong>Vị trí</strong> để bay thẳng tới điểm đánh dấu trên bản đồ &amp; chạy phân tích bán kính.
             </div>

@@ -27,7 +27,6 @@ function shortModelLabel(data) {
 export default function AiPanel({
   apiBase,
   expanded,
-  onToggleExpanded,
   opportunityPreset,
   sectorOptions,
   compareWardCodes,
@@ -391,37 +390,25 @@ export default function AiPanel({
 
   return (
     <div className="ai-compact">
-      <div className="ai-compact-bar">
-        <div className="sub-tabs cols-2" role="tablist" aria-label="Chế độ AI">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={aiSubTab === 'strategy'}
-            className={aiSubTab === 'strategy' ? 'active' : ''}
-            onClick={() => setAiSubTab('strategy')}
-          >
-            Chiến lược
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={aiSubTab === 'chat'}
-            className={aiSubTab === 'chat' ? 'active' : ''}
-            onClick={() => setAiSubTab('chat')}
-          >
-            Hỏi đáp
-          </button>
-        </div>
-        {onToggleExpanded && (
-          <button
-            type="button"
-            className="expand-hint-btn"
-            onClick={onToggleExpanded}
-            title="Phóng to thành 2 cột"
-          >
-            <Icon name="expand" />
-          </button>
-        )}
+      <div className="sub-tabs cols-2" role="tablist" aria-label="Chế độ AI">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={aiSubTab === 'strategy'}
+          className={aiSubTab === 'strategy' ? 'active' : ''}
+          onClick={() => setAiSubTab('strategy')}
+        >
+          Chiến lược
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={aiSubTab === 'chat'}
+          className={aiSubTab === 'chat' ? 'active' : ''}
+          onClick={() => setAiSubTab('chat')}
+        >
+          Hỏi đáp
+        </button>
       </div>
       {aiSubTab === 'strategy' ? strategyCard : chatCard}
     </div>
