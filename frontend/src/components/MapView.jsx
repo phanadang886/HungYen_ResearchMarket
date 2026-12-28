@@ -1,37 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
 import wemapgl from 'wemap-gl-js'
 import 'wemap-gl-js/dist/wemap-gl.css'
+import {
+  WARD_COLORS,
+  NO_DATA_COLOR,
+  NO_DATA_LABEL,
+  WARD_BREAKS,
+  ROAD_COLORS,
+  POI_LABELS,
+  POI_COLORS,
+  COMPANY_COLOR,
+  sourceId,
+  layerId,
+  wardColor,
+  buildFeaturePopupData,
+  syncLayers,
+  removeLayer,
+} from '../map/layers.js'
 
 const TOKEN = import.meta.env.VITE_WEMAP_TOKEN
 const CENTER = (import.meta.env.VITE_MAP_CENTER || '106.0511,20.6464').split(',').map(Number)
 const ZOOM = Number(import.meta.env.VITE_MAP_ZOOM || 10)
 
-export const sourceId = id => `src-${id}`
-export const layerId = id => `layer-${id}`
+export { sourceId, layerId, syncLayers, removeLayer }
 
-const colors = ['#bfdbfe', '#93c5fd', '#60a5fa', '#357dea', '#1d4eb7']
-const noDataColor = '#969da7'
-const noData = 'Chưa có dữ liệu'
-const breaks = { density: [1000, 1300, 1600, 2000], population: [10000, 20000, 30000, 50000] }
+const CLICK_PRIORITY = [
+  ['companies', 'layer-companies'],
+  ['pois', 'layer-pois'],
+  ['roads', 'layer-roads'],
+  ['wards', 'layer-wards'],
+]
 
-function wardColor(metric) {
-  if (metric === 'basic') return '#57bdb4'
-  const value = ['get', metric]
-  return ['case', ['==', ['typeof', value], 'number'],
-    ['step', ['number', value], colors[0], ...breaks[metric].flatMap((n, i) => [n, colors[i + 1]])],
-    noDataColor]
-}
-
-function wardDetails({ name, population, density, population_year }) {
+function wardDetails({ name, population, density, population_year, source_population }) {
   const content = document.createElement('div')
-  const format = (value, unit) => Number.isFinite(value) ? value.toLocaleString('vi-VN') + ' ' + unit : noData
+  const format = (value, unit) => Number.isFinite(value) ? value.toLocaleString('vi-VN') + ' ' + unit : NO_DATA_LABEL
   const title = document.createElement('strong')
   title.textContent = name
   content.append(title)
   for (const [label, value] of [
     ['Dân số', format(population, 'người')],
     ['Mật độ', format(density, 'người/km²')],
-    ['Năm', population_year ?? noData],
+    ['Năm', population_year ?? NO_DATA_LABEL],
   ]) {
     const row = document.createElement('div')
     const number = document.createElement('b')
@@ -39,52 +48,50 @@ function wardDetails({ name, population, density, population_year }) {
     row.append(label, number)
     content.append(row)
   }
+  if (source_population) {
+    const src = document.createElement('small')
+    src.textContent = `Nguồn: ${source_population}`
+    content.append(src)
+  }
   return content
 }
 
-function paintFor(id, metric) {
-  switch (id) {
-    case 'province': return { 'fill-color': '#193c74', 'fill-opacity': 0.18, 'fill-outline-color': '#193c74' }
-    case 'wards': return { 'fill-color': wardColor(metric), 'fill-opacity': 0.72, 'fill-outline-color': '#fff' }
-    case 'roads': return { 'line-color': ['case', ['==', ['get', 'is_alley'], true], '#758195', '#ee9c28'], 'line-width': 3 }
-    case 'pois': return { 'circle-radius': 6, 'circle-color': ['match', ['get', 'category'], 'health', '#e34863', '#009b7a'], 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' }
-    case 'companies': return { 'circle-radius': 7, 'circle-color': '#753ad9', 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' }
-    default: return {}
-  }
-}
+function renderPopupDOM(data) {
+  const wrap = document.createElement('div')
+  wrap.className = 'popup-card'
 
-// Duyệt ngược để giữ thứ tự vẽ trong manifest dù các file tải xong khác lúc.
-export function syncLayers(map, layers, geoData, visibleIds, metric, filter) {
-  const outline = 'province-outline'
-  let before = map.getLayer(outline) ? outline : undefined
-  for (const { id, mapLayerType } of [...layers].reverse()) {
-    if (!geoData[id]) continue
-    const source = sourceId(id)
-    const layer = layerId(id)
-    if (!map.getSource(source)) map.addSource(source, { type: 'geojson', data: geoData[id] })
-    if (!map.getLayer(layer)) {
-      map.addLayer({ id: layer, source, type: mapLayerType, paint: paintFor(id, metric) }, before)
-    }
-    const visibility = visibleIds.has(id) ? 'visible' : 'none'
-    map.setLayoutProperty(layer, 'visibility', visibility)
-    if (id === 'wards') map.setPaintProperty(layer, 'fill-color', wardColor(metric))
-    if (id === 'province') {
-      if (!map.getLayer(outline)) {
-        map.addLayer({ id: outline, source, type: 'line', layout: { 'line-join': 'round' },
-          paint: { 'line-color': '#193c74', 'line-width': 2.5 } })
-      }
-      map.setLayoutProperty(outline, 'visibility', visibility)
-    }
-    const key = { pois: 'category', companies: 'sector' }[id]
-    if (key) map.setFilter(layer, filter[id] ? ['==', ['get', key], filter[id]] : null)
-    before = layer
-  }
-}
+  const badge = document.createElement('span')
+  badge.className = 'popup-badge'
+  badge.style.background = data.badgeColor
+  badge.textContent = data.badge
+  wrap.append(badge)
 
-export function removeLayer(map, id) {
-  if (id === 'province' && map.getLayer('province-outline')) map.removeLayer('province-outline')
-  if (map.getLayer(layerId(id))) map.removeLayer(layerId(id))
-  if (map.getSource(sourceId(id))) map.removeSource(sourceId(id))
+  const title = document.createElement('strong')
+  title.className = 'popup-title'
+  title.textContent = data.title
+  wrap.append(title)
+
+  if (data.rows?.length) {
+    const list = document.createElement('div')
+    list.className = 'popup-rows'
+    for (const [label, value] of data.rows) {
+      const row = document.createElement('div')
+      const key = document.createElement('span')
+      key.textContent = label
+      const val = document.createElement('b')
+      val.textContent = value
+      row.append(key, val)
+      list.append(row)
+    }
+    wrap.append(list)
+  }
+
+  const src = document.createElement('div')
+  src.className = 'popup-source'
+  src.textContent = `Nguồn: ${data.source}`
+  wrap.append(src)
+
+  return wrap
 }
 
 function fit(map, features) {
@@ -102,6 +109,8 @@ function fit(map, features) {
 
 export default function MapView({ layers, geoData, visibleIds, metric, filter, target, boundaries, onResetTarget }) {
   const container = useRef(null)
+  const clickPopupRef = useRef(null)
+  const activePopupLayerRef = useRef(null)
   const [legendOpen, setLegendOpen] = useState(() => window.matchMedia('(min-width: 1100px) and (min-height: 650px)').matches)
   const managed = useRef([])
   const [map, setMap] = useState(null)
@@ -112,10 +121,17 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
     let instance
     try {
       instance = new wemapgl.Map({
-        container: container.current, center: CENTER, zoom: ZOOM, accessToken: TOKEN,
-        ...(plain && { style: { version: 8, sources: {}, layers: [
-          { id: 'background', type: 'background', paint: { 'background-color': '#edf2f7' } },
-        ] } }),
+        container: container.current,
+        center: CENTER,
+        zoom: ZOOM,
+        accessToken: TOKEN,
+        ...(plain && {
+          style: {
+            version: 8,
+            sources: {},
+            layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#edf2f7' } }],
+          },
+        }),
       })
     } catch {
       setError('Không thể khởi tạo bản đồ. Kiểm tra WebGL trên trình duyệt.')
@@ -129,6 +145,10 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
     observer.observe(container.current)
     return () => {
       observer.disconnect()
+      if (clickPopupRef.current) {
+        clickPopupRef.current.remove()
+        clickPopupRef.current = null
+      }
       managed.current = []
       instance.remove()
       setMap(null)
@@ -147,12 +167,24 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
     return () => { map.off('style.load', sync) }
   }, [map, layers, geoData, visibleIds, metric, filter])
 
-  const showWards = !!geoData.wards && visibleIds.has('wards')
+  // Đóng popup click nếu lớp đang mở bị tắt
+  useEffect(() => {
+    if (clickPopupRef.current && activePopupLayerRef.current && !visibleIds?.has(activePopupLayerRef.current)) {
+      clickPopupRef.current.remove()
+      clickPopupRef.current = null
+      activePopupLayerRef.current = null
+    }
+  }, [visibleIds])
+
+  const showWards = !!geoData.wards && visibleIds?.has('wards')
   useEffect(() => {
     if (!map || !showWards) return
     const layer = layerId('wards')
     const popup = new wemapgl.Popup({
-      offset: 12, className: 'ward-popup', closeButton: false, closeOnClick: false,
+      offset: 12,
+      className: 'ward-popup',
+      closeButton: false,
+      closeOnClick: false,
     })
     let currentWard
     function hideWard() {
@@ -160,6 +192,7 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
       popup.remove()
     }
     function showWard(event) {
+      if (clickPopupRef.current?.isOpen()) return hideWard()
       const ward = event.features[0]?.properties
       if (!ward?.name || map.isMoving()) return hideWard()
       const id = ward.ward_code ?? ward.name
@@ -181,13 +214,91 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
     }
   }, [map, showWards])
 
+  // Popup chi tiết khi click đối tượng của mọi lớp đang bật (ưu tiên: companies > pois > roads > wards)
+  useEffect(() => {
+    if (!map) return
+    const visibleQueryLayers = CLICK_PRIORITY
+      .filter(([id, lid]) => visibleIds?.has(id) && geoData[id] && map.getLayer(lid))
+
+    function onMapClick(event) {
+      const layerIds = visibleQueryLayers.map(([, lid]) => lid).filter(lid => map.getLayer(lid))
+      if (!layerIds.length) return
+      const hits = map.queryRenderedFeatures(event.point, { layers: layerIds })
+      if (!hits.length) {
+        if (clickPopupRef.current) {
+          clickPopupRef.current.remove()
+          clickPopupRef.current = null
+          activePopupLayerRef.current = null
+        }
+        return
+      }
+      let chosenType = null
+      let chosenFeature = null
+      for (const [type, lid] of visibleQueryLayers) {
+        const found = hits.find(f => f.layer?.id === lid)
+        if (found) {
+          chosenType = type
+          chosenFeature = found
+          break
+        }
+      }
+      if (!chosenFeature) return
+      const popupData = buildFeaturePopupData(chosenType, chosenFeature.properties)
+      if (clickPopupRef.current) clickPopupRef.current.remove()
+      const popup = new wemapgl.Popup({
+        offset: 12,
+        className: 'feature-popup',
+        closeButton: true,
+        closeOnClick: true,
+        maxWidth: '320px',
+      })
+        .setLngLat(event.lngLat)
+        .setDOMContent(renderPopupDOM(popupData))
+        .addTo(map)
+      popup.on('close', () => {
+        if (clickPopupRef.current === popup) {
+          clickPopupRef.current = null
+          activePopupLayerRef.current = null
+        }
+      })
+      clickPopupRef.current = popup
+      activePopupLayerRef.current = chosenType
+    }
+
+    function onPointerMove(event) {
+      const layerIds = visibleQueryLayers.map(([, lid]) => lid).filter(lid => map.getLayer(lid))
+      if (!layerIds.length) {
+        map.getCanvas().style.cursor = ''
+        return
+      }
+      const hits = map.queryRenderedFeatures(event.point, { layers: layerIds })
+      map.getCanvas().style.cursor = hits.length ? 'pointer' : ''
+    }
+
+    map.on('click', onMapClick)
+    map.on('mousemove', onPointerMove)
+    return () => {
+      map.off('click', onMapClick)
+      map.off('mousemove', onPointerMove)
+      map.getCanvas().style.cursor = ''
+    }
+  }, [map, geoData, visibleIds])
+
   useEffect(() => { fit(map, geoData.province?.features) }, [map, geoData.province])
   useEffect(() => { if (target) fit(map, [target.feature]) }, [map, target])
 
+  const showLayer = id => visibleIds?.has(id) && !!geoData[id]
+
   return <>
     <div ref={container} className="map-container" />
-    <select className="base" aria-label="Bản đồ nền" value={plain ? 'plain' : 'wemap'}
-      onChange={e => { setError(''); setPlain(e.target.value === 'plain') }}>
+    <select
+      id="basemap-select"
+      name="basemap"
+      className="base"
+      aria-label="Bản đồ nền"
+      value={plain ? 'plain' : 'wemap'}
+      onChange={e => { setError(''); setPlain(e.target.value === 'plain') }}
+    >
       <option disabled={!TOKEN} value="wemap">Bản đồ nền · WeMap</option>
       <option value="plain">Nền trơn</option>
     </select>
@@ -195,7 +306,7 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
     <div className="controls">
       <button aria-label="Phóng to" onClick={() => map?.zoomIn()}>+</button>
       <button aria-label="Thu nhỏ" onClick={() => map?.zoomOut()}>−</button>
-      <button aria-label="Về toàn tỉnh" onClick={() => {
+      <button aria-label="Về toàn tỉnh" title="Về toàn tỉnh" onClick={() => {
         onResetTarget()
         fit(map, geoData.province?.features)
       }}>⌖</button>
@@ -203,15 +314,40 @@ export default function MapView({ layers, geoData, visibleIds, metric, filter, t
     <details className="legend" open={legendOpen} onToggle={event => setLegendOpen(event.currentTarget.open)}>
       <summary>Chú giải</summary>
       {visibleIds?.size === 0 && <small>Chưa bật lớp bản đồ nào.</small>}
-      {showWards && (metric === 'basic' ?
-        <div className="key"><i style={{ background: wardColor(metric), borderRadius: 2 }} />{geoData.wards.features.length} xã, phường</div> : <>
-        <div className="scale-title">{metric === 'density' ? 'Mật độ dân số' : 'Dân số'}<small>{metric === 'density' ? 'người/km²' : 'người'}</small></div>
-        <div className="scale">{colors.map(color => <i key={color} style={{ background: color }} />)}</div>
-        <div className="ticks">{breaks[metric].map(n => <span key={n}>{n.toLocaleString('vi-VN')}</span>)}</div>
-        <div className="key"><i style={{ background: noDataColor, borderRadius: 2 }} />{noData}</div>
-      </>)}
-      {layers.filter(l => l.id !== 'wards' && visibleIds.has(l.id) && geoData[l.id]).map(l =>
-        <div className="key" key={l.id}><i className={l.id} />{l.name}</div>)}
+      {showLayer('province') && (
+        <div className="key"><i className="province" />Ranh giới tỉnh</div>
+      )}
+      {showWards && (metric === 'basic' ? (
+        <div className="key"><i style={{ background: wardColor(metric), borderRadius: 2 }} />{geoData.wards.features.length} xã, phường</div>
+      ) : (
+        <div className="legend-group">
+          <div className="scale-title">{metric === 'density' ? 'Mật độ dân số' : 'Dân số'}<small>{metric === 'density' ? 'người/km²' : 'người'}</small></div>
+          <div className="scale">{WARD_COLORS.map(color => <i key={color} style={{ background: color }} />)}</div>
+          <div className="ticks">{WARD_BREAKS[metric].map(n => <span key={n}>{n.toLocaleString('vi-VN')}</span>)}</div>
+          <div className="key"><i style={{ background: NO_DATA_COLOR, borderRadius: 2 }} />{NO_DATA_LABEL}</div>
+        </div>
+      ))}
+      {showLayer('roads') && (
+        <div className="legend-group">
+          <div className="scale-title">Giao thông</div>
+          <div className="key"><i className="road-line" style={{ background: ROAD_COLORS.main }} />Đường chính</div>
+          <div className="key"><i className="road-line alley" style={{ background: ROAD_COLORS.alley }} />Ngõ / ngách (zoom ≥ 11.5)</div>
+        </div>
+      )}
+      {showLayer('pois') && (
+        <div className="legend-group">
+          <div className="scale-title">Điểm tiện ích (PoI)</div>
+          <div className="legend-grid">
+            {Object.entries(POI_LABELS).map(([cat, label]) => (
+              <div className="key" key={cat}><i style={{ background: POI_COLORS[cat] }} />{label}</div>
+            ))}
+          </div>
+        </div>
+      )}
+      {showLayer('companies') && (
+        <div className="key"><i style={{ background: COMPANY_COLOR }} />Doanh nghiệp ({geoData.companies.features.length})</div>
+      )}
+      <small className="legend-source">Nguồn: NQ 1666/NQ-UBTVQH15, © OpenStreetMap contributors (ODbL 1.0), CSDL doanh nghiệp.</small>
     </details>
   </>
 }

@@ -75,6 +75,7 @@ export default function App() {
   const [metric, setMetric] = useState(preview === 'boundaries' ? 'basic' : 'density')
   const [filter, setFilter] = useState({})
   const [collapsed, setCollapsed] = useState(false)
+  const [wide, setWide] = useState(false)
   const [query, setQuery] = useState('')
   const [target, setTarget] = useState(null)
   const layers = manifest?.layers ?? []
@@ -89,9 +90,16 @@ export default function App() {
         </div>
         <div className="search">
           <Icon name="search" />
-          <input type="search" aria-label="Tìm trên bản đồ" placeholder="Tìm xã, phường hoặc địa điểm…"
-            value={query} onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Escape') setQuery('') }} />
+          <input
+            id="map-search-input"
+            name="map-search"
+            type="search"
+            aria-label="Tìm trên bản đồ"
+            placeholder="Tìm xã, phường hoặc địa điểm…"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Escape') setQuery('') }}
+          />
           {query.trim() && <div className="results">
             {results.map((f, index) => <button key={index} onClick={() => {
               setQuery('')
@@ -103,14 +111,16 @@ export default function App() {
         <span className="dataset">{boundaries ? previewLabel : samples ? 'Hưng Yên · Demo' : manifest?.province?.name}</span>
         <button className="help" onClick={() => document.getElementById('help').showModal()}><Icon name="help" /> Hướng dẫn</button>
         <dialog id="help"><h2>Hướng dẫn</h2>
-          <p>Bật hoặc tắt từng lớp ở bảng bên trái. Chọn mật độ hoặc dân số để đổi thang màu, rồi rê chuột lên xã/phường để xem số liệu.</p>
-          <p>Tìm tên địa điểm để phóng to. Bấm ⌖ để xem lại toàn tỉnh.</p>
+          <p>Bật hoặc tắt từng lớp ở bảng bên trái. Chọn mật độ hoặc dân số để đổi thang màu; bấm vào xã/phường, đường, PoI hoặc doanh nghiệp để xem chi tiết.</p>
+          <p>Tìm tên địa điểm để phóng to. Bấm ⌖ để xem lại toàn tỉnh. Dùng nút ⤢ để mở rộng bảng thống kê trên máy tính.</p>
           <form method="dialog"><button>Đóng</button></form>
         </dialog>
       </header>
-      <main className={collapsed ? 'collapsed' : ''}>
+      <main className={`${collapsed ? 'collapsed' : ''} ${wide ? 'wide' : ''}`.trim()}>
         <SidePanel
           collapsed={collapsed}
+          wide={wide}
+          onToggleWide={() => setWide(v => !v)}
           samples={samples}
           {...{ manifest, geoData, loading, errors, retry }}
           {...{ visibleIds, toggleLayer, metric, setMetric, filter, setFilter }}
