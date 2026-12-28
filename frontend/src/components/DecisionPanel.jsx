@@ -12,14 +12,9 @@ const PRESET_SHORT = [
 
 const RADIUS_OPTIONS = [1, 3, 5, 10]
 
-const AI_QUICK_PROMPTS = [
-  'Nên mở cửa hàng bán lẻ / F&B ở đâu?',
-  'Đề xuất đặt nhà xưởng sản xuất gần trường ĐH/CĐ có nhân lực',
-  'Đánh giá vùng chọn hiện tại cho kinh doanh',
-]
-
 export default function DecisionPanel({
   wardsGeo,
+  expanded,
   subTab,
   setSubTab,
   opportunityPreset,
@@ -31,26 +26,20 @@ export default function DecisionPanel({
   onToggleCompareWard,
   onSelectWard,
   pickMode,
-  setPickMode,
+  onTogglePickMode,
   radiusKm,
   setRadiusKm,
   radiusAnalysis,
   onClearRadius,
-  apiBase,
-  selectedFeature,
-  onExecuteAiAction,
 }) {
   const [showAll, setShowAll] = useState(false)
-  const [aiQuestion, setAiQuestion] = useState('')
-  const [aiLoading, setAiLoading] = useState(false)
-  const [aiError, setAiError] = useState('')
-  const [aiResult, setAiResult] = useState(null)
 
   if (!wardsGeo) {
     return <p className="status-msg" role="status">Đang tải dữ liệu phân tích…</p>
   }
 
-  const ranked = (opportunityData?.rows ?? []).slice(0, showAll ? 10 : 5)
+  const limit = expanded ? 10 : showAll ? 10 : 5
+  const ranked = (opportunityData?.rows ?? []).slice(0, limit)
   const byCode = new Map((opportunityData?.rows ?? []).map((w) => [w.ward_code, w]))
   const compared = compareWardCodes.map((code) => byCode.get(code)).filter(Boolean)
   const addableWards = (opportunityData?.rows ?? [])
@@ -58,47 +47,9 @@ export default function DecisionPanel({
     .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
   const isOpportunityColored = metric === 'opportunity'
 
-  async function askAi(questionText) {
-    const q = (questionText ?? aiQuestion).trim()
-    if (!q || aiLoading) return
-    setAiQuestion(q)
-    setAiLoading(true)
-    setAiError('')
-    try {
-      const selectedWardCode =
-        selectedFeature?.type === 'wards'
-          ? String(selectedFeature.feature?.properties?.ward_code || '')
-          : selectedFeature?.feature?.properties?.ward_code
-            ? String(selectedFeature.feature.properties.ward_code)
-            : null
-      const res = await fetch(`${apiBase}/api/ai/advise`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: q,
-          context: {
-            preset: opportunityPreset,
-            compareWardCodes,
-            selectedWardCode,
-            radius: radiusAnalysis
-              ? { lng: radiusAnalysis.center[0], lat: radiusAnalysis.center[1], radiusKm: radiusAnalysis.radiusKm }
-              : null,
-          },
-        }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = await res.json()
-      setAiResult(data)
-    } catch {
-      setAiError('Không gọi được API AI. Kiểm tra backend đang chạy.')
-    } finally {
-      setAiLoading(false)
-    }
-  }
-
   return (
-    <div className="decision-panel">
-      <div className="sub-tabs cols-4" role="tablist" aria-label="Công cụ hỗ trợ quyết định">
+    <div className={`decision-panel ${expanded ? 'expanded' : ''}`}>
+      <div className="sub-tabs" role="tablist" aria-label="Công cụ hỗ trợ quyết định">
         <button
           type="button"
           role="tab"
@@ -130,54 +81,45 @@ export default function DecisionPanel({
             <span className="count-badge">{compareWardCodes.length}</span>
           )}
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === 'ai'}
-          className={subTab === 'ai' ? 'active' : ''}
-          onClick={() => setSubTab('ai')}
-        >
-          AI
-        </button>
       </div>
 
       {/* SUB-TAB 1: XẾP HẠNG */}
       {subTab === 'rank' && (
         <div className="dp-pane">
-          <div className="pill-row cols-3" role="group" aria-label="Kịch bản chấm điểm">
-            {PRESET_SHORT.map(([id, label]) => (
+          <div className="rank-controls-wrap">
+            <div className="pill-row cols-3" role="group" aria-label="Kịch bản chấm điểm">
+              {PRESET_SHORT.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`pill ${opportunityPreset === id ? 'active' : ''}`}
+                  aria-pressed={opportunityPreset === id}
+                  onClick={() => setOpportunityPreset(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="rank-toolbar">
               <button
-                key={id}
                 type="button"
-                className={`pill ${opportunityPreset === id ? 'active' : ''}`}
-                aria-pressed={opportunityPreset === id}
-                onClick={() => setOpportunityPreset(id)}
+                className={`color-toggle-btn inline ${isOpportunityColored ? 'active' : ''}`}
+                aria-pressed={isOpportunityColored}
+                onClick={() => setMetric(isOpportunityColored ? 'density' : 'opportunity')}
               >
-                {label}
+                <span className="dot-swatch" />
+                {isOpportunityColored ? 'Đang tô điểm cơ hội' : 'Tô màu điểm cơ hội'}
               </button>
-            ))}
+              {!expanded && (
+                <button type="button" className="pill xs" onClick={() => setShowAll((v) => !v)}>
+                  {showAll ? 'Top 5' : 'Top 10'}
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="rank-toolbar">
-            <button
-              type="button"
-              className={`color-toggle-btn inline ${isOpportunityColored ? 'active' : ''}`}
-              aria-pressed={isOpportunityColored}
-              onClick={() => setMetric(isOpportunityColored ? 'density' : 'opportunity')}
-            >
-              <span className="dot-swatch" />
-              {isOpportunityColored ? 'Đang tô điểm cơ hội' : 'Tô màu điểm cơ hội'}
-            </button>
-            <button
-              type="button"
-              className="pill xs"
-              onClick={() => setShowAll((v) => !v)}
-            >
-              {showAll ? 'Top 5' : 'Top 10'}
-            </button>
-          </div>
-
-          <div className="rank-list" role="list">
+          <div className={`rank-list ${expanded ? 'cols-2' : ''}`} role="list">
             {ranked.map((w, idx) => {
               const inCompare = compareWardCodes.includes(w.ward_code)
               return (
@@ -224,7 +166,7 @@ export default function DecisionPanel({
             type="button"
             className={`pick-btn ${pickMode ? 'active' : ''}`}
             aria-pressed={pickMode}
-            onClick={() => setPickMode((v) => !v)}
+            onClick={onTogglePickMode}
           >
             <Icon name="target" />
             {pickMode ? 'Đang chọn… (Hủy)' : 'Chọn điểm trên bản đồ'}
@@ -271,7 +213,7 @@ export default function DecisionPanel({
                   {(radiusAnalysis.higherEdCount ?? 0) > 0 && (
                     <span className="chip accent">{radiusAnalysis.higherEdCount} ĐH/CĐ</span>
                   )}
-                  {radiusAnalysis.poisByCategory.slice(0, 3).map((item) => (
+                  {radiusAnalysis.poisByCategory.slice(0, 4).map((item) => (
                     <span className="chip" key={item.category}>{item.label}: {fmt(item.count)}</span>
                   ))}
                 </div>
@@ -280,7 +222,7 @@ export default function DecisionPanel({
                 <div className="chip-block">
                   <small>Ngành DN (đa lĩnh vực)</small>
                   <div className="chip-list">
-                    {radiusAnalysis.companiesBySector.slice(0, 3).map((item) => (
+                    {radiusAnalysis.companiesBySector.slice(0, 4).map((item) => (
                       <span className="chip sector" key={item.label}>{item.label}: {fmt(item.count)}</span>
                     ))}
                   </div>
@@ -379,104 +321,6 @@ export default function DecisionPanel({
                 </table>
               </div>
             </>
-          )}
-        </div>
-      )}
-
-      {/* SUB-TAB 4: AI GỢI Ý */}
-      {subTab === 'ai' && (
-        <div className="dp-pane">
-          <div className="pill-row ai-prompts">
-            <button type="button" className="pill xs" onClick={() => askAi(AI_QUICK_PROMPTS[0])}>
-              Bán lẻ / F&B
-            </button>
-            <button type="button" className="pill xs" onClick={() => askAi(AI_QUICK_PROMPTS[1])}>
-              Nhà xưởng & nhân lực
-            </button>
-            <button type="button" className="pill xs" onClick={() => askAi(AI_QUICK_PROMPTS[2])}>
-              Vùng chọn
-            </button>
-          </div>
-
-          <form
-            className="ai-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              askAi(aiQuestion)
-            }}
-          >
-            <input
-              id="ai-question-input"
-              name="ai-question"
-              type="text"
-              placeholder="Hỏi AI về điểm đặt, ngành, nhân lực…"
-              value={aiQuestion}
-              onChange={(e) => setAiQuestion(e.target.value)}
-            />
-            <button type="submit" disabled={aiLoading || !aiQuestion.trim()}>
-              {aiLoading ? '…' : 'Hỏi'}
-            </button>
-          </form>
-
-          {aiError && <p className="status-msg" role="alert">{aiError}</p>}
-
-          {!aiResult && !aiLoading && !aiError && (
-            <div className="empty-box">
-              Bấm 1 gợi ý nhanh hoặc hỏi câu ngắn. AI phân tích trên <strong>dân số, DN đa ngành & trường học thật</strong>.
-            </div>
-          )}
-
-          {aiResult && (
-            <div className="ai-card">
-              <div className="ai-head">
-                <span className="ai-badge">
-                  {aiResult.mode === 'gemini_grounded' ? 'Gemini · Grounded' : 'AI · Dữ liệu Hưng Yên'}
-                </span>
-                <small>{fmt(aiResult.meta?.sampleCompanies ?? 0)} DN mẫu</small>
-              </div>
-              <p className="ai-summary">{aiResult.summary}</p>
-
-              <div className="ai-recs">
-                {(aiResult.recommendations ?? []).map((r, i) => (
-                  <button
-                    key={r.ward_code}
-                    type="button"
-                    className="ai-rec"
-                    onClick={() => onSelectWard(r.ward_code)}
-                  >
-                    <div className="rank-top">
-                      <strong>#{i + 1} {r.name}</strong>
-                      <span className="score-pill">{r.score}</span>
-                    </div>
-                    <small>{r.reason}</small>
-                  </button>
-                ))}
-              </div>
-
-              {aiResult.actions?.length > 0 && (
-                <div className="ai-actions">
-                  {aiResult.actions.map((act) => (
-                    <button
-                      key={act.type + act.label}
-                      type="button"
-                      className="pill xs active-soft"
-                      onClick={() => onExecuteAiAction?.(act)}
-                    >
-                      {act.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {aiResult.risks?.length > 0 && (
-                <details className="table-toggle">
-                  <summary>Lưu ý & rủi ro</summary>
-                  <ul className="doc-list note">
-                    {aiResult.risks.map((t, i) => <li key={i}>{t}</li>)}
-                  </ul>
-                </details>
-              )}
-            </div>
           )}
         </div>
       )}

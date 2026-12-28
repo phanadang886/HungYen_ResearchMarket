@@ -532,3 +532,336 @@ class MarketAdvisor:
                 result["risks"] = [str(x) for x in gemini["risks"][:2]]
 
         return result
+
+    def _active_model_label(self) -> tuple[str, str]:
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if api_key:
+            model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+            return ("gemini_grounded", f"Gemini ({model})")
+        return ("local_grounded", "Rule-based Market Engine (local_grounded)")
+
+    def _try_gemini_json(self, prompt: str, timeout: int = 12) -> dict[str, Any] | None:
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            return None
+        model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        body = json.dumps(
+            {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.25, "responseMimeType": "application/json"},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(text)
+            return parsed if isinstance(parsed, dict) else None
+        except (urllib.error.URLError, KeyError, IndexError, ValueError, TimeoutError, OSError):
+            return None
+
+    def _is_in_domain(self, message: str, mentioned_codes: list[str]) -> bool:
+        if mentioned_codes:
+            return True
+        norm = f" {normalize_vi(message)} "
+        domain_kws = (
+            "hung yen", "thai binh", "xa", "phuong", "tinh", "dan so", "mat do",
+            "doanh nghiep", "cong ty", "dn", "nganh", "linh vuc", "san xuat",
+            "thuong mai", "ban le", "f&b", "cafe", "tra sua", "nha hang", "dich vu",
+            "xay dung", "bat dong san", "bds", "logistics", "kho bai", "van tai",
+            "cong nghe", "cntt", "nong nghiep", "nang luong", "moi truong",
+            "y te", "phong kham", "benh vien", "giao duc", "truong", "dai hoc",
+            "cao dang", "sinh vien", "nhan luc", "lao dong", "day nghe", "poi",
+            "tien ich", "ban kinh", "so sanh", "xep hang", "co hoi", "chien luoc",
+            "mo cua hang", "mo quan", "nha xuong", "nha may", "kcn", "mat bang",
+            "thi truong", "ban do", "wemap", "du lieu", "thong ke", "top",
+            "vung chon", "khu vuc", "o dau", "nen mo", "bao nhieu",
+            "xin chao", "chao", "hello", "hi", "giup", "huong dan", "ai ",
+        )
+        return any(kw in norm for kw in domain_kws)
+
+    def strategy(
+        self,
+        preset: str = "retail",
+        target_sector: str | None = None,
+        talent_focus: bool = False,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        self._ensure_loaded()
+        p = preset if preset in ("retail", "industrial", "service") else "retail"
+        sec = (target_sector or "").strip() or None
+        if sec == "Tất cả ngành":
+            sec = None
+        ranked = self._score_wards(p, sec, bool(talent_focus))
+        top3 = ranked[:3]
+        preset_label = {"retail": "Bán lẻ & F&B", "industrial": "Sản xuất & KCN", "service": "Dịch vụ & YT/GD"}[p]
+        headline = f"Chiến lược mở rộng {preset_label}" + (f" · ngành {sec}" if sec else "") + " tại Hưng Yên"
+
+        recs = [
+            {
+                "ward_code": r["ward_code"],
+                "name": r["name"],
+                "score": r["score"],
+                "population": r["population"],
+                "companyCount": r["companyCount"],
+                "sameSectorCount": r["sameSectorCount"],
+                "poiCount": r["poiCount"],
+                "schoolCount": r["schoolCount"],
+                "higherEdCount": r["higherEdCount"],
+                "reason": self._build_reason(r, p, sec),
+            }
+            for r in top3
+        ]
+
+        total_pop = sum(r["population"] for r in recs)
+        total_schools = sum(r["schoolCount"] for r in recs)
+        total_he = sum(r["higherEdCount"] for r in recs)
+        total_comps = sum(r["companyCount"] for r in recs)
+        total_same = sum(r["sameSectorCount"] for r in recs)
+        top_names = ", ".join(r["name"] for r in recs) or "chưa xác định"
+
+        if p == "industrial":
+            p2_detail = f"Nhóm 3 xã có {total_schools} trường học ({total_he} ĐH/CĐ/nghề) và {total_comps} DN mẫu tạo nguồn cung lao động & hệ sinh thái phụ trợ."
+            p3_detail = (
+                f"Ưu tiên cụm hiện hữu ({total_same} DN {sec} trong mẫu) để tận dụng chuỗi cung ứng & logistics."
+                if sec else "Tận dụng lợi thế diện tích lớn và đầu mối giao thông, kết hợp tuyển dụng trực tiếp tại các trường ĐH/CĐ."
+            )
+        elif p == "service":
+            p2_detail = f"Tổng cầu { _fmt_int(total_pop) } dân kết hợp {total_schools} cơ sở giáo dục ({total_he} ĐH/CĐ) tạo lượng khách hàng ổn định và nhân sự chuyên môn."
+            p3_detail = "Lấp khoảng trống y tế/giáo dục/dịch vụ ở các phường đông dân nhưng tỷ lệ tiện ích trên 10.000 dân còn thấp."
+        else:
+            p2_detail = f"Tệp khách hàng {_fmt_int(total_pop)} dân cùng {total_schools} trường học ({total_he} ĐH/CĐ) thúc đẩy nhu cầu mua sắm, F&B hàng ngày."
+            p3_detail = (
+                f"Chú ý mức độ cạnh tranh ({total_same} DN {sec} mẫu trong Top 3) — nên chọn ngách sản phẩm hoặc khảo sát bán kính 1–3 km."
+                if sec else "Kết hợp mật độ PoI thương mại cao và dư địa cạnh tranh thấp để tối ưu chi phí thuê mặt bằng."
+            )
+
+        pillars = [
+            {
+                "title": "1. Địa bàn trọng tâm",
+                "detail": f"Ưu tiên {top_names} (tổng {_fmt_int(total_pop)} dân, điểm cơ hội {recs[0]['score'] if recs else 0}/100)."
+                + (" Đã tăng trọng số nhân lực ĐH/CĐ." if talent_focus else ""),
+            },
+            {"title": "2. Nguồn nhân lực & hạ tầng", "detail": p2_detail},
+            {"title": "3. Định vị cạnh tranh", "detail": p3_detail},
+        ]
+
+        risks = [
+            f"Mẫu web gồm {_fmt_int(self.sample_companies)}/{_fmt_int(MACRO_2026['total_enterprises'])} DN toàn tỉnh (TĐTKT 2026: {_fmt_int(MACRO_2026['total_workers'])} lao động).",
+            "Tọa độ DN mở rộng là mức xấp xỉ nội vùng xã/phường — cần khảo sát thực địa & giá thuê trước khi chốt mặt bằng.",
+        ]
+
+        actions: list[dict[str, Any]] = [
+            {"type": "color_opportunity", "label": "Tô điểm cơ hội", "preset": p},
+        ]
+        if len(recs) >= 2:
+            actions.append({"type": "compare_wards", "label": f"So sánh Top {len(recs)}", "ward_codes": [r["ward_code"] for r in recs]})
+        if sec:
+            actions.append({"type": "filter_sector", "label": f"Lọc DN {sec}", "sector": sec})
+        elif recs:
+            actions.append({"type": "fly_ward", "label": f"Xem {recs[0]['name']}", "ward_code": recs[0]["ward_code"]})
+
+        mode, model_label = self._active_model_label()
+        payload: dict[str, Any] = {
+            "mode": "local_grounded",
+            "model": "Rule-based Market Engine (local_grounded)",
+            "preset": p,
+            "targetSector": sec,
+            "headline": headline,
+            "pillars": pillars,
+            "recommendations": recs,
+            "risks": risks,
+            "actions": actions,
+            "meta": {
+                "sampleCompanies": self.sample_companies,
+                "multiSectorCompanies": self.multi_sector_count,
+                "samplePois": self.sample_pois,
+                "totalSchools": self.total_schools,
+                "totalHigherEd": self.total_higher_ed,
+                "macroTotalEnterprises": MACRO_2026["total_enterprises"],
+                "macroTotalWorkers": MACRO_2026["total_workers"],
+            },
+        }
+
+        if mode == "gemini_grounded":
+            prompt = (
+                "Bạn là cố vấn chiến lược thị trường tỉnh Hưng Yên. CHỈ dùng số liệu JSON sau, không bịa số. "
+                'Trả về DUY NHẤT JSON: {"headline":"...","pillars":[{"title":"1. Địa bàn trọng tâm","detail":"..."},{"title":"2. Nguồn nhân lực & hạ tầng","detail":"..."},{"title":"3. Định vị cạnh tranh","detail":"..."}],"risks":["...","..."]}. '
+                f"Mỗi detail tối đa 2 câu ngắn.\nDỮ LIỆU: {json.dumps({'preset': p, 'sector': sec, 'talentFocus': talent_focus, 'top3': recs, 'macro2026': MACRO_2026, 'sample': payload['meta']}, ensure_ascii=False)}"
+            )
+            gem = self._try_gemini_json(prompt)
+            if gem and isinstance(gem.get("pillars"), list) and len(gem["pillars"]) >= 2:
+                payload["mode"] = "gemini_grounded"
+                payload["model"] = model_label
+                if isinstance(gem.get("headline"), str) and gem["headline"].strip():
+                    payload["headline"] = gem["headline"].strip()
+                payload["pillars"] = [
+                    {"title": str(x.get("title") or ""), "detail": str(x.get("detail") or "")}
+                    for x in gem["pillars"][:3]
+                    if isinstance(x, dict)
+                ]
+                if isinstance(gem.get("risks"), list) and gem["risks"]:
+                    payload["risks"] = [str(x) for x in gem["risks"][:2]]
+
+        return payload
+
+    def chat(
+        self,
+        message: str,
+        history: list[dict[str, Any]] | None = None,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        self._ensure_loaded()
+        ctx = context or {}
+        norm = f" {normalize_vi(message)} "
+        preset, target_sector, talent_focus, mentioned_codes = self._detect_intent(message, ctx)
+
+        if not self._is_in_domain(message, mentioned_codes):
+            return {
+                "mode": "local_grounded",
+                "model": "Rule-based Market Engine (local_grounded)",
+                "inDomain": False,
+                "reply": (
+                    "Mình chỉ hỗ trợ hỏi đáp trong phạm vi nghiên cứu thị trường tỉnh Hưng Yên "
+                    f"(104 xã/phường, {_fmt_int(self.sample_companies)} DN đa lĩnh vực, "
+                    f"{_fmt_int(self.sample_pois)} PoI, {_fmt_int(self.total_schools)} trường học, "
+                    f"tham chiếu TĐTKT 2026: {_fmt_int(MACRO_2026['total_enterprises'])} DN)."
+                ),
+                "recommendations": [],
+                "actions": [],
+                "suggestions": [
+                    "Phường Phố Hiến có gì nổi bật?",
+                    "Đâu có nhiều trường ĐH/CĐ nhất?",
+                    "So sánh Phố Hiến và Trần Lãm",
+                ],
+                "meta": {
+                    "sampleCompanies": self.sample_companies,
+                    "totalSchools": self.total_schools,
+                    "totalHigherEd": self.total_higher_ed,
+                },
+            }
+
+        ranked_retail = self._score_wards("retail", target_sector, False)
+        ranked_ind = self._score_wards("industrial", target_sector, True)
+        ranked_svc = self._score_wards("service", target_sector, True)
+        by_code_retail = {r["ward_code"]: r for r in ranked_retail}
+        by_code_ind = {r["ward_code"]: r for r in ranked_ind}
+        by_code_svc = {r["ward_code"]: r for r in ranked_svc}
+
+        is_greeting = any(k in norm for k in (" xin chao ", " chao ", " hello ", " hi ", " giup ")) and len(norm.strip()) <= 25
+        is_compare_intent = any(k in norm for k in ("so sanh", "doi chieu", "khac gi", "chon cai nao", "hon"))
+        is_edu_intent = any(k in norm for k in ("dai hoc", "cao dang", "nhieu truong", "nguon nhan luc", "nhan luc tot", "dao tao")) and not target_sector
+
+        recs: list[dict[str, Any]] = []
+        actions: list[dict[str, Any]] = []
+        reply = ""
+
+        if is_greeting:
+            reply = (
+                f"Chào bạn! Mình nắm dữ liệu Hưng Yên gồm 104 xã/phường, {_fmt_int(self.sample_companies)} DN "
+                f"({self.multi_sector_count} đa lĩnh vực), {_fmt_int(self.sample_pois)} PoI và "
+                f"{_fmt_int(self.total_schools)} trường học ({self.total_higher_ed} ĐH/CĐ/nghề). Bạn muốn phân tích địa bàn hay ngành nào?"
+            )
+        elif len(mentioned_codes) == 1 and not is_compare_intent:
+            wc = mentioned_codes[0]
+            wr = by_code_retail[wc]
+            wi = by_code_ind[wc]
+            ws = by_code_svc[wc]
+            top_sec = ", ".join(wr["topSectors"]) if wr["topSectors"] else "chưa rõ"
+            reply = (
+                f"{wr['name']} có {_fmt_int(wr['population'])} dân (mật độ {_fmt_int(wr['density'])} người/km², "
+                f"{wr['area_km2']} km²), {wr['companyCount']} DN mẫu (nổi bật: {top_sec}), "
+                f"{wr['poiCount']} PoI và {wr['schoolCount']} trường ({wr['higherEdCount']} ĐH/CĐ/nghề). "
+                f"Điểm cơ hội: Bán lẻ {wr['score']}/100 · Sản xuất {wi['score']}/100 · Dịch vụ {ws['score']}/100."
+            )
+            recs = [
+                {**wr, "reason": self._build_reason(wr, "retail", target_sector)},
+            ]
+            actions = [{"type": "fly_ward", "label": f"Bay tới {wr['name']}", "ward_code": wc}]
+        elif is_compare_intent and (len(mentioned_codes) >= 2 or len(ctx.get("compareWardCodes") or []) >= 2):
+            codes = mentioned_codes[:3] if len(mentioned_codes) >= 2 else [str(c) for c in ctx["compareWardCodes"] if str(c) in by_code_retail][:3]
+            items = [by_code_retail[c] for c in codes if c in by_code_retail]
+            pop_win = max(items, key=lambda x: x["population"])
+            dn_win = max(items, key=lambda x: x["companyCount"])
+            edu_win = max(items, key=lambda x: (x["higherEdCount"], x["schoolCount"]))
+            reply = (
+                f"Đối chiếu {', '.join(x['name'] for x in items)}: "
+                f"dân số cao nhất là {pop_win['name']} ({_fmt_int(pop_win['population'])}); "
+                f"DN mẫu nhiều nhất là {dn_win['name']} ({dn_win['companyCount']} DN); "
+                f"nguồn nhân lực mạnh nhất là {edu_win['name']} ({edu_win['schoolCount']} trường, {edu_win['higherEdCount']} ĐH/CĐ)."
+            )
+            recs = [{**x, "reason": self._build_reason(x, "retail", None)} for x in items]
+            actions = [{"type": "compare_wards", "label": "Mở bảng so sánh", "ward_codes": [x["ward_code"] for x in items]}]
+        elif is_edu_intent:
+            edu_top = sorted(ranked_retail, key=lambda x: (-x["higherEdCount"], -x["schoolCount"], -x["population"]))[:3]
+            reply = (
+                "Top 3 địa bàn có nguồn nhân lực & cơ sở đào tạo nổi bật nhất Hưng Yên (theo OSM): "
+                + "; ".join(f"{r['name']} ({r['higherEdCount']} ĐH/CĐ, {r['schoolCount']} trường)" for r in edu_top)
+                + f". Toàn tỉnh ghi nhận {_fmt_int(self.total_schools)} trường học ({self.total_higher_ed} ĐH/CĐ/nghề)."
+            )
+            recs = [{**r, "reason": f"{r['higherEdCount']} ĐH/CĐ · {r['schoolCount']} trường · {_fmt_int(r['population'])} dân"} for r in edu_top]
+            actions = [
+                {"type": "compare_wards", "label": "So sánh Top 3", "ward_codes": [r["ward_code"] for r in edu_top]},
+                {"type": "color_opportunity", "label": "Tô điểm cơ hội", "preset": "industrial"},
+            ]
+        else:
+            adv = self.advise(message, ctx)
+            reply = adv["summary"]
+            if adv.get("insights"):
+                reply += " " + adv["insights"][0]
+            recs = adv.get("recommendations", [])
+            actions = adv.get("actions", [])
+
+        mode, model_label = self._active_model_label()
+        if mode == "gemini_grounded" and not is_greeting:
+            recent = [
+                {"role": str(m.get("role", "user")), "text": str(m.get("text", ""))[:200]}
+                for m in (history or [])[-4:]
+                if isinstance(m, dict)
+            ]
+            prompt = (
+                "Bạn là trợ lý AI nghiên cứu thị trường tỉnh Hưng Yên. CHỈ trả lời trong domain Hưng Yên dựa trên dữ liệu JSON sau, "
+                "không bịa số liệu, tối đa 3 câu súc tích bằng tiếng Việt. "
+                'Trả về DUY NHẤT JSON: {"reply": "..."}.\n'
+                f"HỎI: {message}\nLỊCH SỬ: {json.dumps(recent, ensure_ascii=False)}\n"
+                f"DỮ LIỆU NỀN: {json.dumps({'answerSeed': reply, 'recommendations': recs, 'macro2026': MACRO_2026}, ensure_ascii=False)}"
+            )
+            gem = self._try_gemini_json(prompt)
+            if gem and isinstance(gem.get("reply"), str) and gem["reply"].strip():
+                reply = gem["reply"].strip()
+                return {
+                    "mode": "gemini_grounded",
+                    "model": model_label,
+                    "inDomain": True,
+                    "reply": reply,
+                    "recommendations": recs,
+                    "actions": actions,
+                    "suggestions": [],
+                    "meta": {
+                        "sampleCompanies": self.sample_companies,
+                        "totalSchools": self.total_schools,
+                        "totalHigherEd": self.total_higher_ed,
+                    },
+                }
+
+        return {
+            "mode": "local_grounded",
+            "model": "Rule-based Market Engine (local_grounded)",
+            "inDomain": True,
+            "reply": reply,
+            "recommendations": recs,
+            "actions": actions,
+            "suggestions": [],
+            "meta": {
+                "sampleCompanies": self.sample_companies,
+                "totalSchools": self.total_schools,
+                "totalHigherEd": self.total_higher_ed,
+            },
+        }

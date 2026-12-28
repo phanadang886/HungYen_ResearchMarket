@@ -10,23 +10,23 @@ const LAYER_SOURCES = {
   companies: 'CSDL DN công khai',
 }
 
-export default function DocsPanel({ manifest }) {
+export default function DocsPanel({ manifest, expanded }) {
   const layers = manifest?.layers ?? []
 
   return (
-    <div className="docs-panel">
+    <div className={`docs-panel ${expanded ? 'docs-full-grid' : ''}`}>
       <details className="doc-card" open>
         <summary>Dùng nhanh</summary>
         <div className="quick-rows">
-          <div><strong>Bản đồ</strong><span>Bật lớp, đổi màu, lọc nhanh</span></div>
+          <div><strong>Bản đồ</strong><span>Mặc định ẩn PoI & DN cho gọn; bật 1 click</span></div>
           <div><strong>Tìm kiếm</strong><span>Gõ không dấu, bay tới & popup</span></div>
-          <div><strong>Khám phá</strong><span>Xếp hạng, bán kính, so sánh</span></div>
-          <div><strong>AI gợi ý</strong><span>Đề xuất theo dân số, DN, ĐH/CĐ</span></div>
-          <div><strong>Thống kê</strong><span>Bấm cột biểu đồ để lọc</span></div>
+          <div><strong>Khám phá</strong><span>Xếp hạng, bán kính, so sánh xã</span></div>
+          <div><strong>AI</strong><span>Tách riêng Chiến lược & Hỏi đáp Hưng Yên</span></div>
+          <div><strong>Toàn trang</strong><span>Bấm ⤢ để đóng bản đồ, dùng như web thường</span></div>
         </div>
       </details>
 
-      <details className="doc-card">
+      <details className="doc-card" open={expanded}>
         <summary>6 lớp dữ liệu & nguồn</summary>
         <table className="doc-table">
           <thead>
@@ -48,17 +48,17 @@ export default function DocsPanel({ manifest }) {
         </table>
       </details>
 
-      <details className="doc-card">
-        <summary>Công thức điểm cơ hội</summary>
+      <details className="doc-card" open={expanded}>
+        <summary>Mô hình AI & công thức điểm cơ hội</summary>
         <ul className="doc-list">
           {Object.values(OPPORTUNITY_PRESETS).map((p) => (
             <li key={p.id}><strong>{p.label}:</strong> {p.shortDesc}.</li>
           ))}
         </ul>
         <ul className="doc-list note">
+          <li><strong>AI mặc định:</strong> <code>local_grounded</code> (Python rule-based tính trực tiếp từ dữ liệu thật, không cần API key).</li>
+          <li><strong>AI nâng cao (tùy chọn):</strong> tự dùng <code>gemini-2.5-flash</code> nếu cấu hình <code>GEMINI_API_KEY</code> trong <code>backend/.env</code>.</li>
           <li>Vĩ mô 2026: 17.650 DN, 519.396 lao động (TĐTKT 2026 – Cổng TTĐT tỉnh Hưng Yên).</li>
-          <li>Nguồn nhân lực tính theo trường học OSM (ĐH/CĐ/nghề trọng số cao nhất).</li>
-          <li>DN mở rộng gán tọa độ xấp xỉ nội vùng xã; PoI cộng đồng có thể thiếu ở nông thôn.</li>
         </ul>
       </details>
     </div>

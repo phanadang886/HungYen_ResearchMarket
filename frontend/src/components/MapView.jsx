@@ -248,7 +248,7 @@ export default function MapView({
   const [legendOpen, setLegendOpen] = useState(() => window.matchMedia('(min-width: 1440px) and (min-height: 760px)').matches)
   const managed = useRef([])
   const [map, setMap] = useState(null)
-  const [plain, setPlain] = useState(boundaries || !TOKEN)
+  const plain = !TOKEN
   const [error, setError] = useState('')
 
   const callbacksRef = useRef({ onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature })
@@ -498,21 +498,8 @@ export default function MapView({
         <button type="button" onClick={onCancelPick}>Hủy</button>
       </div>
     )}
-    <select
-      id="basemap-select"
-      name="basemap"
-      className="base"
-      aria-label="Bản đồ nền"
-      value={plain ? 'plain' : 'wemap'}
-      onChange={(e) => { setError(''); setPlain(e.target.value === 'plain') }}
-    >
-      <option disabled={!TOKEN} value="wemap">Bản đồ nền · WeMap</option>
-      <option value="plain">Nền trơn</option>
-    </select>
     {error && (
-      <div className="warning" role="alert">
-        {error} {!plain && <button type="button" onClick={() => { setError(''); setPlain(true) }}>Dùng nền trơn</button>}
-      </div>
+      <div className="warning" role="alert">{error}</div>
     )}
     <div className="controls">
       <button type="button" aria-label="Phóng to" onClick={() => map?.zoomIn()}>+</button>

@@ -201,6 +201,33 @@ class BackendApiTestCase(unittest.TestCase):
             self.assertEqual(ok.json()["preset"], "retail")
             self.assertEqual(ok.json()["meta"]["macroTotalEnterprises"], 17650)
 
+    def test_ai_strategy_and_chat_domain_guard(self) -> None:
+        self._seed_ai_data()
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+            client = TestClient(create_app(self.data_dir))
+            st = client.post(
+                "/api/ai/strategy",
+                json={"preset": "industrial", "targetSector": "Sản xuất", "talentFocus": True},
+            )
+            self.assertEqual(st.status_code, 200)
+            st_body = st.json()
+            self.assertEqual(st_body["preset"], "industrial")
+            self.assertEqual(len(st_body["pillars"]), 3)
+            self.assertIn("local_grounded", st_body["model"])
+
+            chat_ok = client.post("/api/ai/chat", json={"message": "Phường A có bao nhiêu trường đại học?"})
+            self.assertEqual(chat_ok.status_code, 200)
+            self.assertTrue(chat_ok.json()["inDomain"])
+            self.assertIn("Phường A", chat_ok.json()["reply"])
+
+            chat_off = client.post("/api/ai/chat", json={"message": "Cách nấu phở bò ngon nhất?"})
+            self.assertEqual(chat_off.status_code, 200)
+            self.assertFalse(chat_off.json()["inDomain"])
+            self.assertGreaterEqual(len(chat_off.json()["suggestions"]), 1)
+
+            bad = client.post("/api/ai/chat", json={"message": "   "})
+            self.assertEqual(bad.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
