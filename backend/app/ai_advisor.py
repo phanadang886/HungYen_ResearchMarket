@@ -29,6 +29,17 @@ MACRO_2026 = {
     "source": "Tổng điều tra kinh tế 2026 – Cổng TTĐT tỉnh Hưng Yên",
 }
 
+POI_LABELS_VI = {
+    "education": "Giáo dục",
+    "health": "Y tế",
+    "food": "Ăn uống",
+    "retail": "Bán lẻ",
+    "government": "Cơ quan hành chính",
+    "transport": "Giao thông",
+    "tourism": "Du lịch",
+    "other": "Khác",
+}
+
 POST_MERGER_NOTE = (
     "Tỉnh Hưng Yên mới (sau sáp nhập tỉnh Thái Bình từ 01/7/2025 theo NQ 202/2025/QH15 & "
     "NQ 1666/NQ-UBTVQH15) gồm 104 xã/phường, bao gồm cả các phường/xã thuộc Thái Bình cũ "
@@ -135,6 +146,11 @@ class MarketAdvisor:
         self.multi_sector_count = 0
         self.total_schools = 0
         self.total_higher_ed = 0
+        self.total_population = 0
+        self.total_area_km2 = 0.0
+        self.sector_counts: Counter[str] = Counter()
+        self.primary_sector_counts: Counter[str] = Counter()
+        self.poi_category_counts: Counter[str] = Counter()
         self._ensure_loaded()
 
     def _file_sig(self) -> dict[str, float]:
@@ -156,6 +172,11 @@ class MarketAdvisor:
         self.multi_sector_count = 0
         self.total_schools = 0
         self.total_higher_ed = 0
+        self.total_population = 0
+        self.total_area_km2 = 0.0
+        self.sector_counts = Counter()
+        self.primary_sector_counts = Counter()
+        self.poi_category_counts = Counter()
 
         wards_path = self.data_dir / "wards.geojson"
         if not wards_path.exists():
@@ -187,6 +208,8 @@ class MarketAdvisor:
             }
             self.wards.append(w)
             self.ward_by_code[code] = w
+            self.total_population += int(round(w["population"]))
+            self.total_area_km2 += w["area_km2"]
 
         comp_path = self.data_dir / "companies.geojson"
         if comp_path.exists():
@@ -203,6 +226,9 @@ class MarketAdvisor:
                     secs = [s0]
                 if len(secs) > 1:
                     self.multi_sector_count += 1
+                self.primary_sector_counts[secs[0]] += 1
+                for s in secs:
+                    self.sector_counts[s] += 1
                 w = self.ward_by_code.get(code)
                 if w:
                     w["companyCount"] += 1
@@ -216,6 +242,7 @@ class MarketAdvisor:
                 p = f.get("properties") or {}
                 self.sample_pois += 1
                 cat = str(p.get("category") or "other").strip() or "other"
+                self.poi_category_counts[cat] += 1
                 edu_level = str(p.get("edu_level") or "").strip()
                 if cat == "education":
                     self.total_schools += 1
@@ -595,7 +622,8 @@ class MarketAdvisor:
 
     _DOMAIN_RE = re.compile(
         r"\b(?:"
-        r"hung yen|thai binh|phuong|dvhc|dan so|mat do|dien tich|"
+        r"hung yen|thai binh|phuong|dvhc|xa nao|phuong nao|dia ban nao|"
+        r"dan so|dong dan|nhieu dan|it dan|mat do|dien tich|rong nhat|"
         r"doanh nghiep|cong ty|cty|dn|mst|nganh|linh vuc|"
         r"san xuat|thuong mai|ban le|f&b|cafe|ca phe|tra sua|nha hang|tiem banh|"
         r"dich vu|xay dung|bat dong san|bds|logistics|kho bai|van tai|"
@@ -618,6 +646,76 @@ class MarketAdvisor:
     _EDU_INTENT_RE = re.compile(
         r"\b(?:dai hoc|cao dang|dh/cd|dh|cd|hoc vien|nhieu truong|truong dh|truong cd|nguon nhan luc|nhan luc tot|dao tao|day nghe)\b"
     )
+
+    _SECTOR_OVERVIEW_RE = re.compile(
+        r"\b(?:linh vuc nao|nganh nao|nganh nghe nao|co cau nganh|phan bo nganh|thong ke nganh|"
+        r"nhieu doanh nghiep hoat dong|tap trung o linh vuc|tap trung o nganh|top nganh|top linh vuc)\b"
+    )
+
+    _POI_OVERVIEW_RE = re.compile(
+        r"\b(?:loai poi nao|nhom poi nao|tien ich nao nhieu|phan bo poi|co cau poi|nhieu tien ich loai nao|thong ke poi)\b"
+    )
+
+    def _sorted_sector_breakdown(self) -> list[dict[str, Any]]:
+        items = [
+            {
+                "sector": sec,
+                "multiSectorCount": cnt,
+                "primaryCount": self.primary_sector_counts.get(sec, 0),
+            }
+            for sec, cnt in self.sector_counts.items()
+        ]
+        items.sort(key=lambda x: (x["sector"] == "Chưa xác định", -x["multiSectorCount"], -x["primaryCount"], x["sector"]))
+        return items
+
+    def _province_stats_snapshot(self) -> dict[str, Any]:
+        sectors = self._sorted_sector_breakdown()
+        pois = [
+            {"category": c, "label": POI_LABELS_VI.get(c, c), "count": n}
+            for c, n in self.poi_category_counts.most_common()
+        ]
+        top_pop = [
+            {"name": w["name"], "ward_code": w["ward_code"], "population": int(round(w["population"])), "density": round(w["density"], 1)}
+            for w in sorted(self.wards, key=lambda x: -x["population"])[:5]
+        ]
+        top_dens = [
+            {"name": w["name"], "ward_code": w["ward_code"], "density": round(w["density"], 1), "population": int(round(w["population"]))}
+            for w in sorted(self.wards, key=lambda x: -x["density"])[:5]
+        ]
+        top_comp = [
+            {
+                "name": w["name"],
+                "ward_code": w["ward_code"],
+                "companyCount": w["companyCount"],
+                "topSectors": [k for k, _ in w["sectors"].most_common(3)],
+            }
+            for w in sorted(self.wards, key=lambda x: (-x["companyCount"], -x["population"]))[:5]
+        ]
+        top_poi = [
+            {"name": w["name"], "ward_code": w["ward_code"], "poiCount": w["poiCount"]}
+            for w in sorted(self.wards, key=lambda x: (-x["poiCount"], -x["population"]))[:5]
+        ]
+        top_edu = [
+            {"name": w["name"], "ward_code": w["ward_code"], "higherEdCount": w["higherEdCount"], "schoolCount": w["schoolCount"]}
+            for w in sorted(self.wards, key=lambda x: (-x["higherEdCount"], -x["schoolCount"], -x["population"]))[:5]
+        ]
+        return {
+            "totalWards": len(self.wards),
+            "totalPopulation": self.total_population,
+            "totalAreaKm2": round(self.total_area_km2, 2),
+            "sampleCompanies": self.sample_companies,
+            "multiSectorCompanies": self.multi_sector_count,
+            "samplePois": self.sample_pois,
+            "totalSchools": self.total_schools,
+            "totalHigherEd": self.total_higher_ed,
+            "sectorBreakdown": sectors,
+            "poiBreakdown": pois,
+            "topByPopulation": top_pop,
+            "topByDensity": top_dens,
+            "topByCompanies": top_comp,
+            "topByPois": top_poi,
+            "topByHigherEd": top_edu,
+        }
 
     def _is_in_domain(
         self,
@@ -817,7 +915,20 @@ class MarketAdvisor:
         is_greeting = any(k in norm for k in (" xin chao ", " chao ", " hello ", " hi ", " giup ")) and len(norm.strip()) <= 25
         is_compare_intent = any(k in norm for k in ("so sanh", "doi chieu", "khac gi", "chon cai nao", "hon"))
         is_clinic_intent = any(k in norm for k in ("phong kham", "benh vien", "nha thuoc", "y te"))
-        is_edu_intent = bool(self._EDU_INTENT_RE.search(norm)) and not is_clinic_intent and not is_compare_intent
+        is_sector_overview = len(mentioned_codes) == 0 and bool(self._SECTOR_OVERVIEW_RE.search(norm))
+        is_poi_overview = len(mentioned_codes) == 0 and bool(self._POI_OVERVIEW_RE.search(norm))
+        is_pop_rank = len(mentioned_codes) == 0 and any(k in norm for k in ("dong dan nhat", "dan so cao nhat", "nhieu dan nhat", "top dan so"))
+        is_dens_rank = len(mentioned_codes) == 0 and any(k in norm for k in ("mat do cao nhat", "mat do dan so cao nhat", "top mat do"))
+        is_area_rank = len(mentioned_codes) == 0 and any(k in norm for k in ("dien tich lon nhat", "rong nhat", "top dien tich"))
+        is_comp_rank = len(mentioned_codes) == 0 and not is_sector_overview and bool(
+            re.search(r"\b(?:xa|phuong|dia ban|khu vuc|dau|noi nao)\b.*\bnhieu\s+(?:doanh nghiep|cong ty|dn)\b", norm)
+        )
+        is_poi_rank = len(mentioned_codes) == 0 and not is_poi_overview and bool(
+            re.search(r"\b(?:xa|phuong|dia ban|khu vuc|dau|noi nao)\b.*\bnhieu\s+(?:poi|tien ich)\b", norm)
+        )
+        is_edu_intent = bool(self._EDU_INTENT_RE.search(norm)) and not is_clinic_intent and not is_compare_intent and not is_sector_overview
+
+        province_stats = self._province_stats_snapshot()
 
         recs: list[dict[str, Any]] = []
         actions: list[dict[str, Any]] = []
@@ -829,6 +940,57 @@ class MarketAdvisor:
                 f"({self.multi_sector_count} đa lĩnh vực), {_fmt_int(self.sample_pois)} PoI và "
                 f"{_fmt_int(self.total_schools)} trường học ({self.total_higher_ed} ĐH/CĐ/nghề). Bạn muốn phân tích địa bàn hay ngành nào?"
             )
+        elif is_sector_overview:
+            known_sectors = [s for s in province_stats["sectorBreakdown"] if s["sector"] != "Chưa xác định"]
+            top5 = known_sectors[:5]
+            if top5:
+                lead = top5[0]
+                detail_str = "; ".join(
+                    f"{s['sector']} ({_fmt_int(s['multiSectorCount'])} lượt đa ngành · {_fmt_int(s['primaryCount'])} DN ngành chính)"
+                    for s in top5
+                )
+                reply = (
+                    f"Trên mẫu {_fmt_int(self.sample_companies)} DN đã phân ngành chi tiết tại Hưng Yên "
+                    f"({self.multi_sector_count} DN đa lĩnh vực), dẫn đầu là {lead['sector']} "
+                    f"({_fmt_int(lead['multiSectorCount'])} lượt). Top 5 lĩnh vực: {detail_str}. "
+                    f"(Tham chiếu TĐTKT 2026: toàn tỉnh có {_fmt_int(MACRO_2026['total_enterprises'])} DN — số liệu phân ngành theo toàn bộ TĐTKT chưa công bố trong web)."
+                )
+                top_wards = self._score_wards("industrial" if lead["sector"] in INDUSTRIAL_SECTORS else "retail", lead["sector"], False)[:3]
+                recs = [{**r, "reason": self._build_reason(r, "retail", lead["sector"])} for r in top_wards]
+                actions = [{"type": "filter_sector", "label": f"Lọc DN {lead['sector']}", "sector": lead["sector"]}]
+            else:
+                reply = f"Chưa có dữ liệu phân ngành trong mẫu {_fmt_int(self.sample_companies)} DN hiện tại."
+        elif is_poi_overview:
+            top5 = province_stats["poiBreakdown"][:5]
+            detail_str = "; ".join(f"{p['label']} ({_fmt_int(p['count'])})" for p in top5)
+            reply = (
+                f"Trong {_fmt_int(self.sample_pois)} tiện ích PoI tại Hưng Yên (OSM), "
+                f"các nhóm lớn nhất gồm: {detail_str}."
+            )
+        elif is_pop_rank or is_dens_rank or is_area_rank or is_comp_rank or is_poi_rank:
+            if is_pop_rank:
+                top_w = sorted(ranked_retail, key=lambda x: -x["population"])[:3]
+                label_txt = "đông dân nhất"
+                fmt_row = lambda r: f"{r['name']} ({_fmt_int(r['population'])} dân)"
+            elif is_dens_rank:
+                top_w = sorted(ranked_retail, key=lambda x: -x["density"])[:3]
+                label_txt = "có mật độ dân số cao nhất"
+                fmt_row = lambda r: f"{r['name']} ({_fmt_int(r['density'])} người/km²)"
+            elif is_area_rank:
+                top_w = sorted(ranked_retail, key=lambda x: -x["area_km2"])[:3]
+                label_txt = "có diện tích lớn nhất"
+                fmt_row = lambda r: f"{r['name']} ({r['area_km2']} km²)"
+            elif is_comp_rank:
+                top_w = sorted(ranked_retail, key=lambda x: (-x["companyCount"], -x["population"]))[:3]
+                label_txt = "có nhiều doanh nghiệp mẫu nhất"
+                fmt_row = lambda r: f"{r['name']} ({r['companyCount']} DN)"
+            else:
+                top_w = sorted(ranked_retail, key=lambda x: (-x["poiCount"], -x["population"]))[:3]
+                label_txt = "có nhiều tiện ích PoI nhất"
+                fmt_row = lambda r: f"{r['name']} ({_fmt_int(r['poiCount'])} PoI)"
+            reply = f"Top 3 xã/phường {label_txt} tỉnh Hưng Yên: " + "; ".join(fmt_row(r) for r in top_w) + "."
+            recs = [{**r, "reason": self._build_reason(r, "retail", None)} for r in top_w]
+            actions = [{"type": "compare_wards", "label": "So sánh Top 3", "ward_codes": [r["ward_code"] for r in top_w]}]
         elif len(mentioned_codes) == 1 and not is_compare_intent:
             wc = mentioned_codes[0]
             wr = by_code_retail[wc]
@@ -888,9 +1050,10 @@ class MarketAdvisor:
                 "KHÔNG được từ chối hay nói ngoài phạm vi. "
                 "Trả lời trực tiếp câu hỏi bằng tiếng Việt tự nhiên trong 2-3 câu ngắn gọn, "
                 "CHỈ dùng đúng số liệu trong answerSeed và JSON DỮ LIỆU bên dưới, không bịa số liệu, không lặp mẫu câu máy móc. "
+                "Khi được hỏi về lĩnh vực/ngành doanh nghiệp, nhóm PoI, hoặc xếp hạng xã/phường, BẮT BUỘC trích dẫn trực tiếp số liệu từ provinceStats.sectorBreakdown, provinceStats.poiBreakdown và provinceStats.topBy* (ghi rõ trên mẫu 1.901 DN đa lĩnh vực đã phân ngành, có thể chú thích tham chiếu TĐTKT 2026: 17.650 DN) — TUYỆT ĐỐI KHÔNG nói rằng chưa có dữ liệu phân loại lĩnh vực. "
                 'Trả về DUY NHẤT JSON: {"reply": "..."}.\n'
                 f"HỎI: {message}\nLỊCH SỬ: {json.dumps(clean_history, ensure_ascii=False)}\n"
-                f"DỮ LIỆU: {json.dumps({'answerSeed': reply, 'sector': target_sector, 'recommendations': recs, 'macro2026': MACRO_2026, 'sample': {'companies': self.sample_companies, 'multiSector': self.multi_sector_count, 'schools': self.total_schools, 'higherEd': self.total_higher_ed}}, ensure_ascii=False)}"
+                f"DỮ LIỆU: {json.dumps({'answerSeed': reply, 'sector': target_sector, 'recommendations': recs, 'provinceStats': province_stats, 'macro2026': MACRO_2026}, ensure_ascii=False)}"
             )
             gem = self._try_gemini_json(prompt)
             if gem and isinstance(gem.get("reply"), str) and gem["reply"].strip():
