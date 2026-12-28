@@ -175,23 +175,39 @@ export function paintFor(id, metric) {
   }
 }
 
-export function buildFeaturePopupData(type, props = {}) {
+export function buildFeaturePopupData(type, props = {}, wardStats = null) {
   const p = props || {}
   switch (type) {
-    case 'wards':
+    case 'wards': {
+      const rows = [
+        ['Mã đơn vị', p.ward_code || NO_DATA_LABEL],
+        ['Dân số', formatNumber(p.population, 'người')],
+        ['Diện tích', formatNumber(p.area_km2, 'km²')],
+        ['Mật độ', formatNumber(p.density, 'người/km²')],
+      ]
+      if (wardStats) {
+        rows.push(['Điểm cơ hội', `${wardStats.score}/100 · Hạng #${wardStats.rank}/${wardStats.totalWards}`])
+        rows.push(['Doanh nghiệp', `${fmt(wardStats.companyCount)} DN mẫu`])
+        rows.push([
+          'Tiện ích & Trường',
+          `${fmt(wardStats.poiCount)} PoI · ${fmt(wardStats.schoolCount)} trường${wardStats.higherEdCount > 0 ? ` (${wardStats.higherEdCount} ĐH/CĐ)` : ''}`,
+        ])
+        if (wardStats.roadMainKm > 0 || wardStats.roadAlleyKm > 0) {
+          rows.push([
+            'Mạng lưới đường',
+            `${formatNumber(wardStats.roadMainKm, 'km')} trục chính · ${formatNumber(wardStats.roadAlleyKm, 'km')} ngõ (${wardStats.roadMainRatio}%)`,
+          ])
+        }
+      }
+      rows.push(['Năm số liệu', p.population_year != null ? String(p.population_year) : NO_DATA_LABEL])
       return {
         badge: 'Xã / Phường',
         badgeColor: '#225fd1',
         title: p.name || NO_DATA_LABEL,
-        rows: [
-          ['Mã đơn vị', p.ward_code || NO_DATA_LABEL],
-          ['Dân số', formatNumber(p.population, 'người')],
-          ['Diện tích', formatNumber(p.area_km2, 'km²')],
-          ['Mật độ', formatNumber(p.density, 'người/km²')],
-          ['Năm số liệu', p.population_year != null ? String(p.population_year) : NO_DATA_LABEL],
-        ],
+        rows,
         source: formatSource(p.source_population),
       }
+    }
     case 'roads': {
       const isAlley = p.is_alley === true || p.is_alley === 'true'
       return {

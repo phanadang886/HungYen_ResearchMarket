@@ -263,6 +263,9 @@ export function computeWardMetrics(wardsGeo, companiesGeo, poisGeo) {
       schoolCount: 0,
       higherEdCount: 0,
       highSchoolCount: 0,
+      roadMainKm: Number.isFinite(p.road_main_km) ? p.road_main_km : 0,
+      roadAlleyKm: Number.isFinite(p.road_alley_km) ? p.road_alley_km : 0,
+      roadMainRatio: Number.isFinite(p.road_main_ratio) ? p.road_main_ratio : 0,
       center: getFeatureCenter(f),
       feature: f,
     })
@@ -434,6 +437,95 @@ function pointInGeometry(lng, lat, geometry) {
   return false
 }
 
+function getGeomBBox(geometry) {
+  let minLng = Infinity
+  let minLat = Infinity
+  let maxLng = -Infinity
+  let maxLat = -Infinity
+  const walk = (node) => {
+    if (!Array.isArray(node)) return
+    if (typeof node[0] === 'number' && typeof node[1] === 'number') {
+      if (node[0] < minLng) minLng = node[0]
+      if (node[0] > maxLng) maxLng = node[0]
+      if (node[1] < minLat) minLat = node[1]
+      if (node[1] > maxLat) maxLat = node[1]
+      return
+    }
+    for (const child of node) walk(child)
+  }
+  walk(geometry?.coordinates)
+  return Number.isFinite(minLng) ? [minLng, minLat, maxLng, maxLat] : null
+}
+
+export function computeSectorMetrics(scoredRows, sector = '') {
+  const list = Array.isArray(scoredRows) ? scoredRows : []
+  let totalSectorCompanies = 0
+  let totalPopulation = 0
+
+  const draft = list.map((w, idx) => {
+    const sectorCount = sector ? (w.companiesBySector?.[sector] ?? 0) : (w.companyCount ?? 0)
+    const pop = Number.isFinite(w.population) ? w.population : 0
+    const densityPer10k = pop > 0 ? Number(((sectorCount / pop) * 10000).toFixed(2)) : 0
+    totalSectorCompanies += sectorCount
+    totalPopulation += pop
+    return { ...w, rank: idx + 1, sectorCount, densityPer10k }
+  })
+
+  const avgPer10k = totalPopulation > 0 ? Number(((totalSectorCompanies / totalPopulation) * 10000).toFixed(2)) : 0
+
+  const rows = draft.map((w) => {
+    let saturationKey = 'mid'
+    let saturationLabel = 'Cân bằng'
+    if (w.sectorCount === 0 || w.densityPer10k <= avgPer10k * 0.7) {
+      saturationKey = 'low'
+      saturationLabel = 'Dư địa cao'
+    } else if (w.densityPer10k >= avgPer10k * 1.4) {
+      saturationKey = 'high'
+      saturationLabel = 'Cạnh tranh dày'
+    }
+    return { ...w, saturationKey, saturationLabel }
+  })
+
+  const popCutoffCount = Math.max(1, Math.min(rows.length, Math.max(26, Math.ceil(rows.length * 0.25))))
+  const topPopPool = [...rows].sort((a, b) => b.population - a.population).slice(0, popCutoffCount)
+  const whiteSpaceWard = topPopPool.sort((a, b) => a.densityPer10k - b.densityPer10k || b.population - a.population)[0] || null
+
+  return {
+    sector,
+    rows,
+    totalSectorCompanies,
+    avgPer10k,
+    topOpportunityWard: rows[0] || null,
+    whiteSpaceWard,
+  }
+}
+
+export function buildCsvContent(headers, rows) {
+  const escape = (val) => {
+    const s = val == null ? '' : String(val)
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  }
+  const lines = [
+    headers.map(escape).join(','),
+    ...rows.map((row) => row.map(escape).join(',')),
+  ]
+  return `\uFEFF${lines.join('\r\n')}`
+}
+
+export function downloadCsv(filename, headers, rows) {
+  if (typeof document === 'undefined' || typeof Blob === 'undefined') return
+  const csv = buildCsvContent(headers, rows)
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 export function analyzeRadius(centerLngLat, radiusKm, geoData) {
   if (!centerLngLat || !Array.isArray(centerLngLat) || centerLngLat.length < 2) return null
   const [lon, lat] = centerLngLat
@@ -471,23 +563,87 @@ export function analyzeRadius(centerLngLat, radiusKm, geoData) {
     }
   }
 
-  const nearbyWards = []
+  const wardFeatures = geoData?.wards?.features ?? []
+  const indexedWards = wardFeatures.map((f) => ({
+    f,
+    code: String(f.properties?.ward_code || ''),
+    bbox: getGeomBBox(f.geometry),
+    center: getFeatureCenter(f),
+    pop: Number.isFinite(f.properties?.population) ? f.properties.population : 0,
+    density: Number.isFinite(f.properties?.density) ? f.properties.density : 0,
+  }))
+
+  // Deterministic disk lattice sampling for area-proportional population estimate
+  const latRad = (lat * Math.PI) / 180
+  const dLatMax = (radiusKm / EARTH_RADIUS_KM) * (180 / Math.PI)
+  const dLonMax = dLatMax / Math.max(0.01, Math.cos(latRad))
+  const gridSteps = 6
+  const samplePts = []
+  for (let gx = -gridSteps; gx <= gridSteps; gx++) {
+    for (let gy = -gridSteps; gy <= gridSteps; gy++) {
+      const slng = lon + (gx / gridSteps) * dLonMax
+      const slat = lat + (gy / gridSteps) * dLatMax
+      if (haversineKm(lon, lat, slng, slat) <= radiusKm) {
+        samplePts.push([slng, slat])
+      }
+    }
+  }
+  const diskAreaKm2 = Math.PI * radiusKm * radiusKm
+  const cellArea = samplePts.length > 0 ? diskAreaKm2 / samplePts.length : diskAreaKm2
+  const areaByCode = {}
+  const popByCode = {}
+  let centerWard = null
+
+  for (const w of indexedWards) {
+    if (!w.bbox) continue
+    if (w.bbox[0] <= lon && lon <= w.bbox[2] && w.bbox[1] <= lat && lat <= w.bbox[3]) {
+      if (pointInGeometry(lon, lat, w.f.geometry)) {
+        centerWard = w
+        break
+      }
+    }
+  }
+
+  for (const [slng, slat] of samplePts) {
+    for (const w of indexedWards) {
+      if (!w.bbox || !w.code) continue
+      if (w.bbox[0] <= slng && slng <= w.bbox[2] && w.bbox[1] <= slat && slat <= w.bbox[3]) {
+        if (pointInGeometry(slng, slat, w.f.geometry)) {
+          areaByCode[w.code] = (areaByCode[w.code] || 0) + cellArea
+          popByCode[w.code] = w
+          break
+        }
+      }
+    }
+  }
+
   let estimatedPopulation = 0
-  for (const f of geoData?.wards?.features ?? []) {
-    const c = getFeatureCenter(f)
-    if (!c) continue
-    const dist = haversineKm(lon, lat, c[0], c[1])
-    const contains = pointInGeometry(lon, lat, f.geometry)
-    if (contains || dist <= radiusKm) {
-      const pop = Number.isFinite(f.properties?.population) ? f.properties.population : 0
-      estimatedPopulation += pop
+  const matchedCodes = Object.keys(areaByCode)
+  if (matchedCodes.length > 0) {
+    for (const code of matchedCodes) {
+      const w = popByCode[code]
+      const est = w.density > 0 ? Math.min(w.pop || Infinity, w.density * areaByCode[code]) : 0
+      estimatedPopulation += est
+    }
+    estimatedPopulation = Math.round(estimatedPopulation)
+  } else if (centerWard?.density > 0) {
+    estimatedPopulation = Math.round(Math.min(centerWard.pop || Infinity, centerWard.density * diskAreaKm2))
+  }
+
+  const nearbyWards = []
+  for (const w of indexedWards) {
+    if (!w.center) continue
+    const dist = haversineKm(lon, lat, w.center[0], w.center[1])
+    const contains = centerWard?.code === w.code
+    const intersects = Boolean(w.code && areaByCode[w.code] > 0)
+    if (contains || intersects || dist <= radiusKm) {
       nearbyWards.push({
-        ward_code: f.properties?.ward_code,
-        name: f.properties?.name,
-        population: pop,
+        ward_code: w.f.properties?.ward_code,
+        name: w.f.properties?.name,
+        population: w.pop,
         distanceKm: Number(dist.toFixed(1)),
         contains,
-        feature: f,
+        feature: w.f,
       })
     }
   }

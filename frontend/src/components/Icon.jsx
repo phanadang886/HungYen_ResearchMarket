@@ -27,6 +27,9 @@ const icons = {
   landmark: 'M3 21h18M4 18h16M6 18v-7m4 7v-7m4 7v-7m4 7v-7M3 11l9-6 9 6z',
   globe: 'M12 22a10 10 0 110-20 10 10 0 010 20zM2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z',
   bookOpen: 'M2 5h7a3 3 0 013 3v12a2 2 0 00-2-2H2zm20 0h-7a3 3 0 00-3 3v12a2 2 0 012-2h8z',
+  market: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+  download: 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2',
+  printer: 'M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z',
 }
 
 export default function Icon({ name }) {

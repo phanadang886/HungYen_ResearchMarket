@@ -35,7 +35,7 @@ export default function SidePanel({
   compareWardCodes, onToggleCompareWard, onSelectWard,
   pickMode, onTogglePickMode, radiusKm, setRadiusKm, radiusAnalysis, onClearRadius,
   onSelectSectorChart, onSelectCategoryChart,
-  apiBase, selectedFeature, onExecuteAiAction,
+  apiBase, selectedFeature, onExecuteAiAction, onOpenMarket,
 }) {
   const [statTab, setStatTab] = useState('pop')
   const layers = manifest?.layers ?? []
@@ -274,6 +274,7 @@ export default function SidePanel({
             setRadiusKm={setRadiusKm}
             radiusAnalysis={radiusAnalysis}
             onClearRadius={onClearRadius}
+            onOpenMarket={onOpenMarket}
           />
         )}
 
