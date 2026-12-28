@@ -186,29 +186,45 @@ export default function LandingPage({ manifest, geoData, onOpenMap, onOpenCultur
         </div>
       </section>
 
-      {/* SECTION 01: TIỀM NĂNG KINH TẾ & DỰ ÁN TRỌNG ĐIỂM */}
+      {/* SECTION 01: TIỀM NĂNG KINH TẾ & DỰ ÁN TRỌNG ĐIỂM (ẢNH TRÁI · CHỮ PHẢI) */}
       <section className="lp-section" id="kinh-te">
-        <div className="lp-shell lp-split-asymmetric">
-          <div className="lp-sticky-col">
-            <p className="lp-section-index">01 / KINH TẾ &amp; HẠ TẦNG 2025–2026</p>
-            <RevealPhrase
-              as="h2"
-              stepDelay={85}
-              className="lp-section-title"
-              lines={[
-                { text: 'Không gian mới,' },
-                { text: 'từ Vành đai 4 Thủ đô' },
-                { text: 'vươn thẳng ra biển.', accent: true },
-              ]}
-            />
-            <RevealBlock as="p" delay={260} className="lp-section-lead">
-              Hợp nhất Hưng Yên và Thái Bình từ 01/07/2025 (NQ 202/2025/QH15 &amp; NQ 1666/NQ-UBTVQH15)
-              tạo ra hành lang công nghiệp – đô thị – cảng biển liên hoàn. Quy mô GRDP 2026 ước đạt
-              <strong> 379.545 tỷ đồng</strong>, hướng tới mục tiêu 2027 đạt 429.000 tỷ đồng (≥10,5%).
+        <div className="lp-shell">
+          <div className="lp-zigzag">
+            <RevealBlock as="figure" delay={60} className="lp-zigzag-media">
+              <div className="lp-zigzag-frame">
+                <img
+                  src="/home/do-thi-hung-yen.jpg"
+                  alt="Đô thị mới phía Tây Bắc Hưng Yên kết nối Vành đai 4 Thủ đô"
+                  loading="lazy"
+                />
+                <figcaption className="lp-zigzag-caption">
+                  <strong>FIG. 01</strong>
+                  <span>Đô thị mới phía Tây Bắc Hưng Yên · Cửa ngõ Vành đai 4</span>
+                </figcaption>
+              </div>
             </RevealBlock>
+
+            <div className="lp-zigzag-copy">
+              <p className="lp-section-index">01 / KINH TẾ &amp; HẠ TẦNG 2025–2026</p>
+              <RevealPhrase
+                as="h2"
+                stepDelay={85}
+                className="lp-section-title"
+                lines={[
+                  { text: 'Không gian mới,' },
+                  { text: 'từ Vành đai 4 Thủ đô' },
+                  { text: 'vươn thẳng ra biển.', accent: true },
+                ]}
+              />
+              <RevealBlock as="p" delay={240} className="lp-section-lead">
+                Hợp nhất Hưng Yên và Thái Bình từ 01/07/2025 (NQ 202/2025/QH15 &amp; NQ 1666/NQ-UBTVQH15)
+                tạo ra hành lang công nghiệp – đô thị – cảng biển liên hoàn. Quy mô GRDP 2026 ước đạt
+                <strong> 379.545 tỷ đồng</strong>, hướng tới mục tiêu 2027 đạt 429.000 tỷ đồng (≥10,5%).
+              </RevealBlock>
+            </div>
           </div>
 
-          <div className="lp-ruled-list">
+          <div className="lp-ruled-grid">
             {[
               {
                 tag: 'GRDP 379.545 tỷ · +11,56%',
@@ -241,21 +257,41 @@ export default function LandingPage({ manifest, geoData, onOpenMap, onOpenCultur
         </div>
       </section>
 
-      {/* SECTION 02: HIỆN TRẠNG FDI & DOANH NGHIỆP */}
+      {/* SECTION 02: HIỆN TRẠNG FDI & DOANH NGHIỆP (CHỮ TRÁI · ẢNH PHẢI) */}
       <section className="lp-band-dark" id="fdi">
         <div className="lp-shell">
-          <div className="lp-dark-head">
-            <p className="lp-section-index dark">02 / HIỆN TRẠNG FDI &amp; DOANH NGHIỆP</p>
-            <RevealPhrase
-              as="h2"
-              stepDelay={85}
-              className="lp-section-title dark"
-              lines={[
-                { text: 'Hơn 19 tỷ USD vốn FDI.' },
-                { text: 'Tâm điểm mới của' },
-                { text: 'chuỗi cung ứng công nghệ.', accent: true },
-              ]}
-            />
+          <div className="lp-zigzag reverse">
+            <div className="lp-zigzag-copy">
+              <p className="lp-section-index dark">02 / HIỆN TRẠNG FDI &amp; DOANH NGHIỆP</p>
+              <RevealPhrase
+                as="h2"
+                stepDelay={85}
+                className="lp-section-title dark"
+                lines={[
+                  { text: 'Hơn 19 tỷ USD vốn FDI.' },
+                  { text: 'Tâm điểm mới của' },
+                  { text: 'chuỗi cung ứng công nghệ.', accent: true },
+                ]}
+              />
+              <RevealBlock as="p" delay={240} className="lp-section-lead dark">
+                Tâm điểm nổi bật là nhà máy Molex 1 tỷ USD tại KCN Thăng Long II (09/2026) cùng chuỗi
+                cung ứng Nhật – Hàn – Trung mở rộng mạnh ở Phố Nối A, Yên Mỹ II, KCN Sạch và Green iP-3.
+              </RevealBlock>
+            </div>
+
+            <RevealBlock as="figure" delay={100} className="lp-zigzag-media">
+              <div className="lp-zigzag-frame dark">
+                <img
+                  src="/home/kcn-hung-yen.jpg"
+                  alt="Hạ tầng khu công nghiệp công nghệ cao và chuỗi cung ứng FDI"
+                  loading="lazy"
+                />
+                <figcaption className="lp-zigzag-caption dark">
+                  <strong>FIG. 02</strong>
+                  <span>Hạ tầng khu công nghiệp công nghệ cao · Chuỗi cung ứng FDI</span>
+                </figcaption>
+              </div>
+            </RevealBlock>
           </div>
 
           <RevealBlock as="div" delay={140} className="lp-dark-metrics">
@@ -318,11 +354,25 @@ export default function LandingPage({ manifest, geoData, onOpenMap, onOpenCultur
         </div>
       </section>
 
-      {/* SECTION 03: VĂN HÓA, DI SẢN & CON NGƯỜI */}
+      {/* SECTION 03: VĂN HÓA, DI SẢN & CON NGƯỜI (ẢNH TRÁI · CHỮ PHẢI) */}
       <section className="lp-section" id="van-hoa">
         <div className="lp-shell">
-          <div className="lp-culture-head">
-            <div>
+          <div className="lp-zigzag lp-zigzag-spacious">
+            <RevealBlock as="figure" delay={60} className="lp-zigzag-media">
+              <div className="lp-zigzag-frame">
+                <img
+                  src="/culture/pho-hien-chua-chuong.jpg"
+                  alt="Quần thể di tích Phố Hiến và Chùa Chuông, Hưng Yên"
+                  loading="lazy"
+                />
+                <figcaption className="lp-zigzag-caption">
+                  <strong>FIG. 03</strong>
+                  <span>Quần thể Phố Hiến &amp; Chùa Chuông · Di tích Quốc gia đặc biệt</span>
+                </figcaption>
+              </div>
+            </RevealBlock>
+
+            <div className="lp-zigzag-copy">
               <p className="lp-section-index">03 / VĂN HÓA, DI SẢN &amp; CON NGƯỜI</p>
               <RevealPhrase
                 as="h2"
@@ -335,11 +385,11 @@ export default function LandingPage({ manifest, geoData, onOpenMap, onOpenCultur
                   { text: 'gặp nguồn nhân lực trẻ.', accent: true },
                 ]}
               />
+              <RevealBlock as="p" delay={240} className="lp-section-lead">
+                Sức hấp dẫn của một thị trường không chỉ nằm ở nhà xưởng hay tuyến đường, mà ở nền tảng
+                văn hóa hiếu học, bản sắc cộng đồng và mạng lưới {fmt(schools)} trường học ({fmt(higherEd)} cơ sở ĐH/CĐ/nghề) tại chỗ.
+              </RevealBlock>
             </div>
-            <RevealBlock as="p" delay={260} className="lp-culture-note">
-              Sức hấp dẫn của một thị trường không chỉ nằm ở nhà xưởng hay tuyến đường, mà ở nền tảng
-              văn hóa hiếu học, bản sắc cộng đồng và mạng lưới đào tạo nhân lực tại chỗ.
-            </RevealBlock>
           </div>
 
           <div className="lp-culture-grid">
@@ -372,23 +422,63 @@ export default function LandingPage({ manifest, geoData, onOpenMap, onOpenCultur
               </RevealBlock>
             ))}
           </div>
-          {onOpenCulture && (
-            <RevealBlock as="div" delay={240} className="lp-culture-cta">
-              <button type="button" className="lp-btn-outline" onClick={onOpenCulture}>
-                <Icon name="landmark" />
-                <span>Khám phá Văn hóa – Xã hội</span>
-                <Icon name="arrowRight" />
-              </button>
-            </RevealBlock>
-          )}
         </div>
       </section>
 
-      {/* SECTION 04: NỀN TẢNG MARKET RESEARCH */}
-      <section className="lp-section lp-section-alt" id="chuc-nang">
+      {/* SECTION 04: KHÔNG GIAN BIỂN, ẨM THỰC & LÀNG NGHỀ (CHỮ TRÁI · ẢNH PHẢI) */}
+      <section className="lp-section lp-section-alt" id="ban-sac">
+        <div className="lp-shell">
+          <div className="lp-zigzag reverse">
+            <div className="lp-zigzag-copy">
+              <p className="lp-section-index">04 / KHÔNG GIAN BIỂN, ẨM THỰC &amp; LÀNG NGHỀ</p>
+              <RevealPhrase
+                as="h2"
+                stepDelay={80}
+                className="lp-section-title"
+                lines={[
+                  { text: 'Từ nhãn lồng Phố Hiến,' },
+                  { text: 'làng nghề 400 năm đến' },
+                  { text: 'bình minh Cồn Vành.', accent: true },
+                ]}
+              />
+              <RevealBlock as="p" delay={220} className="lp-section-lead">
+                Mở rộng ra không gian biển sau sáp nhập cùng 18 dấu ấn văn hóa – xã hội: Nhãn lồng Phố Hiến,
+                Gà Đông Tảo (Hoàn Long), Tương Bần (Mỹ Hào), Bánh cáy (Đông Hưng), Canh cá (Quỳnh Phụ),
+                Chạm bạc Đồng Xâm (Trà Giang) và Dệt đũi Nam Cao (Lê Lợi).
+              </RevealBlock>
+              {onOpenCulture && (
+                <RevealBlock as="div" delay={300} className="lp-culture-cta">
+                  <button type="button" className="lp-btn-outline" onClick={onOpenCulture}>
+                    <Icon name="landmark" />
+                    <span>Khám phá Văn hóa – Xã hội</span>
+                    <Icon name="arrowRight" />
+                  </button>
+                </RevealBlock>
+              )}
+            </div>
+
+            <RevealBlock as="figure" delay={100} className="lp-zigzag-media">
+              <div className="lp-zigzag-frame">
+                <img
+                  src="/culture/con-vanh.jpg"
+                  alt="Khu du lịch sinh thái biển Cồn Vành, Hưng Yên"
+                  loading="lazy"
+                />
+                <figcaption className="lp-zigzag-caption">
+                  <strong>FIG. 04</strong>
+                  <span>Biển sinh thái Cồn Vành · Không gian biển mới sau sáp nhập</span>
+                </figcaption>
+              </div>
+            </RevealBlock>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 05: NỀN TẢNG MARKET RESEARCH */}
+      <section className="lp-section" id="chuc-nang">
         <div className="lp-shell">
           <div className="lp-features-head">
-            <p className="lp-section-index">04 / NỀN TẢNG PHÂN TÍCH THỊ TRƯỜNG</p>
+            <p className="lp-section-index">05 / NỀN TẢNG PHÂN TÍCH THỊ TRƯỜNG</p>
             <RevealPhrase
               as="h2"
               stepDelay={80}
