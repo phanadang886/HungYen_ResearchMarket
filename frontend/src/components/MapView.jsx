@@ -271,6 +271,7 @@ export default function MapView({
   activePoiFilter = '',
   onQuickFilterPoi,
   boundaries,
+  onConsumeTarget,
   onResetTarget,
 }) {
   const container = useRef(null)
@@ -282,8 +283,8 @@ export default function MapView({
   const plain = !TOKEN
   const [error, setError] = useState('')
 
-  const callbacksRef = useRef({ onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature })
-  callbacksRef.current = { onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature }
+  const callbacksRef = useRef({ onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature, onResetTarget, onConsumeTarget })
+  callbacksRef.current = { onStartRadiusAt, onToggleCompareWard, compareWardCodes, onPickPoint, onSelectFeature, onResetTarget, onConsumeTarget }
 
   function buildActions(type, feature, lngLat) {
     const acts = []
@@ -315,7 +316,12 @@ export default function MapView({
     if (!coords) return
     const popupData = buildFeaturePopupData(type, feature.properties)
     const actions = buildActions(type, feature, coords)
-    if (clickPopupRef.current) clickPopupRef.current.remove()
+    if (clickPopupRef.current) {
+      const prev = clickPopupRef.current
+      clickPopupRef.current = null
+      activePopupLayerRef.current = null
+      prev.remove()
+    }
     const popup = new wemapgl.Popup({
       offset: 12,
       className: 'feature-popup',
@@ -330,6 +336,7 @@ export default function MapView({
       if (clickPopupRef.current === popup) {
         clickPopupRef.current = null
         activePopupLayerRef.current = null
+        callbacksRef.current.onResetTarget?.()
       }
     })
     clickPopupRef.current = popup
@@ -371,9 +378,10 @@ export default function MapView({
       removed = true
       observer.disconnect()
       if (clickPopupRef.current) {
-        try { clickPopupRef.current.remove() } catch { /* ignore */ }
+        const prev = clickPopupRef.current
         clickPopupRef.current = null
         activePopupLayerRef.current = null
+        try { prev.remove() } catch { /* ignore */ }
       }
       managed.current = []
       try { instance.remove() } catch { /* ignore */ }
@@ -401,9 +409,10 @@ export default function MapView({
 
   useEffect(() => {
     if (clickPopupRef.current && activePopupLayerRef.current && !visibleIds?.has(activePopupLayerRef.current)) {
-      clickPopupRef.current.remove()
+      const prev = clickPopupRef.current
       clickPopupRef.current = null
       activePopupLayerRef.current = null
+      prev.remove()
     }
   }, [visibleIds])
 
@@ -468,11 +477,12 @@ export default function MapView({
       const hits = map.queryRenderedFeatures(event.point, { layers: layerIds })
       if (!hits.length) {
         if (clickPopupRef.current) {
-          clickPopupRef.current.remove()
+          const prev = clickPopupRef.current
           clickPopupRef.current = null
           activePopupLayerRef.current = null
+          prev.remove()
         }
-        callbacksRef.current.onSelectFeature?.(null)
+        callbacksRef.current.onResetTarget?.()
         return
       }
       let chosenType = null
@@ -533,6 +543,7 @@ export default function MapView({
     if (target.type) {
       openFeaturePopup(map, target.type, target.feature, null)
     }
+    callbacksRef.current.onConsumeTarget?.()
   }, [map, target])
 
   useEffect(() => {
