@@ -24,10 +24,10 @@ Các mục bên dưới là checklist toàn dự án. Kết quả M1 không thay
 
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
-| PU-01 | Click xã: hiện tên, dân số, mật độ, năm, nguồn | [!] | BUG-03: chưa triển khai |
-| PU-02 | Xã thiếu số liệu: hiện "Chưa có số liệu", không hiện null/NaN | [ ] | Chờ BUG-03 |
-| PU-03 | Click PoI, công ty, đường: popup đúng lớp | [ ] | Chờ BUG-03 |
-| PU-04 | Số có dấu phân cách nghìn, có đơn vị; lớp đã tắt không hiện popup | [ ] | Chờ BUG-03 |
+| PU-01 | Click xã: hiện tên, dân số, mật độ, năm, nguồn | [x] | Đã sửa (PR #33, `26343aa`): popup click tương tác qua `buildFeaturePopupData()` |
+| PU-02 | Xã thiếu số liệu: hiện "Chưa có số liệu", không hiện null/NaN | [x] | Đã sửa (PR #33) và kiểm chứng đơn vị null-safe trong `frontend.test.mjs` |
+| PU-03 | Click PoI, công ty, đường: popup đúng lớp | [x] | Đã sửa (PR #33): ưu tiên `companies > pois > roads > wards`, render DOM an toàn (`textContent`) |
+| PU-04 | Số có dấu phân cách nghìn, có đơn vị; lớp đã tắt không hiện popup | [x] | Đã sửa (PR #33): tự đóng popup khi tắt lớp |
 
 ## 4. Bộ lọc và tìm kiếm
 
@@ -35,7 +35,7 @@ Các mục bên dưới là checklist toàn dự án. Kết quả M1 không thay
 |---|---|---|---|
 | FL-01 | Lọc PoI theo loại | [x] | Đã thử trên dữ liệu thật (lọc "tourism") |
 | FL-02 | Lọc công ty theo ngành | [x] | |
-| FL-03 | Tên nhóm trong bộ lọc bằng tiếng Việt | [!] | BUG-07: hiện `tourism` và các nhóm khác bằng tiếng Anh |
+| FL-03 | Tên nhóm trong bộ lọc bằng tiếng Việt | [x] | Đã sửa (PR #33, `26343aa`): dịch đủ 8 nhóm PoI sang tiếng Việt, sắp xếp theo locale `vi` |
 | FL-04 | Nút "Đặt lại bộ lọc" | [x] | |
 | SR-01 | Gõ tên ra danh sách gợi ý | [~] | Mới thử trên dữ liệu mẫu |
 | SR-02 | Tìm tên thật (ví dụ "Trần Lãm"), bấm gợi ý thì bản đồ bay tới vị trí | [x] | |
@@ -44,13 +44,13 @@ Các mục bên dưới là checklist toàn dự án. Kết quả M1 không thay
 
 | Mã | Hạng mục | KQ | Ghi chú |
 |---|---|---|---|
-| ST-01 | Tab "Thống kê" hiện số đối tượng khớp manifest | [x] | 1 / 104 / 85.655 / 3.345 / 30 |
-| ST-02 | Có ≥ 2 biểu đồ dùng dữ liệu thật | [x] | 27/12: xác nhận trực tiếp trên develop, tab "Thống kê" hiển thị đủ 3 biểu đồ: top 10 dân số, công ty theo ngành, PoI theo nhóm. Đã kiểm tra dữ liệu và tooltip. |
-| ST-03 | Số liệu biểu đồ khớp file GeoJSON | [x] | 25/12, đối chiếu Python: top 10 (92.136 → 49.134), công ty 30, PoI 3.345; từng nhóm khớp |
-| ST-04 | Xã `population = null` không làm lỗi biểu đồ | [~] | Dữ liệu thật có 0/104 xã null nên chưa thử được đường null. Thử bằng bản sao dữ liệu có 1 xã null |
-| ST-05 | Biểu đồ "Công ty theo ngành (mẫu 30 công ty)" đúng | [x] | 30 công ty; 15 "Chưa phân loại" xếp cuối; bảng tổng 30 và 100,0% (các dòng cộng 99,8% do làm tròn 6 dòng 3,3%) |
-| ST-06 | Biểu đồ "PoI theo nhóm (3.345 điểm)" đúng | [x] | 8 nhóm, nhãn tiếng Việt; tổng 3.345; tỷ lệ cộng 100,0%; nhóm "Khác" 1.145 (34,2%), xem D-06 |
-| ST-07 | Mỗi biểu đồ có dòng "Nguồn" | [x] | Cả 3 biểu đồ có nguồn. Công ty ghi 2 nguồn nối bằng dấu phẩy (nên đổi `"; "`). PoI chỉ ghi "OSM": thêm "© OpenStreetMap contributors, ODbL 1.0" vào slide/báo cáo |
+| ST-01 | Tab "Thống kê" hiện số đối tượng khớp manifest | [x] | 28/12 (Final v5): 1 / 104 / 85.655 / 3.345 / 240 |
+| ST-02 | Có ≥ 2 biểu đồ dùng dữ liệu thật | [x] | 28/12 (Final v5): tab "Thống kê" hiển thị đủ 3 biểu đồ: top 10 dân số, công ty theo ngành, PoI theo nhóm |
+| ST-03 | Số liệu biểu đồ khớp file GeoJSON | [x] | 28/12 (Final v5): đối chiếu Python & `frontend.test.mjs` — top 10 (92.136 → 49.134), công ty 240, PoI 3.345 |
+| ST-04 | Xã `population = null` không làm lỗi biểu đồ | [x] | 28/12 (Final v5): `frontend/src/map/stats.js` lọc/bảo vệ null và có unit test `frontend.test.mjs` |
+| ST-05 | Biểu đồ "Công ty theo ngành" đúng | [x] | 28/12 (Final v5): 240 doanh nghiệp (Sản xuất 136, Thương mại 39, Xây dựng 18, BĐS 17, Dịch vụ 13, Vận tải 5, Logistics 4, Năng lượng 4, Môi trường 2, Chưa xác định 2); tiêu đề động |
+| ST-06 | Biểu đồ "PoI theo nhóm (3.345 điểm)" đúng | [x] | 8 nhóm, nhãn tiếng Việt; tổng 3.345; tỷ lệ cộng 100,0%; nhóm "Khác" 1.145 (34,2%) |
+| ST-07 | Mỗi biểu đồ có dòng "Nguồn" | [x] | 28/12 (Final v5): nối nguồn bằng `"; "`, ghi nhận `© OpenStreetMap contributors, ODbL 1.0` trong UI và báo cáo |
 
 ## 6. Hiệu năng
 
@@ -74,7 +74,7 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 | RS-03 | 390x844 | [x] | 26/12: bản đồ, thu gọn/mở, cuộn panel, biểu đồ, đổi cỡ, không cuộn ngang đều đạt. Chú giải thu gọn mặc định nên không che bản đồ. Khi panel mở, bản đồ còn khoảng một nửa chiều cao màn hình (đạt, không chặn). Ảnh: `t040-390-expanded.png`, `t040-390-chart.png`, `t040-390-collapsed.png`. Thay cho bằng chứng khung 375x667 |
 | RS-04 | 768x1024 (tablet) | [x] | 26/12: ổn như 1366x768. Lỗi duy nhất thấy trên ảnh là tên nhóm tiếng Anh trong bộ lọc, đã ghi ở BUG-07. Ảnh: `t040-768-layers.png` |
 | RS-05 | Nhãn trục biểu đồ không bị cắt khi cuộn hết panel (390x844) | [x] | 26/12: ảnh t040-390-chart-axis.png |
-| RS-06 | Nút bấm đủ lớn trên màn hình cảm ứng (390x844) | [~] | 26/12: các nút chính đạt; nút thu gọn/mở panel nhỏ, ghi BUG-10 (P4 sửa sau) |
+| RS-06 | Nút bấm đủ lớn trên màn hình cảm ứng (390x844) | [x] | Đã sửa (PR #33, `26343aa`): nút thu gọn/mở SidePanel tối thiểu `44×44 px` trên mobile |
 | BR-01 | Chrome | [x] | |
 | BR-02 | Edge | [~] | Kiểm lại trên bản mới (làm sau khi P4 merge popup/SidePanel) |
 
@@ -94,9 +94,9 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 |---|---|---|---|
 | DT-01 | `python scripts/check_data.py` báo 0 lỗi | [x] | 83.767 cảnh báo (tên rỗng, file đường nặng) |
 | DT-02 | Đủ 5 lớp, 104 xã/phường, tổng dân số khớp 3.567.943 | [x] | Lệch 0,0% |
-| DT-03 | Công ty đạt quy mô 100–300 | [!] | Mới 30 điểm, xem mục "Vấn đề dữ liệu" |
-| BD-01 | `npm run build` thành công | [x] | 26/12, nhánh p5/day8-t040-responsive |
-| BD-02 | Không có token/.env trong `git status` | [x] | |
+| DT-03 | Công ty đạt quy mô 100–300 | [x] | 28/12 (PR #32, `0232cfd`): 240 doanh nghiệp thật, 240/240 mã số thuế duy nhất & nằm trong ranh xã/phường |
+| BD-01 | `npm run build` thành công | [x] | 28/12 (PR #33, `26343aa`): `npm run build` exit `0` (`621 modules`) |
+| BD-02 | Không có token/.env trong `git status` | [x] | 28/12: `python scripts/check_security.py` exit `0` (`0 lỗi`) |
 
 ## Bảng bug
 
@@ -104,14 +104,14 @@ Kiểm bằng Chrome DevTools > Toggle device toolbar, chế độ Responsive, c
 |---|---|---|---|---|---|---|
 | BUG-01 | SidePanel/biểu đồ chưa được gắn; tab "Thống kê" của P4 mới chỉ hiện số đối tượng. 25/12: SidePanel đã gắn trong `App.jsx` (hash: 32dbfcc), tab "Thống kê" hiện 3 biểu đồ trên nhánh `p5/day7-t035-company-poi-charts`; kiểm lại trên `develop` sau khi merge | Mở web từ `develop`, bấm tab "Thống kê" | screenshots/bug-01.webp | P0 | P4 | Đã xác nhận trên develop (27/12): SidePanel hoạt động, tab Thống kê hiển thị đủ 3 biểu đồ. Console không còn lỗi đỏ sau khi khởi động Backend. |
 | BUG-02 | Trang trắng do giải xung đột `App.jsx` sai (dùng `samples`, `error`, `base` chưa khai báo). Nguyên nhân: P5 giải xung đột sai khi merge `p5/day3-qa` | Pull `develop` lỗi, chạy `npm run dev` | Console: `ReferenceError` (chưa có ảnh) | P0 | P4 | Đã sửa (hash: 32dbfcc) |
-| BUG-03 | Popup chưa triển khai, click lớp nào cũng không hiện thông tin | Click vào xã, PoI, công ty | Không có (chưa có tính năng) | P0 | P4 | Mở |
-| BUG-04 | Ranh giới tỉnh tô xám nhẹ làm màu xã đậm hơn; chú giải vẽ ô rỗng chỉ có viền | Bật riêng lớp "Ranh giới tỉnh" | screenshots/bug-04-ranh-gioi-tinh.png | P2 | P4 | Mở |
-| BUG-05 | Zoom toàn tỉnh, bật cả 5 lớp: 85.655 đoạn đường và chấm PoI to phủ kín, che màu xã. Gợi ý: đặt `minzoom` cho đường, giảm cỡ chấm PoI | Bật cả 5 lớp ở mức zoom mặc định | screenshots/bug-05-5-lop-zoom-toan-tinh.png | P1 | P4 | Mở |
-| BUG-06 | Chấm đỏ ở lớp PoI không có trong chú giải (chưa rõ thuộc nhóm nào) | Chỉ bật lớp "Điểm PoI" | screenshots/bug-06-chu-giai-thieu-cham-do.png | P1 | P4 | Mở |
-| BUG-07 | Bộ lọc hiển thị tên nhóm tiếng Anh (`tourism`, `retail`, `transport`, `food`, `other`, `government`) lẫn với tiếng Việt ("Giáo dục", "Y tế"); `labels` mới dịch `education`, `health`. 26/12: thấy lại ở 768x1024 | Chọn danh sách "Loại tiện ích" | screenshots/bug-07-loc-tieng-anh.png, screenshots/t040-768-layers.png | P1 | P4 | Mở |
-| BUG-08 | Side panel có độ rộng cố định, chưa kéo giãn được để xem biểu đồ/bảng rộng hơn (đề xuất cải tiến, không ảnh hưởng chức năng) | Mở tab "Thống kê" ở 1366x768, thử kéo cạnh phải của panel | screenshots/t035-rs-1366x768.png | P2 | P4 | Mở |
-| BUG-09 | Chrome DevTools > Issues báo 5–14 mục (26/12: 11 mục ở 390x844, 14 mục ở 768x1024; đều cùng một loại, không có issue khác) "A form field element should have an id or name attribute" (công tắc lớp, ô lọc, ô tìm kiếm). Không phải lỗi Console, không ảnh hưởng chức năng | F12 > Issues, bấm "Violating node" để biết phần tử nào | screenshots/t035-iphone-375x667.png (khung phải) | P2 | P5 (SidePanel), P4 (ô tìm kiếm) | Mở |
-| BUG-10 | Nút thu gọn/mở SidePanel nhỏ trên điện thoại, khó chạm (chưa đo chính xác; mục tiêu tối thiểu 44x44 px). Đã thống nhất với P4: sửa sau, không chặn nộp bài | Mở 390x844, quan sát nút ở mép bản đồ | screenshots/t040-390-collapsed.png | P2 | P4 | Mở (đã báo P4) |
+| BUG-03 | Popup chưa triển khai, click lớp nào cũng không hiện thông tin | Click vào xã, PoI, công ty | Không có (chưa có tính năng) | P0 | P4 | Đã sửa (PR #33, hash: 26343aa) |
+| BUG-04 | Ranh giới tỉnh tô xám nhẹ làm màu xã đậm hơn; chú giải vẽ ô rỗng chỉ có viền | Bật riêng lớp "Ranh giới tỉnh" | screenshots/bug-04-ranh-gioi-tinh.png | P2 | P4 | Đã sửa (PR #33, hash: 26343aa) |
+| BUG-05 | Zoom toàn tỉnh, bật cả 5 lớp: 85.655 đoạn đường và chấm PoI to phủ kín, che màu xã. Gợi ý: đặt `minzoom` cho đường, giảm cỡ chấm PoI | Bật cả 5 lớp ở mức zoom mặc định | screenshots/bug-05-5-lop-zoom-toan-tinh.png | P1 | P4 | Đã sửa (PR #33, hash: 26343aa) |
+| BUG-06 | Chấm đỏ ở lớp PoI không có trong chú giải (chưa rõ thuộc nhóm nào) | Chỉ bật lớp "Điểm PoI" | screenshots/bug-06-chu-giai-thieu-cham-do.png | P1 | P4 | Đã sửa (PR #33, hash: 26343aa) |
+| BUG-07 | Bộ lọc hiển thị tên nhóm tiếng Anh (`tourism`, `retail`, `transport`, `food`, `other`, `government`) lẫn với tiếng Việt ("Giáo dục", "Y tế"); `labels` mới dịch `education`, `health`. 26/12: thấy lại ở 768x1024 | Chọn danh sách "Loại tiện ích" | screenshots/bug-07-loc-tieng-anh.png, screenshots/t040-768-layers.png | P1 | P4 | Đã sửa (PR #33, hash: 26343aa) |
+| BUG-08 | Side panel có độ rộng cố định, chưa kéo giãn được để xem biểu đồ/bảng rộng hơn (đề xuất cải tiến, không ảnh hưởng chức năng) | Mở tab "Thống kê" ở 1366x768, thử kéo cạnh phải của panel | screenshots/t035-rs-1366x768.png | P2 | P4 | Đã sửa (PR #33, hash: 26343aa) |
+| BUG-09 | Chrome DevTools > Issues báo 5–14 mục (26/12: 11 mục ở 390x844, 14 mục ở 768x1024; đều cùng một loại, không có issue khác) "A form field element should have an id or name attribute" (công tắc lớp, ô lọc, ô tìm kiếm). Không phải lỗi Console, không ảnh hưởng chức năng | F12 > Issues, bấm "Violating node" để biết phần tử nào | screenshots/t035-iphone-375x667.png (khung phải) | P2 | P5 (SidePanel), P4 (ô tìm kiếm) | Đã sửa (PR #33, hash: 26343aa) |
+| BUG-10 | Nút thu gọn/mở SidePanel nhỏ trên điện thoại, khó chạm (chưa đo chính xác; mục tiêu tối thiểu 44x44 px). Đã thống nhất với P4: sửa sau, không chặn nộp bài | Mở 390x844, quan sát nút ở mép bản đồ | screenshots/t040-390-collapsed.png | P2 | P4 | Đã sửa (PR #33, hash: 26343aa) |
 
 ## Vấn đề dữ liệu (gửi P1/P2, không phải lỗi giao diện)
 
@@ -184,3 +184,17 @@ với 120 doanh nghiệp, kế thừa dữ liệu từ data/p2-dong.
 
 Hai kết quả thuộc hai snapshot khác nhau, không thay thế
 số liệu kiểm chứng lịch sử của T048.
+
+## Final QA v5 (28/12/2026)
+
+**Trạng thái tổng thể:** Đạt kiểm duyệt kỹ thuật cuối (`0` lỗi mở).
+
+- **Dữ liệu chốt (PR #32, `0232cfd`):** Snapshot 120 doanh nghiệp ở T050 được thay thế bởi bản chốt chính thức **240 doanh nghiệp** (`province: 1`, `wards: 104`, `roads: 85.655`, `pois: 3.345`, `companies: 240`). `240/240` mã số thuế duy nhất, `240/240` nằm trong ranh xã/phường (`82/104` đơn vị hành chính).
+- **Bug đã đóng:** Toàn bộ `BUG-03`–`BUG-10` đã sửa trong PR #33 (`26343aa`) — `0` bug P0/P1/P2 còn mở. Chú giải hiển thị đủ 8 nhóm PoI + 2 loại đường + nguồn `© OpenStreetMap contributors, ODbL 1.0`, đường ngõ tự ẩn dưới zoom `11.5`, nền tỉnh độ mờ nhẹ `0.04`.
+- **Kiểm thử tự động:**
+  - Backend: `7/7 OK` (`python -m unittest discover -s backend/tests -v`).
+  - Frontend: `5/5 OK` (`node --test frontend/tests/frontend.test.mjs`).
+  - Build: `npm run build` exit `0` (`621 modules`).
+  - Bảo mật: `python scripts/check_security.py` exit `0` (`0 lỗi`).
+- **Tài liệu bàn giao:** Báo cáo `deliverables/report.md` / `deliverables/report.pdf`, kịch bản demo `deliverables/demo-script.md`, bảng phân công `deliverables/phan-cong.md`, kiểm tra đóng băng dữ liệu `docs/data-final-freeze-check.md`, kiểm toán cuối `docs/p3-final-repo-audit.md`.
+- **Lưu ý còn lại (ngoài mã nguồn / thao tác thủ công):** làm slide (`deliverables/slide.pdf`, loại trừ theo yêu cầu), diễn tập dry run & quay video demo (`deliverables/demo-video.mp4`), thu hồi/đổi khóa WeMap từng lộ ở commit `0806eeb`.
