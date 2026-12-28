@@ -317,7 +317,7 @@ export default function DocsPanel({ manifest, geoData, onOpenMap }) {
               đã bổ sung số liệu nhân sự &amp; doanh thu/vốn công khai kèm nguồn; bình quân toàn tỉnh theo TĐTKT 2026 là <strong>29,4 lao động/DN</strong>.
             </div>
             <div className="docs-callout subtle">
-              <strong>Tab Văn hóa – Xã hội (PESTEL):</strong> Đặt cạnh nút Docs trên thanh điều hướng, tổng hợp 17 mục về
+              <strong>Tab Văn hóa – Xã hội (PESTEL):</strong> Đặt cạnh nút Docs trên thanh điều hướng, tổng hợp 18 mục về
               <em> Danh lam thắng cảnh, Lễ hội, Ẩm thực &amp; Đặc sản, Phong tục &amp; Làng nghề</em> kèm hình ảnh, góc nhìn Market Research
               và nút <strong>Vị trí</strong> để bay thẳng tới điểm đánh dấu trên bản đồ &amp; chạy phân tích bán kính.
             </div>
