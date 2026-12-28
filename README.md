@@ -17,9 +17,16 @@ Tài liệu bàn giao kèm theo: slide thuyết trình, báo cáo, demo chạy �
 
 ## Trạng thái hiện tại
 
-**[Demo M1](http://127.0.0.1:5173/?preview=m1)** trên nhánh `feat/p4-map-ui`: ranh giới tỉnh và 104 xã/phường, tô màu theo mật độ hoặc dân số năm 2025. M1 dùng nền trơn và dữ liệu thật từ FastAPI, không cần token WeMap. [Bản đầy đủ](http://127.0.0.1:5173/) có thêm đường, PoI và doanh nghiệp.
+Dự án đang ở **giai đoạn hoàn thiện MVP / M2–M3**:
 
-[Cách chạy](#bắt-đầu-nhanh) · [Kịch bản và ảnh demo](docs/07-thuyet-trinh-va-bao-cao.md#demo-m1) · [Kết quả QA và lỗi cần sửa](docs/qa-checklist.md)
+- **[Demo M1](http://127.0.0.1:5173/?preview=m1):** ranh giới tỉnh và 104 xã/phường, tô màu theo mật độ hoặc dân số năm 2025 (dùng nền trơn + dữ liệu thật từ FastAPI, không cần token WeMap). **[Bản đầy đủ](http://127.0.0.1:5173/)** có thêm đường, PoI và doanh nghiệp.
+- **Dữ liệu thật tỉnh Hưng Yên (sau sáp nhập 01/7/2025, mã 33):** đủ 5 file GeoJSON trong `data/processed/` (`province`: 1, `wards`: 104 xã/phường + dân số 3.567.943, `roads`: 85.655 đoạn, `pois`: 3.345 điểm, `companies`: 30 mẫu đang mở rộng) kèm `data/processed/layers.json` (`check_data.py` 0 lỗi).
+- **Backend FastAPI (`backend/`):** `/api/health`, `/api/layers`, `/data/*` có nén `GZipMiddleware` (giảm ~91% băng thông), `Cache-Control`, CORS (cả `5173` và `4173`), unit tests (`backend/tests/test_api.py`) và smoke test (`scripts/smoke_test_backend.ps1`).
+- **Frontend React + Vite + WeMap GL JS + ECharts (`frontend/`):** bản đồ 5 lớp, choropleth mật độ/dân số, bộ lọc, tìm kiếm, chuyển nền **"Nền trơn"** offline và 3 biểu đồ thống kê (top 10 dân số, cơ cấu công ty, PoI theo nhóm).
+- **Bảo mật & vận hành:** `scripts/check_security.py`, `scripts/backup_local.ps1`, `scripts/verify_deploy_ready.ps1`.
+- **Triển khai:** chốt phương án **demo local (P0)** mặc định; đã có sẵn cấu hình **Render (`render.yaml`) + Vercel (`frontend/vercel.json`)** nếu nhóm triển khai link công khai (P1).
+
+[Cách chạy](#bắt-đầu-nhanh) · [Kịch bản và ảnh demo](docs/07-thuyet-trinh-va-bao-cao.md#demo-m1) · [Kết quả QA và lỗi cần sửa](docs/qa-checklist.md) · [Phạm vi đề bài](docs/01-de-bai-va-pham-vi.md)
 
 ## Thành viên và vai trò
 
@@ -63,11 +70,22 @@ Mở **[M1 · Bản đồ dân số](http://127.0.0.1:5173/?preview=m1)**. Đợ
 
 > Nếu cần nền WeMap, đặt `VITE_WEMAP_TOKEN` do P3 cấp trong `frontend/.env` và khởi động lại Vite. Nếu đã có `.env`, kiểm tra `VITE_API_BASE_URL=http://localhost:8000`. Không đưa token vào tài liệu, ảnh hoặc Git.
 
-### 3. Kiểm tra dữ liệu mẫu
+### 3. Kiểm tra dữ liệu, bảo mật và smoke test
 
 ```powershell
+# Dữ liệu thật (data/processed/)
+python scripts/check_data.py
+python scripts/build_manifest.py
+
+# Dữ liệu mẫu (data/samples/)
 python scripts/check_data.py --data-dir data/samples
 python scripts/build_manifest.py --data-dir data/samples
+
+# Kiểm tra bảo mật repo & kích thước GeoJSON
+python scripts/check_security.py
+
+# Smoke test & benchmark GZip backend (khi uvicorn đang chạy ở cổng 8000)
+powershell -ExecutionPolicy Bypass -File scripts/smoke_test_backend.ps1 -BaseUrl "http://127.0.0.1:8000"
 ```
 
 ### 4. Xử lý nhanh lỗi CORS, cổng và Windows PowerShell
